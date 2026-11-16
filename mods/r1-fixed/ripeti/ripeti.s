@@ -7,6 +7,9 @@
 #     (_engineScreens.next e _frontEndScreens.next nulli), SELECT riscrive il blocco (che porta il modo a 0x8008)
 #     e il prossimo livello se la configurazione è valida.
 # M3-L15: la configurazione comprende anche le skin scelte (skin_scelta di skin/skin.s, una parola).
+# RC3: e gli umani evidenziati (0x8005a63a, un byte). Il triangolo verso SELECT NUMBER OF PLAYERS lo rimette a 1, e la
+#   pausa (FUN_8007f314) si apre solo per i pad con indice minore: senza ripristino il giocatore 2 non metteva in pausa.
+#   Per fare spazio il ripristino, chiamato solo da qui, sta dentro l'aggancio (prima era la foglia ripeti_ripristina).
 .set noreorder
 .set noat
 
@@ -36,10 +39,30 @@ ripeti_hook:
     nop
     or    $t3, $t3, $t6                # nessun cambio di schermata in corso, né del motore né del menu
     bne   $t3, $zero, ripeti_fine
-    addu  $t9, $ra, $zero
-    jal   ripeti_ripristina
+    lui   $t4, %hi(ripeti_dati)
+# Riscrive la configurazione memorizzata, se c'è. Qui t0 vale ancora 0x8005a644.
+    addiu $t4, $t4, %lo(ripeti_dati)
+    lw    $t5, 0($t4)
     nop
-    addu  $ra, $t9, $zero
+    beq   $t5, $zero, ripeti_fine
+    addiu $t5, $t0, 64
+    addiu $t4, $t4, 4
+ripeti_ripr:
+    lw    $t6, 0($t4)
+    addiu $t4, $t4, 4
+    sw    $t6, 0($t0)
+    addiu $t0, $t0, 4
+    bne   $t0, $t5, ripeti_ripr
+    nop
+    lw    $t6, 0($t4)
+    lui   $t7, 0x800a
+    sh    $t6, -0x1a24($t7)
+    lw    $t6, 4($t4)                  # M3-L15: skin della configurazione
+    lui   $t7, %hi(skin_scelta)
+    sw    $t6, %lo(skin_scelta)($t7)
+    lbu   $t6, 8($t4)                  # RC3: umani evidenziati della configurazione
+    j     ripeti_fine
+    sb    $t6, -0x4a($t0)              # 0x8005a63a (t0 = 0x8005a684)
 ripeti_fine:
     j     0x8008efdc                   # resto di FrontEnd_CheckLeave
     lui   $v0, 0x8006                  # istruzione sostituita dal j
@@ -68,43 +91,14 @@ ripeti_copia:
     lui   $t1, %hi(skin_scelta)
     sw    $t7, 0($t6)
     lw    $t1, %lo(skin_scelta)($t1)   # M3-L15: skin scelte alla Character Select
-    addiu $t8, $zero, 1
+    lbu   $t3, -0x4a($t0)              # RC3: umani evidenziati, 0x8005a63a (t0 = 0x8005a684)
     sw    $t1, 4($t6)
+    sb    $t3, 8($t6)
+    addiu $t8, $zero, 1
     j     ripeti_fine
     sw    $t8, 0($t4)                  # configurazione valida
-
-# Riscrive la configurazione memorizzata; v0 = 1 se l'ha fatto, 0 se non c'è. Foglia: usa t0, t4-t7.
-.global ripeti_ripristina
-ripeti_ripristina:
-    lui   $t4, %hi(ripeti_dati)
-    addiu $t4, $t4, %lo(ripeti_dati)
-    lw    $t5, 0($t4)
-    nop
-    beq   $t5, $zero, ripeti_nulla
-    addu  $v0, $zero, $zero
-    lui   $t0, 0x8006
-    addiu $t0, $t0, -0x59bc
-    addiu $t5, $t0, 64
-    addiu $t4, $t4, 4
-ripeti_ripr:
-    lw    $t6, 0($t4)
-    addiu $t4, $t4, 4
-    sw    $t6, 0($t0)
-    addiu $t0, $t0, 4
-    bne   $t0, $t5, ripeti_ripr
-    nop
-    lw    $t6, 0($t4)
-    lui   $t7, 0x800a
-    sh    $t6, -0x1a24($t7)
-    lw    $t6, 4($t4)                  # M3-L15: skin della configurazione
-    lui   $t7, %hi(skin_scelta)
-    sw    $t6, %lo(skin_scelta)($t7)
-    addiu $v0, $zero, 1
-ripeti_nulla:
-    jr    $ra
-    nop
 
 .balign 4
 .global ripeti_dati
 ripeti_dati:
-    .space 76                          # valida, 16 parole di 0x8005a644, prossimo livello, skin (M3-L15)
+    .space 80                          # valida, 16 parole di 0x8005a644, prossimo livello, skin (M3-L15), umani (RC3)
