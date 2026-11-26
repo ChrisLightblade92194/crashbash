@@ -14,9 +14,6 @@ ntsc_u, engine, 0x8007fc74, 0x0, salto-pagine/maschera.s
 // M3-L9: SELECT ripete l'ultima partita Battle. Codice e dati nell'EXE (LoadImage2 + StoreImage2), hook all'ingresso di FrontEnd_CheckLeave nel motore (voce 991).
 ntsc_u, exe, 0x80031484, 0x0, ripeti/ripeti.s
 ntsc_u, engine, 0x8008efd4, 0x0, ripeti/hookCheckLeave.s
-// opzione R10 (non nella R1, decisione del proprietario del 2026-10-24): SELECT sulla cerimonia di fine partita vale la croce. Togliere i «//» per inserirla; vedi opzioni/rivincita-select/LEGGIMI.md.
-// ntsc_u, exe, 0x8003d98c, 0x0, opzioni/rivincita-select/rivincita.s
-// ntsc_u, engine, 0x8007f1a8, 0x0, opzioni/rivincita-select/hookConferma.s
 // M3-L15: skin dei personaggi. Codice e flag nell'EXE (CdReadBreak); conferma e maschera nella Character Select (modulo 722); accodamento in Loader_QueueCharacterModels (voce 991); i .tex delle skin nei primi settori di BASHY. (scritti da tools/build.py).
 ntsc_u, exe, 0x8003456c, 0x0, skin/skin.s
 // M3-V2: callback con la variante (cinque ingressi) nel blocco _spu_Fr_ della riserva (V1, S5). La maschera della conferma torna alla sola croce.
@@ -72,7 +69,7 @@ ntsc_u, ovl722, 0x800b7638, 0x0, sblocco/controlloIcone.s
 ntsc_u, exe, 0x80039b9c, 0x0, casuale/casuale.s
 ntsc_u, exe, 0x80039c04, 0x0, casuale/genera.s
 ntsc_u, exe, 0x80039eb0, 0x0, casuale/scrivi.s
-// M3-L28: boss da SELECT NUMBER OF PLAYERS (Battle, 1 o 2 umani evidenziati): SELECT tenuto più croce Papu Pummel, cerchio Big Bad Fox, quadrato Bearminator, triangolo Oxide; SELECT tenuto più START la partita casuale. Smistamento nella coda di MemCardOpen (0x80039b48, 84 byte), avvio del boss in MatrixNormal dopo l'opzione R10 (0x8003d9e0, 148 byte), suono e uscita nella coda del blocco di L9 (0x80031614, 72 byte); aggancio nel modulo 722 al load dei tasti premuti (0x800b422c). Oxide in Battle torna a CHOOSE LEVEL: ramo dei livelli 31 e 32 di GameScreen_NextLevel riscritto sul posto (0x8008ee18, voce 991).
+// M3-L28: boss da SELECT NUMBER OF PLAYERS (Battle, 1 o 2 umani evidenziati): SELECT tenuto più croce Papu Pummel, cerchio Big Bad Fox, quadrato Bearminator, triangolo Oxide; SELECT tenuto più START la partita casuale. Smistamento nella coda di MemCardOpen (0x80039b48, 84 byte), avvio del boss in MatrixNormal dopo gli 84 byte dell'ex opzione R10, tolta il 2026-11-26 e riservati a M8-A1 (0x8003d9e0, 148 byte), suono e uscita nella coda del blocco di L9 (0x80031614, 72 byte); aggancio nel modulo 722 al load dei tasti premuti (0x800b422c). Oxide in Battle torna a CHOOSE LEVEL: ramo dei livelli 31 e 32 di GameScreen_NextLevel riscritto sul posto (0x8008ee18, voce 991).
 ntsc_u, exe, 0x80039b48, 0x0, boss/gesti.s
 ntsc_u, exe, 0x8003d9e0, 0x0, boss/avvio.s
 ntsc_u, exe, 0x80031614, 0x0, boss/suono.s
