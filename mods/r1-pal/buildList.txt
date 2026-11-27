@@ -1,0 +1,67 @@
+// PAL-P3a: voci 1-61; celle 24-35 generate dagli originali PAL. Provenienza per voce nel manifesto.
+pal, exe, 0x80033ac8, 0x0, base/marcatore.c
+pal, ball, 0x800bb76c, 0x0, b001/sequenza.s
+// Salto dell'intro (voci 3-4): innesto nel modulo 1083 osservato in Redux il 2026-11-17.
+pal, exe, 0x800342e4, 0x0, salto-intro/salta.s
+pal, ovl1083, 0x800bc6fc, 0x0, salto-intro/hookIntroUpdate.s
+// P2b1: pagine e ripeti RC3.
+pal, exe, 0x8003f2e0, 0x0, salto-pagine/saltaPagine.s
+pal, engine, 0x8008469c, 0x0, salto-pagine/entrata.s
+pal, engine, 0x80081020, 0x0, salto-pagine/maschera.s
+pal, exe, 0x800362dc, 0x0, ripeti/ripeti.s
+pal, engine, 0x8008f768, 0x0, ripeti/hookCheckLeave.s
+// P2b2: voci 47-58, provenienza USA 418a3f8; skin integrate in P2c1.
+pal, exe, 0x80049d54, 0x0, sblocco/sblocco.s
+pal, ovl1083, 0x800b8e78, 0x0, sblocco/hookTasti.s
+pal, ovl1083, 0x800b89c4, 0x0, sblocco/controlloCroce.s
+pal, ovl1083, 0x800b8a94, 0x0, sblocco/controlloScritta.s
+pal, ovl1083, 0x800b8fd4, 0x0, sblocco/controlloIcone.s
+pal, exe, 0x80049e74, 0x0, casuale/casuale.s
+pal, exe, 0x80049edc, 0x0, casuale/genera.s
+pal, exe, 0x8004a188, 0x0, casuale/scrivi.s
+pal, exe, 0x80049e20, 0x0, boss/gesti.s
+pal, exe, 0x80037f18, 0x0, boss/avvio.s
+pal, exe, 0x8003646c, 0x0, boss/suono.s
+pal, ovl1083, 0x800b54e4, 0x0, boss/hookGesti.s
+pal, engine, 0x8008f4f0, 0x0, boss/oxide.s
+pal, ovl1089, 0x800bf0d4, 0x0, b006/soglia.s
+pal, ovl1089, 0x800bf148, 0x0, b006/correzione.s
+
+// Codice skin P2c1 e pacchetto vero P3a; provenienza USA 418a3f8.
+pal, exe, 0x80048514, 0x0, skin/skin.s
+pal, exe, 0x80038700, 0x0, skin/skinCarica.s
+pal, ovl1083, 0x800b7dc4, 0x0, skin/skinConferma.s
+pal, engine, 0x80092c74, 0x0, skin/skinAccoda1.s
+pal, engine, 0x80092cd0, 0x0, skin/skinAccoda2.s
+pal, exe, 0x80048f30, 0x0, skin/skinScrivi.s
+pal, exe, 0x800365f8, 0x0, skin/skinAnteprima.s
+pal, exe, 0x80042020, 0x0, skin/skinCursore.s
+pal, exe, 0x80033a14, 0x0, skin/skinPodio.s
+pal, exe, 0x8003a694, 0x0, skin/skinTasti.s
+pal, exe, 0x8003a7b8, 0x0, skin/skinArrivo.s
+pal, exe, 0x80033f2c, 0x0, skin/skinTabelle.s
+pal, ovl1083, 0x800b7be8, 0x0, skin/skinHookCursore.s
+pal, ovl1083, 0x800b7f28, 0x0, skin/skinHookIngresso.s
+pal, exe, 0x80033adc, 0x0, skin/skinCoda.s
+pal, exe, 0x8003f324, 0x0, skin/skinCelle.s
+pal, exe, 0x800348e8, 0x0, skin/skinCella.s
+pal, exe, 0x8003431c, 0x0, skin/skinCelleDati.s
+pal, exe, 0x80044764, 0x0, skin/skinTexel.s
+pal, exe, 0x800473ec, 0x0, skin/skinVertici.s
+pal, exe, 0x8003e984, 0x0, skin/skinVerticiSettore.s
+pal, exe, 0x80037d04, 0x0, skin/skinVerticiDati.s
+pal, exe, 0x8003dd34, 0x0, skin/skinVerticiCoda.s
+pal, exe, 0x8003de2c, 0x0, skin/skinVerticiPodio.s
+pal, exe, 0x8003f424, 0x0, skin/skinVerticiCopia.s
+pal noreload, tex132, 0x80001f0c, 0x0, output/celle132_1f0c.bin
+pal noreload, mdl133, 0x800101a0, 0x0, output/celle133_101a0.bin
+pal noreload, mdl133, 0x80010ff8, 0x0, output/celle133_10ff8.bin
+pal noreload, mdl133, 0x800111c0, 0x0, output/celle133_111c0.bin
+pal noreload, mdl133, 0x800120b0, 0x0, output/celle133_120b0.bin
+pal noreload, mdl133, 0x800122b6, 0x0, output/celle133_122b6.bin
+pal noreload, mdl133, 0x80013eea, 0x0, output/celle133_13eea.bin
+pal noreload, mdl133, 0x80014072, 0x0, output/celle133_14072.bin
+pal noreload, mdl133, 0x80014d72, 0x0, output/celle133_14d72.bin
+pal noreload, mdl133, 0x80015e8a, 0x0, output/celle133_15e8a.bin
+pal noreload, mdl133, 0x80016054, 0x0, output/celle133_16054.bin
+pal noreload, mdl133, 0x80016e0c, 0x0, output/celle133_16e0c.bin
