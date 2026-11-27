@@ -1,0 +1,5 @@
+// M8-P3: prova in gioco della coppia del cameo (Ripper Roo di El Pogo Loco) al posto di Rilla Roo in Crate Crush.
+// Sostituzione a soli dati: voce 977 (.tex, 2440 byte) e voce 978 (.mdl, 227114 byte con gli zeri in coda), intere.
+// Sezioni tex977 e mdl978 di disc.json: l'indirizzo 0x80000000 corrisponde all'inizio della voce nel file (campo offset). cameo/ si genera con genera_cameo.py.
+ntsc_u noreload, tex977, 0x80000000, 0x0, cameo/tex977.bin
+ntsc_u noreload, mdl978, 0x80000000, 0x0, cameo/mdl978.bin

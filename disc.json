@@ -101,6 +101,16 @@
                     "name": "mdl131",
                     "address": "0x80000000",
                     "offset": "0x00c71800"
+                },
+                {
+                    "name": "tex977",
+                    "address": "0x80000000",
+                    "offset": "0x043e5000"
+                },
+                {
+                    "name": "mdl978",
+                    "address": "0x80000000",
+                    "offset": "0x043e6000"
                 }
             ]
         }

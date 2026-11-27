@@ -1,0 +1,4 @@
+// Mutazione di controllo di M8-P3: solo il .tex del cameo (voce 977), il .mdl resta quello di Rilla Roo (voce 978).
+// La voce del banco che legge il .mdl in RAM deve dare 0 con questa mod. cameo/ si genera con
+// ../prova-p3-cameo/genera_cameo.py <cartella della coppia> --mutazione.
+ntsc_u noreload, tex977, 0x80000000, 0x0, cameo/tex977.bin
