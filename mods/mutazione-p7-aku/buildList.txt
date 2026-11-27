@@ -1,0 +1,5 @@
+// Mutazione di controllo di M8-P7: solo il .tex della maschera (voce 987), il .mdl resta quello di Coco (voce 988).
+// La voce p7-aku-crate-crush deve dare 0 con questa mod: non legge i byte del .mdl (regione esclusa), vede solo
+// le differenze di RAM che il .mdl nuovo provoca altrove. aku/ si genera con
+// ../prova-p7-aku/genera_aku.py <cartella della coppia> --mutazione.
+ntsc_u noreload, tex987, 0x80000000, 0x0, aku/tex987.bin

@@ -1,0 +1,5 @@
+// M8-P7: prova in gioco di Crash con la maschera di Aku Aku semplificata al posto di Coco in Crate Crush.
+// Sostituzione a soli dati: voce 987 (.tex, 4112 byte) e voce 988 (.mdl, 215678 byte con gli zeri in coda), intere.
+// Sezioni tex987 e mdl988 di disc.json: l'indirizzo 0x80000000 corrisponde all'inizio della voce nel file (campo offset). aku/ si genera con genera_aku.py.
+ntsc_u noreload, tex987, 0x80000000, 0x0, aku/tex987.bin
+ntsc_u noreload, mdl988, 0x80000000, 0x0, aku/mdl988.bin
