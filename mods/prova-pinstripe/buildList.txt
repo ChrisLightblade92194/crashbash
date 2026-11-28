@@ -1,7 +1,8 @@
 // M8: prova in gioco di Pinstripe (Pin1G di Crash 1, decimato, pose di Rilla Roo) al posto di Brio (personaggio 4).
-// Sostituzione a soli dati: solo la voce 984 (.mdl, 206126 byte con gli zeri in coda), intera. La voce 983 (.tex di Brio) resta originale:
-// il modello non ha facce con texture e usa la parola 0x8008 delle facce senza texture di Brio.
+// Sostituzione a soli dati: voce 983 (.tex, 2080 byte: la .tex di Brio con le immagini 0-4 cotte dalla faccia di Pinstripe)
+// e voce 984 (.mdl, 206126 byte con gli zeri in coda), intere. Le facce della testa hanno texture; il resto usa la parola 0x8008.
 // disc.json non ha sezioni per 983 e 984, e il mod-builder rifiuta un indirizzo sotto quello della sezione: si usa la sezione tex977
-// (indirizzo 0x80000000 = DAT 0x043e5000) con un delta positivo. Voce 984 a DAT 0x04498800 (+0xb3800).
+// (indirizzo 0x80000000 = DAT 0x043e5000) con un delta positivo. Voce 983 a DAT 0x04497800 (+0xb2800), voce 984 a 0x04498800 (+0xb3800).
 // pinstripe/ si genera con genera_pinstripe.py.
+ntsc_u noreload, tex977, 0x80000000, 0xb2800, pinstripe/tex983.bin
 ntsc_u noreload, tex977, 0x80000000, 0xb3800, pinstripe/mdl984.bin

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""M8: genera il .bin della mod prova-pinstripe dal .mdl di Pinstripe costruito sulle pose di Rilla Roo.
+"""M8: genera i .bin della mod prova-pinstripe dalla coppia di Pinstripe costruita sulle pose di Rilla Roo.
 
 Uso:
-    python -I genera_pinstripe.py <cartella con 984-pinstripe.mdl>
+    python -I genera_pinstripe.py <cartella con 983-pinstripe.tex e 984-pinstripe.mdl>
 
-Il .mdl nasce fuori dal repository con converti_pinstripe.py (nota docs/notes/m8-pinstripe.md). Lo script
-controlla lo SHA-256 del .mdl, poi scrive pinstripe/mdl984.bin (il .mdl con zeri in coda fino ai 206126 byte
-della voce 984, così nella voce non restano byte di Brio). La .tex 983 di Brio resta quella originale: il
-modello non ha facce con texture. Nessun file viene scritto se un controllo fallisce.
+La coppia nasce fuori dal repository con converti_pinstripe.py (nota docs/notes/m8-pinstripe.md). Lo script
+controlla gli SHA-256 della coppia, poi scrive pinstripe/tex983.bin (2080 byte, come la voce 983: la .tex di
+Brio con le immagini 0-4 cotte dalla faccia di Pinstripe) e pinstripe/mdl984.bin (il .mdl con zeri in coda
+fino ai 206126 byte della voce 984, così nella voce non restano byte di Brio). Nessun file viene scritto se
+un controllo fallisce.
 """
 
 import hashlib
@@ -18,7 +19,9 @@ from pathlib import Path
 
 CARTELLA = Path(__file__).resolve().parent
 
-MDL_SHA256 = "d8b8744d7f971b8ed2cf6df42fdf2bbf9cb233bf64374af02e2ea81a66f15a11"
+TEX_SHA256 = "edb764390eb10d5da2b9b5ae7478ec9fefa80d08277093409da9710195feb7e6"
+MDL_SHA256 = "04c18dccaee8b0116ad57f7856d68ff5d19cf2d2a0be8f3b615cd020356a08cb"
+DIMENSIONE_983 = 2080
 DIMENSIONE_984 = 206126
 
 
@@ -32,11 +35,15 @@ def main(argv: list[str]) -> int:
     if len(argv) != 1:
         print(__doc__)
         return 2
+    tex = (Path(argv[0]) / "983-pinstripe.tex").read_bytes()
     mdl = (Path(argv[0]) / "984-pinstripe.mdl").read_bytes()
+    controlla(tex, TEX_SHA256, "983-pinstripe.tex")
     controlla(mdl, MDL_SHA256, "984-pinstripe.mdl")
+    if len(tex) != DIMENSIONE_983:
+        raise SystemExit(f".tex di {len(tex)} byte invece dei {DIMENSIONE_983} della voce 983")
     if len(mdl) > DIMENSIONE_984:
         raise SystemExit(f".mdl di {len(mdl)} byte oltre la voce 984 ({DIMENSIONE_984})")
-    file = {"mdl984.bin": mdl + bytes(DIMENSIONE_984 - len(mdl))}
+    file = {"tex983.bin": tex, "mdl984.bin": mdl + bytes(DIMENSIONE_984 - len(mdl))}
     # Cartella temporanea fuori dal repository: un'interruzione non lascia dati del gioco non ignorati.
     with tempfile.TemporaryDirectory() as temporanea:
         t = Path(temporanea)
