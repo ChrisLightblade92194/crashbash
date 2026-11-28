@@ -5,7 +5,7 @@ Uso:
     python -I genera_pinstripe.py <cartella con 983-pinstripe.tex e 984-pinstripe.mdl>
 
 La coppia nasce fuori dal repository con converti_pinstripe.py --bersaglio 120 --sparo PiG1V:2,5,8,11,12
-(nota docs/notes/m8-pinstripe.md, §12). Lo script
+(nota docs/notes/m8-pinstripe.md, §12 e §13). Lo script
 controlla gli SHA-256 della coppia, poi scrive pinstripe/tex983.bin (2080 byte, come la voce 983: la .tex di
 Brio con le immagini 0-4 cotte dalla faccia di Pinstripe) e pinstripe/mdl984.bin (il .mdl con zeri in coda
 fino ai 206126 byte della voce 984, così nella voce non restano byte di Brio). Nessun file viene scritto se
@@ -20,8 +20,8 @@ from pathlib import Path
 
 CARTELLA = Path(__file__).resolve().parent
 
-TEX_SHA256 = "edb764390eb10d5da2b9b5ae7478ec9fefa80d08277093409da9710195feb7e6"
-MDL_SHA256 = "7fece481d09f6bfa7a1e9c172c12661e6a414e90ac72de8e79e9cbd55f087c43"
+TEX_SHA256 = "042804459a96fab92e129b3e66c539aa17f62b6b87f5c5b65ac15c0f71130adc"
+MDL_SHA256 = "cd2545ada6fe12fe5a954acaadf0eadf05e7d0a5c14ae853a3fd07561f74651c"
 DIMENSIONE_983 = 2080
 DIMENSIONE_984 = 206126
 
