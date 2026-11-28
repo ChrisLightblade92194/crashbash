@@ -4,7 +4,7 @@ Mod di prova di M8. Mette Pinstripe di Crash 1 (modello `Pin1G`, dal disco del p
 
 ## Come si prepara
 
-1. Genera il `.mdl` fuori dal repository con `conversione/converti_pinstripe.py` dell'area di lavoro `C:\dev\crashbash-online-tools\lavoro\2026-11-28-m8-pinstripe\`. Serve `984-pinstripe.mdl` in `uscita/`. Servono anche il disco di Crash 1 del proprietario e l'area di lavoro di M8-P2 (strumenti di lettura di Crash 1).
+1. Genera il `.mdl` fuori dal repository con `conversione/converti_pinstripe.py --bersaglio 110` dell'area di lavoro `C:\dev\crashbash-online-tools\lavoro\2026-11-28-m8-pinstripe\`. Serve `984-pinstripe.mdl` in `uscita/`. Servono anche il disco di Crash 1 del proprietario e l'area di lavoro di M8-P2 (strumenti di lettura di Crash 1).
 2. Dalla cartella di questa mod lancia `python -I genera_pinstripe.py <cartella del .mdl>`. Lo script controlla lo SHA-256 e scrive `pinstripe/mdl984.bin`, con zeri in coda fino ai 206 126 byte della voce 984. La cartella `pinstripe/` è ignorata da Git, perché contiene dati derivati dal gioco.
 3. Dalla radice del repository costruisci con `python -I tools/build.py --mod prova-pinstripe`. Il file `modifiche.json` deve elencare solo la voce 984.
 
