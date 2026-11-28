@@ -10,7 +10,9 @@ Mod di prova di M8-P3. Mette il Ripper Roo di Crash Bandicoot 1 (decimato a 120 
 
 ## Coppie precedenti
 
-La coppia di M8-P2 (colori piatti per i dettagli, occhi in texture) ha `977-ripper.tex` SHA-256 `aa407b496b148ddf1533c7220d488100159558eef0abca95bf15458989f14ba9` e `978-ripper.mdl` SHA-256 `81a0e4ed1baf0f030a099cc710f4f685eb077f47bc214c204ed06c2e14c142c9`. Sta in `uscita/` dell'area `C:\dev\crashbash-online-tools\lavoro\2026-11-26-m8-p2\` e si rigenera con `conversione/converti_regioni.py` della stessa area. Per tornarci, riprendi `genera_crash1.py` dal commit che precede la coppia in texture (`git log -- genera_crash1.py` nel sottomodulo `game`), lancialo sulla cartella `uscita/` di P2 e ricostruisci.
+La coppia di M8-P2 (colori piatti per i dettagli, occhi in texture) ha `977-ripper.tex` SHA-256 `aa407b496b148ddf1533c7220d488100159558eef0abca95bf15458989f14ba9` e `978-ripper.mdl` SHA-256 `81a0e4ed1baf0f030a099cc710f4f685eb077f47bc214c204ed06c2e14c142c9`. Sta in `uscita/` dell'area `C:\dev\crashbash-online-tools\lavoro\2026-11-26-m8-p2\` e si rigenera con `conversione/converti_regioni.py` della stessa area. Per tornarci, riprendi `genera_crash1.py` dal commit `f7626ad` del sottomodulo `game`, lancialo sulla cartella `uscita/` di P2 e ricostruisci.
+
+La prima coppia, senza sfumature per vertice, ha la stessa `.tex` e `978-ripper.mdl` SHA-256 `037309a337429a6d683c4517c1af589c7e8aed565aae0c2d047ec86b00eedfc7`. Sta in `uscita/prima-tetto/` della stessa area di P2; il suo `genera_crash1.py` è quello del commit `967873d` del sottomodulo.
 
 Le sezioni `tex977` e `mdl978` stanno in `game/disc.json`, con indirizzo `0x80000000` e, nel campo `offset`, l'inizio della voce nel file.
 
