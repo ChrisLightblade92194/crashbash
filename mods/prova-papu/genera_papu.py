@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""M8: genera i .bin della mod prova-papu dalla coppia di Papu Papu costruita sulle pose di Koala Kong.
+"""M8: genera i .bin della mod prova-papu dalla coppia di Papu Papu costruita sulle pose di Koala Kong, senza bastone.
 
 Uso:
-    python -I genera_papu.py <cartella con 975-papu.tex e 976-papu.mdl>
+    python -I genera_papu.py <cartella con 975-papu-senza-bastone.tex e 976-papu-senza-bastone.mdl>
 
 La coppia nasce fuori dal repository con converti_papu.py (nota docs/notes/m8-papu-papu.md). Lo script
 controlla gli SHA-256 della coppia, poi scrive papu/tex975.bin (3432 byte, come la voce 975) e
@@ -19,7 +19,7 @@ from pathlib import Path
 CARTELLA = Path(__file__).resolve().parent
 
 TEX_SHA256 = "36d69ebe95db74f9a90a0d1e85fff10e0ba571245870e5a9617135982d1bd249"
-MDL_SHA256 = "f9788b30576952b584592357bdd8501b475da05661799324425df9abe8e4c18a"
+MDL_SHA256 = "c09b8e0dd767a9faf38d40947accfae16170f8e410b079fae1b161e0e0946b99"
 DIMENSIONE_975 = 3432
 DIMENSIONE_976 = 211402
 
@@ -35,10 +35,10 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     sorgente = Path(argv[0])
-    tex = (sorgente / "975-papu.tex").read_bytes()
-    mdl = (sorgente / "976-papu.mdl").read_bytes()
-    controlla(tex, TEX_SHA256, "975-papu.tex")
-    controlla(mdl, MDL_SHA256, "976-papu.mdl")
+    tex = (sorgente / "975-papu-senza-bastone.tex").read_bytes()
+    mdl = (sorgente / "976-papu-senza-bastone.mdl").read_bytes()
+    controlla(tex, TEX_SHA256, "975-papu-senza-bastone.tex")
+    controlla(mdl, MDL_SHA256, "976-papu-senza-bastone.mdl")
     if len(tex) != DIMENSIONE_975 or len(mdl) > DIMENSIONE_976:
         raise SystemExit(f"dimensioni fuori dalle voci: .tex {len(tex)}, .mdl {len(mdl)}")
     file = {"tex975.bin": tex, "mdl976.bin": mdl + bytes(DIMENSIONE_976 - len(mdl))}
