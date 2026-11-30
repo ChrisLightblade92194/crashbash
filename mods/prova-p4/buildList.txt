@@ -1,0 +1,37 @@
+// M8-P4-2: prova combinata. Quattro coppie crate (Komodo Joe, Pinstripe, Papu Papu, Ripper Roo)
+// al posto di Coco, Brio, Kong e Rilla, più il podio (voci 130 e 131) e i ritratti (voce 731).
+// Sezioni e delta delle coppie crate copiati dalle prove. Le voci senza sezione usano una sezione
+// con offset più basso e un delta positivo. 731: 0x00c52800 + 0x2abe800 = 0x03711000.
+// p4/ si genera con genera_p4.py.
+ntsc_u noreload, tex987, 0x80000000, 0x0, p4/tex987.bin
+ntsc_u noreload, mdl988, 0x80000000, 0x0, p4/mdl988.bin
+ntsc_u noreload, tex977, 0x80000000, 0xb2800, p4/tex983.bin
+ntsc_u noreload, tex977, 0x80000000, 0xb3800, p4/mdl984.bin
+ntsc_u noreload, tex130, 0x80000000, 0x375d800, p4/tex975.bin
+ntsc_u noreload, tex130, 0x80000000, 0x375e800, p4/mdl976.bin
+ntsc_u noreload, tex977, 0x80000000, 0x0, p4/tex977.bin
+ntsc_u noreload, mdl978, 0x80000000, 0x0, p4/mdl978.bin
+ntsc_u noreload, tex130, 0x80000000, 0x0, p4/tex130.bin
+ntsc_u noreload, mdl131, 0x80000000, 0x0, p4/mdl131.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2abe800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1604000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x165d000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x169a800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x16cd800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1717000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1744800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1769000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1a88800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1b0c800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1b6e000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1bad800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1be6000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1f8c000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1fd4000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x201a000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x204c000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x20be800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2126800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x21b5800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2202800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2245800, p4/tex731.bin
