@@ -11,7 +11,9 @@ sotto quella cartella, se non si passa --png. Lo script controlla gli SHA-256 de
 coppie crate e degli otto PNG, legge dal disco originale le voci 130, 131, 731 e le 16 coppie
 di P4-3, chiama podio_selezione, ritratti_p4, adatta_corpo_p4 e adatta_busto_p4, e scrive i
 binari in p4/. Ogni file più corto della voce riceve zeri in coda fino alla dimensione
-originale. I settori non superano quelli della voce. Nessun file viene scritto se un
+originale; i .mdl della famiglia warp (podio 43, letti per clip) solo fino alla fine del loro
+ultimo settore, così i settori che il gioco non legge restano quelli del disco. I settori non
+superano quelli della voce. Nessun file viene scritto se un
 controllo fallisce.
 
 --mutazione scrive solo le quattro coppie crate in mutazione-p4/p4/. --mutazione-p4-3 scrive
@@ -169,6 +171,17 @@ def completa(dati: bytes, dimensione: int, nome: str) -> bytes:
     if len(dati) > dimensione:
         raise SystemExit(f"{nome}: {len(dati)} byte, la voce ne ha {dimensione}")
     return dati + bytes(dimensione - len(dati))
+
+
+def completa_a_settore(dati: bytes, dimensione: int, nome: str) -> bytes:
+    """Zeri fino alla fine del settore dei dati, senza superare la voce.
+
+    I settori interi oltre i dati restano quelli del disco. Sul podio FUN_80027790 legge i .mdl
+    per clip e non li tocca, quindi riscriverli a zero creerebbe un intervallo modificato che
+    nessuno legge (voce 752, compito E di M8-P4-3). In partita il .mdl si legge intero: lì serve
+    completa.
+    """
+    return completa(dati, min(dimensione, settori(len(dati)) * SETTORE), nome)
 
 
 def pubblica(destinazione: Path, file: dict[str, bytes]) -> None:
@@ -332,7 +345,11 @@ def binari_p43(dat: bytes, voci: list) -> dict[str, bytes]:
         ):
             if settori(len(dati)) > tetto:
                 raise SystemExit(f"{nome}: {settori(len(dati))} settori, tetto {tetto} ({len(dati)} byte)")
-            scritto = completa(dati, dimensione, nome)
+            # In partita il .mdl si legge intero in un pezzo (coda compresa); sul podio per clip.
+            if slot.famiglia == "warp" and nome.startswith("mdl"):
+                scritto = completa_a_settore(dati, dimensione, nome)
+            else:
+                scritto = completa(dati, dimensione, nome)
             if settori(len(scritto)) > tetto:
                 raise SystemExit(f"{nome}: il file completato ha {settori(len(scritto))} settori, tetto {tetto}")
             file[nome] = scritto
