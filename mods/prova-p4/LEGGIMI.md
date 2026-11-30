@@ -1,8 +1,10 @@
 # prova-p4
 
-Mod di prova di M8-P4-2. Mette Komodo Joe, Pinstripe, Papu Papu e Ripper Roo al posto di Coco, N. Brio, Koala Kong e Rilla Roo. La sostituzione è a soli dati e non cambia nessuna riga di codice del gioco. La mod non si pubblica.
+Mod di prova di M8-P4-2 e M8-P4-3. Mette Komodo Joe, Pinstripe, Papu Papu e Ripper Roo al posto di Coco, N. Brio, Koala Kong e Rilla Roo. La sostituzione è a soli dati e non cambia nessuna riga di codice del gioco. La mod non si pubblica.
 
 In Crate Crush cambiano le quattro coppie `crate`. Alla Character Select cambiano il modello del podio (voci 130 e 131) e le miniature. Cambiano i ritratti 64×32 della voce 731 (podio finale e Load Game) e delle sue 21 copie identiche (voci 312, 328, 338, 348, 360, 366, 374, 394, 410, 424, 434, 442, 500, 514, 524, 532, 546, 560, 576, 590, 602), da cui l'HUD in partita legge i ritratti dell'arena.
+
+Da M8-P4-3 cambiano anche le 16 coppie dei quattro personaggi nuovi in `crate2` (Polar Push), `tank` (Tank Wars), `ball` (Ballistix e Oxide Ride) e nel podio di fine torneo (famiglia `warp`, voci 743-756).
 
 ## Come si prepara
 
@@ -15,7 +17,7 @@ In Crate Crush cambiano le quattro coppie `crate`. Alla Character Select cambian
 
    I PNG delle miniature e dei ritratti stanno in `C:\dev\crashbash-online-tools\lavoro\2026-11-29-m8-p4-2-miniature\uscita\`.
 
-2. Dalla radice del repository lancia `python -I game/mods/prova-p4/genera_p4.py`. Senza argomenti usa `C:\dev\crashbash-online-tools\lavoro` e la cartella dei PNG qui sopra. Lo script controlla gli SHA-256, chiama `podio_selezione.sostituisci_quattro` e poi `ritratti_p4.scrivi_2d`, e scrive gli undici binari in `p4/`. I `.mdl` delle coppie e le voci 130, 131 e 731 ricevono zeri in coda fino alla dimensione della voce, quando il contenuto è più corto. La cartella `p4/` è ignorata da Git.
+2. Dalla radice del repository lancia `python -I game/mods/prova-p4/genera_p4.py`. Senza argomenti usa `CRASHBASH_LAVORO`, se è impostata, altrimenti `C:\dev\crashbash-online-tools\lavoro`, e i PNG nella sottocartella `2026-11-29-m8-p4-2-miniature\uscita`. Lo script controlla gli SHA-256, chiama `podio_selezione.sostituisci_quattro`, `ritratti_p4.scrivi_2d`, `adatta_corpo_p4.adatta_coppia_corpo` (`crate2` e `warp`) e `adatta_busto_p4.adatta_coppia_busto` (`tank` e `ball`), e scrive i binari in `p4/`. I file più corti della voce ricevono zeri in coda. Se un adattatore fallisce o una coppia supera i settori originali, non scrive niente. La cartella `p4/` è ignorata da Git.
 
 3. Dalla radice del repository costruisci con `python -I tools/build.py --mod prova-p4`.
 
@@ -30,3 +32,5 @@ Il Load Game non si raggiunge con le sequenze di tasti del banco. I ritratti di 
 ## Mutazione
 
 `game/mods/mutazione-p4/` scrive solo le quattro coppie `crate` e lascia 130, 131 e 731 originali. Si genera con `python -I game/mods/prova-p4/genera_p4.py --mutazione`. La voce della Character Select deve dare l'esito opposto rispetto a questa mod.
+
+`game/mods/mutazione-p4-3/` scrive tutto `prova-p4` tranne le 8 voci di una famiglia (`crate2`, `tank`, `ball` o `warp`), che restano originali. Si genera con `python -I game/mods/prova-p4/genera_p4.py --mutazione-p4-3 <famiglia>`. Lo script scrive anche il `buildList.txt` di quella mod, ignorato da Git insieme a `p4/`. La voce di banco della famiglia esclusa deve dare l'esito opposto rispetto a `prova-p4`.

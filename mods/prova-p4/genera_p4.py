@@ -1,20 +1,27 @@
 #!/usr/bin/env python3
-"""M8-P4-2: genera i .bin della mod prova-p4 dalle quattro coppie crate e dai PNG 2D.
+"""M8-P4-2 e M8-P4-3: genera i .bin della mod prova-p4.
 
 Uso:
     python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] [--mutazione]
+    python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --mutazione-p4-3 crate2|tank|ball|warp
 
-Senza argomenti la cartella di lavoro è C:\\dev\\crashbash-online-tools\\lavoro e i PNG stanno in
-2026-11-29-m8-p4-2-miniature\\uscita. Lo script controlla gli SHA-256 delle quattro coppie e degli
-otto PNG, legge le voci 130, 131 e 731 dal disco originale, chiama podio_selezione.sostituisci_quattro
-e poi ritratti_p4.scrivi_2d, e scrive gli 11 binari in p4/. Il .mdl di ogni coppia e le voci 130, 131
-e 731 ricevono zeri in coda fino alla dimensione della voce, quando il contenuto è più corto.
-Con --mutazione scrive solo le quattro coppie crate in mutazione-p4/p4/ e lascia 130, 131 e 731
-originali. Nessun file viene scritto se un controllo fallisce.
+Senza argomenti la cartella di lavoro è CRASHBASH_LAVORO, se è impostata, altrimenti
+C:\\dev\\crashbash-online-tools\\lavoro. I PNG stanno in 2026-11-29-m8-p4-2-miniature\\uscita
+sotto quella cartella, se non si passa --png. Lo script controlla gli SHA-256 delle quattro
+coppie crate e degli otto PNG, legge dal disco originale le voci 130, 131, 731 e le 16 coppie
+di P4-3, chiama podio_selezione, ritratti_p4, adatta_corpo_p4 e adatta_busto_p4, e scrive i
+binari in p4/. Ogni file più corto della voce riceve zeri in coda fino alla dimensione
+originale. I settori non superano quelli della voce. Nessun file viene scritto se un
+controllo fallisce.
+
+--mutazione scrive solo le quattro coppie crate in mutazione-p4/p4/. --mutazione-p4-3 scrive
+in mutazione-p4-3/ tutto prova-p4 tranne le 8 voci della famiglia scelta, che restano
+originali, e il buildList.txt di quella mod.
 """
 
 import argparse
 import hashlib
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -25,12 +32,50 @@ STRUMENTI = RADICE / "tools"
 if str(STRUMENTI) not in sys.path:
     sys.path.insert(0, str(STRUMENTI))
 
+import adatta_busto_p4  # noqa: E402
+import adatta_corpo_p4  # noqa: E402
 import build  # noqa: E402
 import podio_selezione  # noqa: E402
 import ritratti_p4  # noqa: E402
 
 LAVORO = Path(r"C:\dev\crashbash-online-tools\lavoro")
-PNG = LAVORO / "2026-11-29-m8-p4-2-miniature" / "uscita"
+SOTTOCARTELLA_PNG = Path("2026-11-29-m8-p4-2-miniature") / "uscita"
+# Delta da tex130 della tabella «Misure» della scheda P4-3. Si controllano sul disco.
+DELTA_TEX130 = {
+    939: 0x354E800,
+    940: 0x354F800,
+    931: 0x34ED000,
+    932: 0x34EE000,
+    929: 0x34D9800,
+    930: 0x34DA800,
+    927: 0x34C1000,
+    928: 0x34C2000,
+    891: 0x32E4000,
+    892: 0x32E5000,
+    885: 0x32AE800,
+    886: 0x32AF000,
+    881: 0x328E800,
+    882: 0x328F800,
+    879: 0x327E000,
+    880: 0x327E800,
+    907: 0x3375800,
+    908: 0x3376800,
+    903: 0x334D000,
+    904: 0x334D800,
+    895: 0x3307800,
+    896: 0x3308800,
+    899: 0x3329800,
+    900: 0x332A800,
+    755: 0x2B82800,
+    756: 0x2B83800,
+    751: 0x2B66800,
+    752: 0x2B67000,
+    747: 0x2B43800,
+    748: 0x2B44800,
+    743: 0x2B24800,
+    744: 0x2B25800,
+}
+FAMIGLIE_P43 = ("crate2", "tank", "ball", "warp")
 DISCO = RADICE / "dump" / "Crash Bash (USA)" / "Crash Bash (USA).bin"
 SETTORE = 2048
 TETTI = {130: 62, 131: 136, 731: 23}
@@ -231,6 +276,101 @@ def prepara_podio(png: Path) -> dict[str, bytes]:
     return file
 
 
+def cartella_lavoro(esplicita: Path | None) -> Path:
+    if esplicita is not None:
+        return esplicita
+    da_ambiente = os.environ.get("CRASHBASH_LAVORO", "").strip()
+    if da_ambiente:
+        return Path(da_ambiente)
+    return LAVORO
+
+
+def _slot_p43():
+    return tuple(adatta_corpo_p4.SLOT_CORPO.values()) + tuple(adatta_busto_p4.SLOT_BUSTO.values())
+
+
+def _sorgente(personaggio: int) -> dict:
+    for riga in COPPIE:
+        if riga["id"] == personaggio:
+            return riga
+    raise SystemExit(f"personaggio {personaggio} senza coppia crate")
+
+
+def _controlla_voce(voce, slot_settori: int, delta: int, nome: str) -> None:
+    trovati = settori(voce.dimensione)
+    if trovati != slot_settori:
+        raise SystemExit(f"{nome}: {trovati} settori sul disco, tabella {slot_settori}")
+    atteso = voce.offset - OFFSET_TEX130
+    if atteso != delta:
+        raise SystemExit(f"{nome}: delta 0x{atteso:x}, tabella 0x{delta:x}")
+
+
+def binari_p43(dat: bytes, voci: list) -> dict[str, bytes]:
+    """Le 16 coppie di P4-3, già controllate e completate di zeri. Non scrive file."""
+    file = {}
+    for slot in _slot_p43():
+        if slot.voce_tex not in DELTA_TEX130 or slot.voce_mdl not in DELTA_TEX130:
+            raise SystemExit(f"{slot.famiglia} personaggio {slot.personaggio}: delta assente")
+        voce_tex, tex_dest = voce_dat(dat, voci, slot.voce_tex)
+        voce_mdl, mdl_dest = voce_dat(dat, voci, slot.voce_mdl)
+        _controlla_voce(voce_tex, slot.settori_tex, DELTA_TEX130[slot.voce_tex], f"tex{slot.voce_tex}")
+        _controlla_voce(voce_mdl, slot.settori_mdl, DELTA_TEX130[slot.voce_mdl], f"mdl{slot.voce_mdl}")
+        sorgente = _sorgente(slot.personaggio)
+        if slot.famiglia in ("crate2", "warp"):
+            uscita_tex, uscita_mdl = adatta_corpo_p4.adatta_coppia_corpo(
+                slot.famiglia, slot.personaggio, sorgente["_tex"], sorgente["_mdl"], tex_dest, mdl_dest
+            )
+        elif slot.famiglia in ("tank", "ball"):
+            uscita_tex, uscita_mdl = adatta_busto_p4.adatta_coppia_busto(
+                slot.famiglia, slot.personaggio, sorgente["_tex"], sorgente["_mdl"], tex_dest, mdl_dest
+            )
+        else:
+            raise SystemExit(f"famiglia non gestita: {slot.famiglia}")
+        for nome, dati, tetto, dimensione in (
+            (f"tex{slot.voce_tex}.bin", uscita_tex, slot.settori_tex, voce_tex.dimensione),
+            (f"mdl{slot.voce_mdl}.bin", uscita_mdl, slot.settori_mdl, voce_mdl.dimensione),
+        ):
+            if settori(len(dati)) > tetto:
+                raise SystemExit(f"{nome}: {settori(len(dati))} settori, tetto {tetto} ({len(dati)} byte)")
+            scritto = completa(dati, dimensione, nome)
+            if settori(len(scritto)) > tetto:
+                raise SystemExit(f"{nome}: il file completato ha {settori(len(scritto))} settori, tetto {tetto}")
+            file[nome] = scritto
+            print(f"{nome}: contenuto {len(dati)} byte, scritti {len(scritto)} byte, {settori(len(scritto))} settori (tetto {tetto})")
+    return file
+
+
+def nomi_famiglia(famiglia: str) -> set[str]:
+    nomi = set()
+    for slot in _slot_p43():
+        if slot.famiglia != famiglia:
+            continue
+        nomi.add(f"p4/tex{slot.voce_tex}.bin")
+        nomi.add(f"p4/mdl{slot.voce_mdl}.bin")
+    if len(nomi) != 8:
+        raise SystemExit(f"famiglia {famiglia}: {len(nomi)} file, attesi 8")
+    return nomi
+
+
+def scrivi_build_mutazione(famiglia: str, destinazione: Path) -> None:
+    escluse = nomi_famiglia(famiglia)
+    righe = []
+    for riga in (CARTELLA / "buildList.txt").read_text(encoding="utf-8").splitlines():
+        if riga.startswith("//"):
+            continue
+        if any(nome in riga for nome in escluse):
+            continue
+        if riga.strip():
+            righe.append(riga)
+    testo = (
+        f"// Mutazione di controllo di M8-P4-3: tutto prova-p4 tranne la famiglia {famiglia}.\n"
+        "// Le 8 voci escluse restano originali. File generato da genera_p4.py --mutazione-p4-3.\n"
+        + "\n".join(righe)
+        + "\n"
+    )
+    destinazione.write_text(testo, encoding="utf-8")
+
+
 def stampa(mod: Path, file: dict[str, bytes]) -> None:
     for nome in file:
         dati = (mod / "p4" / nome).read_bytes()
@@ -239,25 +379,51 @@ def stampa(mod: Path, file: dict[str, bytes]) -> None:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="genera_p4.py", add_help=True)
-    parser.add_argument("lavoro", nargs="?", type=Path, default=LAVORO)
-    parser.add_argument("--png", type=Path, default=PNG)
+    parser.add_argument("lavoro", nargs="?", type=Path, default=None)
+    parser.add_argument("--png", type=Path, default=None)
     parser.add_argument("--mutazione", action="store_true")
+    parser.add_argument("--mutazione-p4-3", choices=FAMIGLIE_P43)
     try:
         opzioni = parser.parse_args(argv)
     except SystemExit as exc:
         return int(exc.code) if isinstance(exc.code, int) else 2
+    if opzioni.mutazione and opzioni.mutazione_p4_3:
+        print("usa --mutazione oppure --mutazione-p4-3, non entrambi", file=sys.stderr)
+        return 2
+    lavoro = cartella_lavoro(opzioni.lavoro)
+    png = opzioni.png if opzioni.png is not None else lavoro / SOTTOCARTELLA_PNG
     try:
-        carica_grezzi(opzioni.lavoro)
+        carica_grezzi(lavoro)
         file = binari_crate()
-        mod = CARTELLA.parent / "mutazione-p4" if opzioni.mutazione else CARTELLA
-        if not opzioni.mutazione:
-            file.update(prepara_podio(opzioni.png))
-        pubblica(mod / "p4", file)
-        stampa(mod, file)
+        if opzioni.mutazione:
+            pubblica(CARTELLA.parent / "mutazione-p4" / "p4", file)
+            stampa(CARTELLA.parent / "mutazione-p4", file)
+            return 0
+        if not DISCO.is_file():
+            raise SystemExit(f"disco originale assente: {DISCO}")
+        dat, voci = build._dat_originale(DISCO)
+        file.update(prepara_podio(png))
+        file.update(binari_p43(dat, voci))
+        if opzioni.mutazione_p4_3:
+            escluse = {nome.removeprefix("p4/") for nome in nomi_famiglia(opzioni.mutazione_p4_3)}
+            file = {nome: dati for nome, dati in file.items() if nome not in escluse}
+            mod = CARTELLA.parent / "mutazione-p4-3"
+            pubblica(mod / "p4", file)
+            scrivi_build_mutazione(opzioni.mutazione_p4_3, mod / "buildList.txt")
+            stampa(mod, file)
+            return 0
+        pubblica(CARTELLA / "p4", file)
+        stampa(CARTELLA, file)
     except FileNotFoundError as exc:
         print(f"file assente: {exc.filename}", file=sys.stderr)
         return 1
-    except (podio_selezione.ErrorePodio, ritratti_p4.ErroreRitratti, build.ErroreBuild) as exc:
+    except (
+        podio_selezione.ErrorePodio,
+        ritratti_p4.ErroreRitratti,
+        adatta_corpo_p4.ErroreAdattamento,
+        adatta_busto_p4.ErroreBusto,
+        build.ErroreBuild,
+    ) as exc:
         print(str(exc), file=sys.stderr)
         return 1
     return 0
