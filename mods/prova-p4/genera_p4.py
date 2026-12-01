@@ -6,7 +6,7 @@ Uso:
     python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --mutazione-p4-3 crate2|tank|ball|warp
 
 Senza argomenti la cartella di lavoro è CRASHBASH_LAVORO, se è impostata, altrimenti
-C:\\dev\\crashbash-online-tools\\lavoro. I PNG stanno in 2026-11-29-m8-p4-2-miniature\\uscita
+C:\\dev\\crashbash-online-tools\\lavoro. I PNG stanno in 2026-12-01-m8-p4-miniature-lisce\\uscita
 sotto quella cartella, se non si passa --png. Lo script controlla gli SHA-256 delle quattro
 coppie crate e degli otto PNG, legge dal disco originale le voci 130, 131, 731 e le 16 coppie
 di P4-3, chiama podio_selezione, ritratti_p4, adatta_corpo_p4 e adatta_busto_p4, e scrive i
@@ -41,7 +41,7 @@ import podio_selezione  # noqa: E402
 import ritratti_p4  # noqa: E402
 
 LAVORO = Path(r"C:\dev\crashbash-online-tools\lavoro")
-SOTTOCARTELLA_PNG = Path("2026-11-29-m8-p4-2-miniature") / "uscita"
+SOTTOCARTELLA_PNG = Path("2026-12-01-m8-p4-miniature-lisce") / "uscita"
 # Delta da tex130 della tabella «Misure» della scheda P4-3. Si controllano sul disco.
 DELTA_TEX130 = {
     939: 0x354E800,
@@ -146,14 +146,14 @@ COPPIE = (
 )
 
 PNG_SHA = {
-    "komodo-joe.png": "62b55428baec0665d127655fdf84343f5bd4d52596f72e1f846749374546df36",
-    "pinstripe.png": "f49ddc73bfe9276dbdf37955623ff1c86ec605c323905865fa531afeb7a69d6b",
-    "papu-papu.png": "8006fb57b19e699e8d36920b09e1879a88e35ac6c030303cb83f406ceae0be48",
-    "ripper-roo.png": "e06fbfaf246af328a510c54d48be66e5fda559a5cacd62769f59562bcc0b1f8e",
-    "komodo-joe-hud.png": "3146fc3a1b3ba3e103b29352551342072e82c4b3ffbb5641c83041167217b316",
-    "pinstripe-hud.png": "efc726257692d65cf5559c788b8da2ff5aec2b945863290978a004201b38a692",
-    "papu-papu-hud.png": "8fdfd31e220208ffb37dfa4c4c8989be31de52e5c71b4038a886b0d9fd90cffb",
-    "ripper-roo-hud.png": "3ac862af242071c4000609e0a3f3a257ecda362f79222d3f545935fecd25b32a",
+    "komodo-joe.png": "7268abbbfb6a9e628951a93ca426ed383802a23a46daa64611727e471598782a",
+    "pinstripe.png": "de223b4465608a4e26778a7e417cb6c8dc2d53ee4a84b997be237f164d5dabaf",
+    "papu-papu.png": "a46a4926a32aa3099197e4653d9d4034ca8a21b271f97423c67efe242eb0ca07",
+    "ripper-roo.png": "3e7a4aa8bb477474c8ba529ca3b574b723bd904bca12a38b1fa26d5bf620ad16",
+    "komodo-joe-hud.png": "7c67db258b3f6194cfe1816e33dc703fdc303df2642edbb275680a3a66eae4cf",
+    "pinstripe-hud.png": "1b7a30277f748d1c822409c3667d7975980be636df9ae7edff0c8d911fa6ce48",
+    "papu-papu-hud.png": "345069f3c7dfc7fad81e06618560b192049bc083aba3f8757b9e0632dc74c7cf",
+    "ripper-roo-hud.png": "d817a3952c844486ec53d8fb93c980f6bb25586ba7b9b21da54b5054563056fe",
 }
 
 

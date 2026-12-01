@@ -15,9 +15,9 @@ Da M8-P4-3 cambiano anche le 16 coppie dei quattro personaggi nuovi in `crate2` 
    - `2026-11-28-m8-papu\uscita\` — `975-papu-senza-bastone.tex`, `976-papu-senza-bastone.mdl`
    - `2026-11-28-m8-ripper-texture\uscita\` — `977-ripper-texture.tex`, `978-ripper-texture.mdl`
 
-   I PNG delle miniature e dei ritratti stanno in `C:\dev\crashbash-online-tools\lavoro\2026-11-29-m8-p4-2-miniature\uscita\`.
+   I PNG delle miniature e dei ritratti stanno in `C:\dev\crashbash-online-tools\lavoro\2026-12-01-m8-p4-miniature-lisce\uscita\`.
 
-2. Dalla radice del repository lancia `python -I game/mods/prova-p4/genera_p4.py`. Senza argomenti usa `CRASHBASH_LAVORO`, se è impostata, altrimenti `C:\dev\crashbash-online-tools\lavoro`, e i PNG nella sottocartella `2026-11-29-m8-p4-2-miniature\uscita`. Lo script controlla gli SHA-256, chiama `podio_selezione.sostituisci_quattro`, `ritratti_p4.scrivi_2d`, `adatta_corpo_p4.adatta_coppia_corpo` (`crate2` e `warp`) e `adatta_busto_p4.adatta_coppia_busto` (`tank` e `ball`), e scrive i binari in `p4/`. I file più corti della voce ricevono zeri in coda. Se un adattatore fallisce o una coppia supera i settori originali, non scrive niente. La cartella `p4/` è ignorata da Git.
+2. Dalla radice del repository lancia `python -I game/mods/prova-p4/genera_p4.py`. Senza argomenti usa `CRASHBASH_LAVORO`, se è impostata, altrimenti `C:\dev\crashbash-online-tools\lavoro`, e i PNG nella sottocartella `2026-12-01-m8-p4-miniature-lisce\uscita`. Lo script controlla gli SHA-256, chiama `podio_selezione.sostituisci_quattro`, `ritratti_p4.scrivi_2d`, `adatta_corpo_p4.adatta_coppia_corpo` (`crate2` e `warp`) e `adatta_busto_p4.adatta_coppia_busto` (`tank` e `ball`), e scrive i binari in `p4/`. I file più corti della voce ricevono zeri in coda. Se un adattatore fallisce o una coppia supera i settori originali, non scrive niente. La cartella `p4/` è ignorata da Git.
 
 3. Dalla radice del repository costruisci con `python -I tools/build.py --mod prova-p4`.
 
