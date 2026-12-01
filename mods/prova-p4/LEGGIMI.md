@@ -6,6 +6,8 @@ In Crate Crush cambiano le quattro coppie `crate`. Alla Character Select cambian
 
 Da M8-P4-3 cambiano anche le 16 coppie dei quattro personaggi nuovi in `crate2` (Polar Push), `tank` (Tank Wars), `ball` (Ballistix e Oxide Ride) e nel podio di fine torneo (famiglia `warp`, voci 743-756).
 
+Da M8-P4-4 cambiano le 20 coppie con mezzo: `race` (Crash Dash, voci 815-822), `splash` (Splash Dash, voci 799-806), `dino` (Dragon Drop, voci 831-838), `polar` (Melt Panic, voci 911-916 e 923-924) e `polar2` (Tilt Panic e Manic Panic, voci 943-948 e 955-956). Il mezzo originale dello slot resta; si sostituisce solo il pilota. `polar` e `polar2` di Coco, Brio e Kong hanno lo stesso `.mdl` originale per taglia, ma sono voci diverse del DAT: un file per voce.
+
 ## Come si prepara
 
 1. Le coppie stanno fuori dal repository, nelle cartelle di lavoro delle prove:
@@ -17,7 +19,7 @@ Da M8-P4-3 cambiano anche le 16 coppie dei quattro personaggi nuovi in `crate2` 
 
    I PNG delle miniature e dei ritratti stanno in `C:\dev\crashbash-online-tools\lavoro\2026-12-01-m8-p4-miniature-lisce\uscita\`.
 
-2. Dalla radice del repository lancia `python -I game/mods/prova-p4/genera_p4.py`. Senza argomenti usa `CRASHBASH_LAVORO`, se è impostata, altrimenti `C:\dev\crashbash-online-tools\lavoro`, e i PNG nella sottocartella `2026-12-01-m8-p4-miniature-lisce\uscita`. Lo script controlla gli SHA-256, chiama `podio_selezione.sostituisci_quattro`, `ritratti_p4.scrivi_2d`, `adatta_corpo_p4.adatta_coppia_corpo` (`crate2` e `warp`) e `adatta_busto_p4.adatta_coppia_busto` (`tank` e `ball`), e scrive i binari in `p4/`. I file più corti della voce ricevono zeri in coda. Se un adattatore fallisce o una coppia supera i settori originali, non scrive niente. La cartella `p4/` è ignorata da Git.
+2. Dalla radice del repository lancia `python -I game/mods/prova-p4/genera_p4.py`. Senza argomenti usa `CRASHBASH_LAVORO`, se è impostata, altrimenti `C:\dev\crashbash-online-tools\lavoro`, e i PNG nella sottocartella `2026-12-01-m8-p4-miniature-lisce\uscita`. Lo script controlla gli SHA-256, chiama `podio_selezione.sostituisci_quattro`, `ritratti_p4.scrivi_2d`, `adatta_corpo_p4.adatta_coppia_corpo` (`crate2` e `warp`), `adatta_busto_p4.adatta_coppia_busto` (`tank` e `ball`) e `monta_pilota_p4.monta_coppia` (le 20 coppie di P4-4, con le sorgenti `crate` da `percorsi_crate`), e scrive i binari in `p4/`. I file più corti della voce ricevono zeri in coda: le famiglie di P4-4 fino alla taglia intera della voce (`completa`), il podio 43 solo fino all'ultimo settore letto. Se un adattatore fallisce o una coppia supera i settori originali, non scrive niente. La cartella `p4/` è ignorata da Git.
 
 3. Dalla radice del repository costruisci con `python -I tools/build.py --mod prova-p4`.
 
@@ -34,3 +36,5 @@ Il Load Game non si raggiunge con le sequenze di tasti del banco. I ritratti di 
 `game/mods/mutazione-p4/` scrive solo le quattro coppie `crate` e lascia 130, 131 e 731 originali. Si genera con `python -I game/mods/prova-p4/genera_p4.py --mutazione`. La voce della Character Select deve dare l'esito opposto rispetto a questa mod.
 
 `game/mods/mutazione-p4-3/` scrive tutto `prova-p4` tranne le 8 voci di una famiglia (`crate2`, `tank`, `ball` o `warp`), che restano originali. Si genera con `python -I game/mods/prova-p4/genera_p4.py --mutazione-p4-3 <famiglia>`. Lo script scrive anche il `buildList.txt` di quella mod, ignorato da Git insieme a `p4/`. La voce di banco della famiglia esclusa deve dare l'esito opposto rispetto a `prova-p4`.
+
+`game/mods/mutazione-p4-4/` scrive tutto `prova-p4` tranne le 8 voci di una famiglia di P4-4 (`race`, `splash`, `dino`, `polar` o `polar2`), che restano originali. Si genera con `python -I game/mods/prova-p4/genera_p4.py --mutazione-p4-4 <famiglia>`. Lo script scrive anche il `buildList.txt` di quella mod, ignorato da Git insieme a `p4/`. Ogni lancio sovrascrive la famiglia precedente. La voce di banco della famiglia esclusa deve dare l'esito opposto rispetto a `prova-p4`.

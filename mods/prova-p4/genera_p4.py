@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
-"""M8-P4-2 e M8-P4-3: genera i .bin della mod prova-p4.
+"""M8-P4-2, M8-P4-3 e M8-P4-4: genera i .bin della mod prova-p4.
 
 Uso:
     python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] [--mutazione]
     python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --mutazione-p4-3 crate2|tank|ball|warp
+    python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --mutazione-p4-4 race|splash|dino|polar|polar2
 
 Senza argomenti la cartella di lavoro è CRASHBASH_LAVORO, se è impostata, altrimenti
 C:\\dev\\crashbash-online-tools\\lavoro. I PNG stanno in 2026-12-01-m8-p4-miniature-lisce\\uscita
 sotto quella cartella, se non si passa --png. Lo script controlla gli SHA-256 delle quattro
-coppie crate e degli otto PNG, legge dal disco originale le voci 130, 131, 731 e le 16 coppie
-di P4-3, chiama podio_selezione, ritratti_p4, adatta_corpo_p4 e adatta_busto_p4, e scrive i
-binari in p4/. Ogni file più corto della voce riceve zeri in coda fino alla dimensione
-originale; i .mdl della famiglia warp (podio 43, letti per clip) solo fino alla fine del loro
-ultimo settore, così i settori che il gioco non legge restano quelli del disco. I settori non
-superano quelli della voce. Nessun file viene scritto se un
-controllo fallisce.
+coppie crate e degli otto PNG, legge dal disco originale le voci 130, 131, 731, le 16 coppie
+di P4-3 e le 20 di P4-4, chiama podio_selezione, ritratti_p4, adatta_corpo_p4,
+adatta_busto_p4 e monta_pilota_p4.monta_coppia, e scrive i binari in p4/. Ogni file più corto
+della voce riceve zeri in coda fino alla dimensione originale; i .mdl della famiglia warp
+(podio 43, letti per clip) solo fino alla fine del loro ultimo settore, così i settori che il
+gioco non legge restano quelli del disco. Le famiglie di P4-4 usano completa, non
+completa_a_settore: in partita leggono il .mdl intero. I settori non superano quelli della
+voce. Nessun file viene scritto se un controllo fallisce.
 
 --mutazione scrive solo le quattro coppie crate in mutazione-p4/p4/. --mutazione-p4-3 scrive
 in mutazione-p4-3/ tutto prova-p4 tranne le 8 voci della famiglia scelta, che restano
-originali, e il buildList.txt di quella mod.
+originali, e il buildList.txt di quella mod. --mutazione-p4-4 fa lo stesso in mutazione-p4-4/
+per race, splash, dino, polar o polar2.
 """
 
 import argparse
@@ -37,12 +40,13 @@ if str(STRUMENTI) not in sys.path:
 import adatta_busto_p4  # noqa: E402
 import adatta_corpo_p4  # noqa: E402
 import build  # noqa: E402
+import monta_pilota_p4  # noqa: E402
 import podio_selezione  # noqa: E402
 import ritratti_p4  # noqa: E402
 
 LAVORO = Path(r"C:\dev\crashbash-online-tools\lavoro")
 SOTTOCARTELLA_PNG = Path("2026-12-01-m8-p4-miniature-lisce") / "uscita"
-# Delta da tex130 della tabella «Misure» della scheda P4-3. Si controllano sul disco.
+# Delta da tex130 delle tabelle «Misure» delle schede P4-3 e P4-4. Si controllano sul disco.
 DELTA_TEX130 = {
     939: 0x354E800,
     940: 0x354F800,
@@ -76,8 +80,49 @@ DELTA_TEX130 = {
     748: 0x2B44800,
     743: 0x2B24800,
     744: 0x2B25800,
+    817: 0x2E8E800,
+    818: 0x2E90000,
+    821: 0x2EB5000,
+    822: 0x2EB6000,
+    819: 0x2EA2000,
+    820: 0x2EA3800,
+    815: 0x2E7C000,
+    816: 0x2E7D000,
+    803: 0x2D86000,
+    804: 0x2D87000,
+    799: 0x2D3D000,
+    800: 0x2D3E000,
+    805: 0x2DB5000,
+    806: 0x2DB6800,
+    801: 0x2D60000,
+    802: 0x2D61800,
+    837: 0x2F86000,
+    838: 0x2F87800,
+    835: 0x2F63000,
+    836: 0x2F64000,
+    831: 0x2F1F000,
+    832: 0x2F20800,
+    833: 0x2F40800,
+    834: 0x2F42000,
+    923: 0x3486000,
+    924: 0x3487800,
+    915: 0x33EF000,
+    916: 0x33F1000,
+    911: 0x33A8000,
+    912: 0x33AA000,
+    913: 0x33C8000,
+    914: 0x33C9800,
+    955: 0x3653800,
+    956: 0x3654800,
+    947: 0x35BE800,
+    948: 0x35BF800,
+    945: 0x359F800,
+    946: 0x35A0800,
+    943: 0x3579000,
+    944: 0x357A000,
 }
 FAMIGLIE_P43 = ("crate2", "tank", "ball", "warp")
+FAMIGLIE_P44 = ("race", "splash", "dino", "polar", "polar2")
 DISCO = RADICE / "dump" / "Crash Bash (USA)" / "Crash Bash (USA).bin"
 SETTORE = 2048
 TETTI = {130: 62, 131: 136, 731: 23}
@@ -357,19 +402,76 @@ def binari_p43(dat: bytes, voci: list) -> dict[str, bytes]:
     return file
 
 
+def binari_p44(dat: bytes, voci: list, lavoro: Path) -> dict[str, bytes]:
+    """Le 20 coppie di P4-4, controllate e completate di zeri fino alla voce. Non scrive file."""
+    file = {}
+    for (famiglia, personaggio), slot in monta_pilota_p4.SLOT_MEZZO.items():
+        if famiglia not in FAMIGLIE_P44:
+            continue
+        if slot.voce_tex not in DELTA_TEX130 or slot.voce_mdl not in DELTA_TEX130:
+            raise SystemExit(f"{famiglia} personaggio {personaggio}: delta assente")
+        voce_tex, tex_dest = voce_dat(dat, voci, slot.voce_tex)
+        voce_mdl, mdl_dest = voce_dat(dat, voci, slot.voce_mdl)
+        _controlla_voce(voce_tex, slot.settori_tex, DELTA_TEX130[slot.voce_tex], f"tex{slot.voce_tex}")
+        _controlla_voce(voce_mdl, slot.settori_mdl, DELTA_TEX130[slot.voce_mdl], f"mdl{slot.voce_mdl}")
+        tex_crate, mdl_crate = monta_pilota_p4.percorsi_crate(personaggio, lavoro)
+        dati_tex = tex_crate.read_bytes()
+        dati_mdl = mdl_crate.read_bytes()
+        sorgente = _sorgente(personaggio)
+        controlla(dati_tex, sorgente["tex_sha"], tex_crate.name)
+        controlla(dati_mdl, sorgente["mdl_sha"], mdl_crate.name)
+        try:
+            uscita_tex, uscita_mdl = monta_pilota_p4.monta_coppia(
+                famiglia, personaggio, dati_tex, dati_mdl, tex_dest, mdl_dest
+            )
+        except Exception as exc:
+            raise SystemExit(f"{famiglia} personaggio {personaggio}: {type(exc).__name__}: {exc}") from exc
+        for nome, dati, tetto, dimensione in (
+            (f"tex{slot.voce_tex}.bin", uscita_tex, slot.settori_tex, voce_tex.dimensione),
+            (f"mdl{slot.voce_mdl}.bin", uscita_mdl, slot.settori_mdl, voce_mdl.dimensione),
+        ):
+            if settori(len(dati)) > tetto:
+                raise SystemExit(f"{nome}: {settori(len(dati))} settori, tetto {tetto} ({len(dati)} byte)")
+            # In partita queste famiglie leggono il .mdl intero, coda compresa.
+            scritto = completa(dati, dimensione, nome)
+            if settori(len(scritto)) > tetto:
+                raise SystemExit(f"{nome}: il file completato ha {settori(len(scritto))} settori, tetto {tetto}")
+            file[nome] = scritto
+            print(
+                f"{nome}: contenuto {len(dati)} byte, scritti {len(scritto)} byte, "
+                f"{settori(len(scritto))} settori (tetto {tetto})"
+            )
+    if len(file) != 40:
+        raise SystemExit(f"P4-4: {len(file)} file, attesi 40")
+    return file
+
+
 def nomi_famiglia(famiglia: str) -> set[str]:
     nomi = set()
-    for slot in _slot_p43():
-        if slot.famiglia != famiglia:
-            continue
-        nomi.add(f"p4/tex{slot.voce_tex}.bin")
-        nomi.add(f"p4/mdl{slot.voce_mdl}.bin")
+    if famiglia in FAMIGLIE_P43:
+        for slot in _slot_p43():
+            if slot.famiglia != famiglia:
+                continue
+            nomi.add(f"p4/tex{slot.voce_tex}.bin")
+            nomi.add(f"p4/mdl{slot.voce_mdl}.bin")
+    elif famiglia in FAMIGLIE_P44:
+        for (fam, _personaggio), slot in monta_pilota_p4.SLOT_MEZZO.items():
+            if fam != famiglia:
+                continue
+            nomi.add(f"p4/tex{slot.voce_tex}.bin")
+            nomi.add(f"p4/mdl{slot.voce_mdl}.bin")
+    else:
+        raise SystemExit(f"famiglia non gestita: {famiglia}")
     if len(nomi) != 8:
         raise SystemExit(f"famiglia {famiglia}: {len(nomi)} file, attesi 8")
     return nomi
 
 
 def scrivi_build_mutazione(famiglia: str, destinazione: Path) -> None:
+    if famiglia in FAMIGLIE_P43:
+        lotto, opzione = "M8-P4-3", "--mutazione-p4-3"
+    else:
+        lotto, opzione = "M8-P4-4", "--mutazione-p4-4"
     escluse = nomi_famiglia(famiglia)
     righe = []
     for riga in (CARTELLA / "buildList.txt").read_text(encoding="utf-8").splitlines():
@@ -380,8 +482,8 @@ def scrivi_build_mutazione(famiglia: str, destinazione: Path) -> None:
         if riga.strip():
             righe.append(riga)
     testo = (
-        f"// Mutazione di controllo di M8-P4-3: tutto prova-p4 tranne la famiglia {famiglia}.\n"
-        "// Le 8 voci escluse restano originali. File generato da genera_p4.py --mutazione-p4-3.\n"
+        f"// Mutazione di controllo di {lotto}: tutto prova-p4 tranne la famiglia {famiglia}.\n"
+        f"// Le 8 voci escluse restano originali. File generato da genera_p4.py {opzione}.\n"
         + "\n".join(righe)
         + "\n"
     )
@@ -400,12 +502,13 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--png", type=Path, default=None)
     parser.add_argument("--mutazione", action="store_true")
     parser.add_argument("--mutazione-p4-3", choices=FAMIGLIE_P43)
+    parser.add_argument("--mutazione-p4-4", choices=FAMIGLIE_P44)
     try:
         opzioni = parser.parse_args(argv)
     except SystemExit as exc:
         return int(exc.code) if isinstance(exc.code, int) else 2
-    if opzioni.mutazione and opzioni.mutazione_p4_3:
-        print("usa --mutazione oppure --mutazione-p4-3, non entrambi", file=sys.stderr)
+    if sum(bool(scelta) for scelta in (opzioni.mutazione, opzioni.mutazione_p4_3, opzioni.mutazione_p4_4)) > 1:
+        print("usa una sola fra --mutazione, --mutazione-p4-3 e --mutazione-p4-4", file=sys.stderr)
         return 2
     lavoro = cartella_lavoro(opzioni.lavoro)
     png = opzioni.png if opzioni.png is not None else lavoro / SOTTOCARTELLA_PNG
@@ -421,12 +524,15 @@ def main(argv: list[str]) -> int:
         dat, voci = build._dat_originale(DISCO)
         file.update(prepara_podio(png))
         file.update(binari_p43(dat, voci))
-        if opzioni.mutazione_p4_3:
-            escluse = {nome.removeprefix("p4/") for nome in nomi_famiglia(opzioni.mutazione_p4_3)}
+        file.update(binari_p44(dat, voci, lavoro))
+        if opzioni.mutazione_p4_3 or opzioni.mutazione_p4_4:
+            famiglia = opzioni.mutazione_p4_3 or opzioni.mutazione_p4_4
+            cartella_mod = "mutazione-p4-3" if opzioni.mutazione_p4_3 else "mutazione-p4-4"
+            escluse = {nome.removeprefix("p4/") for nome in nomi_famiglia(famiglia)}
             file = {nome: dati for nome, dati in file.items() if nome not in escluse}
-            mod = CARTELLA.parent / "mutazione-p4-3"
+            mod = CARTELLA.parent / cartella_mod
             pubblica(mod / "p4", file)
-            scrivi_build_mutazione(opzioni.mutazione_p4_3, mod / "buildList.txt")
+            scrivi_build_mutazione(famiglia, mod / "buildList.txt")
             stampa(mod, file)
             return 0
         pubblica(CARTELLA / "p4", file)
@@ -439,6 +545,7 @@ def main(argv: list[str]) -> int:
         ritratti_p4.ErroreRitratti,
         adatta_corpo_p4.ErroreAdattamento,
         adatta_busto_p4.ErroreBusto,
+        monta_pilota_p4.ErroreMontaggio,
         build.ErroreBuild,
     ) as exc:
         print(str(exc), file=sys.stderr)
