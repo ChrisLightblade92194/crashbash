@@ -1,0 +1,821 @@
+#!/usr/bin/env python3
+"""M8-P4-2, M8-P4-3, M8-P4-4 e M8-P4-5: genera i .bin della mod prova-p4.
+
+Uso:
+    python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] [--mutazione]
+    python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --mutazione-p4-3 crate2|tank|ball|warp
+    python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --mutazione-p4-4 race|splash|dino|polar|polar2
+    python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --mutazione-p4-5 pogo|kegs|mallet
+    python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --mutazione-insieme FAMIGLIA [FAMIGLIA ...]
+
+Senza argomenti la cartella di lavoro è CRASHBASH_LAVORO, se è impostata, altrimenti
+C:\\dev\\crashbash-online-tools\\lavoro. I PNG stanno in 2026-12-01-m8-p4-miniature-lisce\\uscita
+sotto quella cartella, se non si passa --png. Lo script controlla gli SHA-256 delle quattro
+coppie crate e degli otto PNG, legge dal disco originale le voci 130, 131, 731, le 16 coppie
+di P4-3, le 20 di P4-4 e le 12 di P4-5, chiama podio_selezione, ritratti_p4, adatta_corpo_p4,
+adatta_busto_p4 e monta_pilota_p4.monta_coppia, e scrive i binari in p4/. Ogni file più corto
+della voce riceve zeri in coda fino alla dimensione originale; i .mdl della famiglia warp
+(podio 43, letti per clip) solo fino alla fine del loro ultimo settore, così i settori che il
+gioco non legge restano quelli del disco. Le famiglie di P4-4 e di P4-5 usano completa, non
+completa_a_settore: in partita leggono il .mdl intero. I settori non superano quelli della
+voce. Nessun file viene scritto se un controllo fallisce.
+
+I dati di ogni posto stanno in una sola riga di PERSONAGGI (dataclass congelata). Per
+cambiare il personaggio di un posto si sostituisce quella riga: nome, sottocartella, file
+sorgente, SHA-256, dimensioni, voci del DAT della coppia crate, clip di riposo e PNG di
+miniatura e ritratto. I binari crate si chiamano tex{voce_tex}.bin e mdl{voce_mdl}.bin.
+I posti che gli strumenti sanno trattare sono POSTI_SUPPORTATI (2, 4, 6, 8). Un posto nuovo
+va rifiutato da controlla_tabella finché non si estendono le tabelle nominate nel messaggio.
+
+--mutazione scrive solo le quattro coppie crate in mutazione-p4/p4/. --mutazione-p4-3 scrive
+in mutazione-p4-3/ tutto prova-p4 tranne le 8 voci della famiglia scelta, che restano
+originali, e il buildList.txt di quella mod. --mutazione-p4-4 fa lo stesso in mutazione-p4-4/
+per race, splash, dino, polar o polar2. --mutazione-p4-5 fa lo stesso in mutazione-p4-5/
+per pogo, kegs o mallet.
+
+--mutazione-insieme è l'opposto: la mod di mutazione contiene solo le 8 voci di ciascuna
+famiglia scelta; coppie crate, voci 130/131/731 e le altre famiglie restano originali.
+Tutte le famiglie devono stare nello stesso lotto (P4-3, P4-4 o P4-5) e non possono ripetersi.
+La destinazione è mutazione-p4-3/, mutazione-p4-4/ oppure mutazione-p4-5/. Serve alle voci di
+banco che caricano più famiglie: due insiemi complementari, per esempio «kegs mallet» e
+«pogo». È esclusiva con le altre opzioni di mutazione.
+"""
+
+import argparse
+import hashlib
+import os
+import shutil
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+CARTELLA = Path(__file__).resolve().parent
+RADICE = CARTELLA.parents[2]
+STRUMENTI = RADICE / "tools"
+if str(STRUMENTI) not in sys.path:
+    sys.path.insert(0, str(STRUMENTI))
+
+import adatta_busto_p4  # noqa: E402
+import adatta_corpo_p4  # noqa: E402
+import build  # noqa: E402
+import monta_pilota_p4  # noqa: E402
+import podio_selezione  # noqa: E402
+import ritratti_p4  # noqa: E402
+
+LAVORO = Path(r"C:\dev\crashbash-online-tools\lavoro")
+SOTTOCARTELLA_PNG = Path("2026-12-01-m8-p4-miniature-lisce") / "uscita"
+# Delta da tex130 delle tabelle «Misure» delle schede P4-3, P4-4 e P4-5. Si controllano sul disco.
+DELTA_TEX130 = {
+    939: 0x354E800,
+    940: 0x354F800,
+    931: 0x34ED000,
+    932: 0x34EE000,
+    929: 0x34D9800,
+    930: 0x34DA800,
+    927: 0x34C1000,
+    928: 0x34C2000,
+    891: 0x32E4000,
+    892: 0x32E5000,
+    885: 0x32AE800,
+    886: 0x32AF000,
+    881: 0x328E800,
+    882: 0x328F800,
+    879: 0x327E000,
+    880: 0x327E800,
+    907: 0x3375800,
+    908: 0x3376800,
+    903: 0x334D000,
+    904: 0x334D800,
+    895: 0x3307800,
+    896: 0x3308800,
+    899: 0x3329800,
+    900: 0x332A800,
+    755: 0x2B82800,
+    756: 0x2B83800,
+    751: 0x2B66800,
+    752: 0x2B67000,
+    747: 0x2B43800,
+    748: 0x2B44800,
+    743: 0x2B24800,
+    744: 0x2B25800,
+    817: 0x2E8E800,
+    818: 0x2E90000,
+    821: 0x2EB5000,
+    822: 0x2EB6000,
+    819: 0x2EA2000,
+    820: 0x2EA3800,
+    815: 0x2E7C000,
+    816: 0x2E7D000,
+    803: 0x2D86000,
+    804: 0x2D87000,
+    799: 0x2D3D000,
+    800: 0x2D3E000,
+    805: 0x2DB5000,
+    806: 0x2DB6800,
+    801: 0x2D60000,
+    802: 0x2D61800,
+    837: 0x2F86000,
+    838: 0x2F87800,
+    835: 0x2F63000,
+    836: 0x2F64000,
+    831: 0x2F1F000,
+    832: 0x2F20800,
+    833: 0x2F40800,
+    834: 0x2F42000,
+    923: 0x3486000,
+    924: 0x3487800,
+    915: 0x33EF000,
+    916: 0x33F1000,
+    911: 0x33A8000,
+    912: 0x33AA000,
+    913: 0x33C8000,
+    914: 0x33C9800,
+    955: 0x3653800,
+    956: 0x3654800,
+    947: 0x35BE800,
+    948: 0x35BF800,
+    945: 0x359F800,
+    946: 0x35A0800,
+    943: 0x3579000,
+    944: 0x357A000,
+    971: 0x3725800,
+    972: 0x3726800,
+    967: 0x36F8000,
+    968: 0x36F9000,
+    963: 0x36BB800,
+    964: 0x36BC800,
+    959: 0x368D800,
+    960: 0x368E800,
+    875: 0x3240000,
+    876: 0x3244000,
+    869: 0x31E2000,
+    870: 0x31E5800,
+    865: 0x31A0000,
+    866: 0x31A3800,
+    863: 0x3182000,
+    864: 0x3185800,
+    859: 0x3146800,
+    860: 0x3148800,
+    855: 0x30E2800,
+    856: 0x30E5000,
+    847: 0x3039800,
+    848: 0x303C800,
+    851: 0x3092000,
+    852: 0x3093800,
+}
+FAMIGLIE_P43 = ("crate2", "tank", "ball", "warp")
+FAMIGLIE_P44 = ("race", "splash", "dino", "polar", "polar2")
+FAMIGLIE_P45 = ("pogo", "kegs", "mallet")
+DISCO = RADICE / "dump" / "Crash Bash (USA)" / "Crash Bash (USA).bin"
+SETTORE = 2048
+TETTI = {130: 62, 131: 136, 731: 23}
+OFFSET_TEX130 = 0x00C52800
+DELTA_731 = 0x2ABE800
+OFFSET_731 = 0x03711000
+
+# Posti che gli strumenti sanno trattare. Un posto nuovo richiede le tabelle nominate da controlla_tabella.
+POSTI_SUPPORTATI = (2, 4, 6, 8)
+_TABELLE_POSTO = (
+    "SORGENTI_CRATE e SLOT_MEZZO in tools/monta_pilota_p4.py, "
+    "percorsi_crate in tools/adatta_corpo_p4.py, "
+    "POSTI_PODIO in tools/podio_selezione.py, "
+    "_PERSONAGGI in tools/redux/sonda_p4_3.py e tools/redux/sonda_p4_4.py"
+)
+
+
+@dataclass(frozen=True)
+class Personaggio:
+    """Una riga di PERSONAGGI: il personaggio che occupa un posto, e i suoi PNG."""
+
+    posto: int
+    nome: str
+    sottocartella: Path
+    tex: str
+    mdl: str
+    tex_sha: str
+    mdl_sha: str
+    tex_dim: int
+    mdl_dim: int
+    voce_tex: int
+    voce_mdl: int
+    clip: int
+    png_miniatura: str
+    png_miniatura_sha: str
+    png_hud: str
+    png_hud_sha: str
+
+
+# SHA-256 e dimensioni copiati dai quattro genera_*.py. La clip di riposo è quella della scheda.
+PERSONAGGI = (
+    Personaggio(
+        posto=2,
+        nome="komodo",
+        sottocartella=Path("2026-11-28-m8-komodo") / "uscita",
+        tex="987-komodo.tex",
+        mdl="988-komodo.mdl",
+        tex_sha="084575f59dbbbd2ae08fd35da53e043d8a7f760e295a821ca2a8b831dce9162e",
+        mdl_sha="3bfa20a0261daedb31e559ddecfb0aa6e78846ef54b7d7ef46abb2b20b3ed011",
+        tex_dim=4112,
+        mdl_dim=215678,
+        voce_tex=987,
+        voce_mdl=988,
+        clip=0,
+        png_miniatura="komodo-joe.png",
+        png_miniatura_sha="7268abbbfb6a9e628951a93ca426ed383802a23a46daa64611727e471598782a",
+        png_hud="komodo-joe-hud.png",
+        png_hud_sha="7c67db258b3f6194cfe1816e33dc703fdc303df2642edbb275680a3a66eae4cf",
+    ),
+    Personaggio(
+        posto=4,
+        nome="pinstripe",
+        sottocartella=Path("2026-11-28-m8-pinstripe") / "uscita",
+        tex="983-pinstripe.tex",
+        mdl="984-pinstripe.mdl",
+        tex_sha="042804459a96fab92e129b3e66c539aa17f62b6b87f5c5b65ac15c0f71130adc",
+        mdl_sha="cd2545ada6fe12fe5a954acaadf0eadf05e7d0a5c14ae853a3fd07561f74651c",
+        tex_dim=2080,
+        mdl_dim=206126,
+        voce_tex=983,
+        voce_mdl=984,
+        clip=0,
+        png_miniatura="pinstripe.png",
+        png_miniatura_sha="de223b4465608a4e26778a7e417cb6c8dc2d53ee4a84b997be237f164d5dabaf",
+        png_hud="pinstripe-hud.png",
+        png_hud_sha="1b7a30277f748d1c822409c3667d7975980be636df9ae7edff0c8d911fa6ce48",
+    ),
+    Personaggio(
+        posto=6,
+        nome="papu",
+        sottocartella=Path("2026-11-28-m8-papu") / "uscita",
+        tex="975-papu-senza-bastone.tex",
+        mdl="976-papu-senza-bastone.mdl",
+        tex_sha="36d69ebe95db74f9a90a0d1e85fff10e0ba571245870e5a9617135982d1bd249",
+        mdl_sha="c09b8e0dd767a9faf38d40947accfae16170f8e410b079fae1b161e0e0946b99",
+        tex_dim=3432,
+        mdl_dim=211402,
+        voce_tex=975,
+        voce_mdl=976,
+        clip=1,
+        png_miniatura="papu-papu.png",
+        png_miniatura_sha="a46a4926a32aa3099197e4653d9d4034ca8a21b271f97423c67efe242eb0ca07",
+        png_hud="papu-papu-hud.png",
+        png_hud_sha="345069f3c7dfc7fad81e06618560b192049bc083aba3f8757b9e0632dc74c7cf",
+    ),
+    Personaggio(
+        posto=8,
+        nome="ripper",
+        sottocartella=Path("2026-11-28-m8-ripper-texture") / "uscita",
+        tex="977-ripper-texture.tex",
+        mdl="978-ripper-texture.mdl",
+        tex_sha="15e71a05a08d59f176cd7297fdf0cab6dd383f636cf824df1321a48bf1350812",
+        mdl_sha="49246db81040f59ffdae0b3892ecc1e936727bc0dad4a73ce06a00609b617e50",
+        tex_dim=2440,
+        mdl_dim=227114,
+        voce_tex=977,
+        voce_mdl=978,
+        clip=0,
+        png_miniatura="ripper-roo.png",
+        png_miniatura_sha="3e7a4aa8bb477474c8ba529ca3b574b723bd904bca12a38b1fa26d5bf620ad16",
+        png_hud="ripper-roo-hud.png",
+        png_hud_sha="d817a3952c844486ec53d8fb93c980f6bb25586ba7b9b21da54b5054563056fe",
+    ),
+)
+
+
+def settori(dimensione: int) -> int:
+    return (dimensione + SETTORE - 1) // SETTORE
+
+
+def controlla(dati: bytes, atteso: str, nome: str) -> None:
+    trovato = hashlib.sha256(dati).hexdigest()
+    if trovato != atteso:
+        raise SystemExit(f"{nome}: SHA-256 {trovato}, atteso {atteso}")
+
+
+def completa(dati: bytes, dimensione: int, nome: str) -> bytes:
+    if len(dati) > dimensione:
+        raise SystemExit(f"{nome}: {len(dati)} byte, la voce ne ha {dimensione}")
+    return dati + bytes(dimensione - len(dati))
+
+
+def completa_a_settore(dati: bytes, dimensione: int, nome: str) -> bytes:
+    """Zeri fino alla fine del settore dei dati, senza superare la voce.
+
+    I settori interi oltre i dati restano quelli del disco. Sul podio FUN_80027790 legge i .mdl
+    per clip e non li tocca, quindi riscriverli a zero creerebbe un intervallo modificato che
+    nessuno legge (voce 752, compito E di M8-P4-3). In partita il .mdl si legge intero: lì serve
+    completa.
+    """
+    return completa(dati, min(dimensione, settori(len(dati)) * SETTORE), nome)
+
+
+def pubblica(destinazione: Path, file: dict[str, bytes]) -> None:
+    # Stadio dentro la cartella ignorata: un'interruzione non lascia dati del gioco fuori da p4/.
+    stadio = destinazione.parent / (destinazione.name + ".stadio")
+    if stadio.exists():
+        shutil.rmtree(stadio)
+    stadio.mkdir(parents=True)
+    try:
+        for nome, dati in file.items():
+            (stadio / nome).write_bytes(dati)
+        if destinazione.exists():
+            shutil.rmtree(destinazione)
+        stadio.rename(destinazione)
+    except Exception:
+        if stadio.exists():
+            shutil.rmtree(stadio, ignore_errors=True)
+        raise
+
+
+def controlla_tabella(personaggi) -> None:
+    """Rifiuta posti duplicati, posti non supportati, voci DAT o PNG condivisi."""
+    visti = set()
+    voci: dict[int, int] = {}
+    png: dict[str, int] = {}
+    for riga in personaggi:
+        if riga.posto in visti:
+            raise SystemExit(f"posto {riga.posto} ripetuto nella tabella PERSONAGGI")
+        visti.add(riga.posto)
+        if riga.posto not in POSTI_SUPPORTATI:
+            raise SystemExit(
+                f"posto {riga.posto} non supportato: gli strumenti trattano solo i posti "
+                f"{list(POSTI_SUPPORTATI)}. Estendi {_TABELLE_POSTO}."
+            )
+        for voce in (riga.voce_tex, riga.voce_mdl):
+            if voce in voci:
+                raise SystemExit(
+                    f"voce DAT {voce} condivisa da posto {voci[voce]} e posto {riga.posto}"
+                )
+            voci[voce] = riga.posto
+        for nome in (riga.png_miniatura, riga.png_hud):
+            if nome in png:
+                raise SystemExit(f"PNG {nome} condiviso da posto {png[nome]} e posto {riga.posto}")
+            png[nome] = riga.posto
+
+
+def binari_crate(grezzi: dict[int, tuple[bytes, bytes]]) -> dict[str, bytes]:
+    file = {}
+    for riga in PERSONAGGI:
+        tex, mdl = grezzi[riga.posto]
+        file[f"tex{riga.voce_tex}.bin"] = tex
+        file[f"mdl{riga.voce_mdl}.bin"] = mdl + bytes(riga.mdl_dim - len(mdl))
+    return file
+
+
+def carica_grezzi(lavoro: Path) -> dict[int, tuple[bytes, bytes]]:
+    """Legge e controlla le coppie crate. Non muta PERSONAGGI."""
+    grezzi = {}
+    for riga in PERSONAGGI:
+        cartella = lavoro / riga.sottocartella
+        tex = (cartella / riga.tex).read_bytes()
+        mdl = (cartella / riga.mdl).read_bytes()
+        controlla(tex, riga.tex_sha, riga.tex)
+        controlla(mdl, riga.mdl_sha, riga.mdl)
+        if len(tex) != riga.tex_dim or len(mdl) > riga.mdl_dim:
+            raise SystemExit(
+                f"{riga.nome}: dimensioni fuori dalle voci: .tex {len(tex)}, .mdl {len(mdl)}"
+            )
+        grezzi[riga.posto] = (tex, mdl)
+    return grezzi
+
+
+def _byte_crate(grezzi: dict[int, tuple[bytes, bytes]], posto: int) -> tuple[bytes, bytes]:
+    try:
+        return grezzi[posto]
+    except KeyError as exc:
+        raise SystemExit(f"personaggio {posto} senza coppia crate") from exc
+
+
+def voce_dat(dat: bytes, voci: list, indice: int) -> tuple[object, bytes]:
+    voce = next((v for v in voci if v.indice == indice), None)
+    if voce is None:
+        raise SystemExit(f"voce {indice} assente dalla tabella del DAT")
+    return voce, bytes(dat[voce.offset : voce.offset + voce.dimensione])
+
+
+def _png_attesi() -> tuple[tuple[str, str], ...]:
+    """Nomi e SHA dei PNG, prima le miniature poi i ritratti, come le chiavi di scrivi_2d."""
+    miniature = tuple((riga.png_miniatura, riga.png_miniatura_sha) for riga in PERSONAGGI)
+    ritratti = tuple((riga.png_hud, riga.png_hud_sha) for riga in PERSONAGGI)
+    return miniature + ritratti
+
+
+def controlla_png(cartella: Path) -> dict[str, Path]:
+    percorsi = {}
+    for nome, atteso in _png_attesi():
+        percorso = cartella / nome
+        dati = percorso.read_bytes()
+        controlla(dati, atteso, nome)
+        if not nome.endswith(".png"):
+            raise SystemExit(f"{nome}: il nome del PNG deve finire con .png")
+        chiave = nome[: -len(".png")]
+        percorsi[chiave] = percorso
+    return percorsi
+
+
+def prepara_podio(png: Path, grezzi: dict[int, tuple[bytes, bytes]]) -> dict[str, bytes]:
+    if OFFSET_TEX130 + DELTA_731 != OFFSET_731:
+        raise SystemExit(
+            f"delta 731 incoerente: 0x{OFFSET_TEX130:08x} + 0x{DELTA_731:x} = "
+            f"0x{OFFSET_TEX130 + DELTA_731:08x}, atteso 0x{OFFSET_731:08x}"
+        )
+    if not DISCO.is_file():
+        raise SystemExit(f"disco originale assente: {DISCO}")
+    dat, voci = build._dat_originale(DISCO)
+    v130, d130 = voce_dat(dat, voci, 130)
+    v131, d131 = voce_dat(dat, voci, 131)
+    v731, d731 = voce_dat(dat, voci, 731)
+    if v130.offset != OFFSET_TEX130:
+        raise SystemExit(f"voce 130 a 0x{v130.offset:08x}, atteso 0x{OFFSET_TEX130:08x}")
+    if v731.offset != OFFSET_731:
+        raise SystemExit(f"voce 731 a 0x{v731.offset:08x}, atteso 0x{OFFSET_731:08x}")
+    coppie = {}
+    for riga in PERSONAGGI:
+        tex, mdl = _byte_crate(grezzi, riga.posto)
+        coppie[riga.posto] = podio_selezione.CoppiaNuova(tex, mdl, riga.clip)
+    uscita_130, uscita_131 = podio_selezione.sostituisci_quattro(d130, d131, coppie)
+    percorsi = controlla_png(png)
+    uscita_130, uscita_731 = ritratti_p4.scrivi_2d(uscita_130, d731, percorsi)
+    prodotti = {130: uscita_130, 131: uscita_131, 731: uscita_731}
+    dimensioni = {130: v130.dimensione, 131: v131.dimensione, 731: v731.dimensione}
+    file = {}
+    for indice, dati in prodotti.items():
+        tetto = TETTI[indice]
+        if settori(len(dati)) > tetto:
+            raise SystemExit(
+                f"voce {indice}: {settori(len(dati))} settori, tetto {tetto} ({len(dati)} byte)"
+            )
+        nome = f"{'mdl' if indice == 131 else 'tex'}{indice}.bin"
+        scritto = completa(dati, dimensioni[indice], nome)
+        if settori(len(scritto)) > tetto:
+            raise SystemExit(
+                f"voce {indice}: il file completato ha {settori(len(scritto))} settori, tetto {tetto}"
+            )
+        file[nome] = scritto
+        print(
+            f"voce {indice}: contenuto {len(dati)} byte, "
+            f"scritti {len(scritto)} byte, {settori(len(scritto))} settori (tetto {tetto})"
+        )
+    return file
+
+
+def cartella_lavoro(esplicita: Path | None) -> Path:
+    if esplicita is not None:
+        return esplicita
+    da_ambiente = os.environ.get("CRASHBASH_LAVORO", "").strip()
+    if da_ambiente:
+        return Path(da_ambiente)
+    return LAVORO
+
+
+def _slot_p43():
+    return tuple(adatta_corpo_p4.SLOT_CORPO.values()) + tuple(adatta_busto_p4.SLOT_BUSTO.values())
+
+
+def _controlla_voce(voce, slot_settori: int, delta: int, nome: str) -> None:
+    trovati = settori(voce.dimensione)
+    if trovati != slot_settori:
+        raise SystemExit(f"{nome}: {trovati} settori sul disco, tabella {slot_settori}")
+    atteso = voce.offset - OFFSET_TEX130
+    if atteso != delta:
+        raise SystemExit(f"{nome}: delta 0x{atteso:x}, tabella 0x{delta:x}")
+
+
+def binari_p43(dat: bytes, voci: list, grezzi: dict[int, tuple[bytes, bytes]]) -> dict[str, bytes]:
+    """Le 16 coppie di P4-3, già controllate e completate di zeri. Non scrive file."""
+    file = {}
+    for slot in _slot_p43():
+        if slot.voce_tex not in DELTA_TEX130 or slot.voce_mdl not in DELTA_TEX130:
+            raise SystemExit(f"{slot.famiglia} personaggio {slot.personaggio}: delta assente")
+        voce_tex, tex_dest = voce_dat(dat, voci, slot.voce_tex)
+        voce_mdl, mdl_dest = voce_dat(dat, voci, slot.voce_mdl)
+        _controlla_voce(voce_tex, slot.settori_tex, DELTA_TEX130[slot.voce_tex], f"tex{slot.voce_tex}")
+        _controlla_voce(voce_mdl, slot.settori_mdl, DELTA_TEX130[slot.voce_mdl], f"mdl{slot.voce_mdl}")
+        tex_crate, mdl_crate = _byte_crate(grezzi, slot.personaggio)
+        if slot.famiglia in ("crate2", "warp"):
+            uscita_tex, uscita_mdl = adatta_corpo_p4.adatta_coppia_corpo(
+                slot.famiglia, slot.personaggio, tex_crate, mdl_crate, tex_dest, mdl_dest
+            )
+        elif slot.famiglia in ("tank", "ball"):
+            uscita_tex, uscita_mdl = adatta_busto_p4.adatta_coppia_busto(
+                slot.famiglia, slot.personaggio, tex_crate, mdl_crate, tex_dest, mdl_dest
+            )
+        else:
+            raise SystemExit(f"famiglia non gestita: {slot.famiglia}")
+        for nome, dati, tetto, dimensione in (
+            (f"tex{slot.voce_tex}.bin", uscita_tex, slot.settori_tex, voce_tex.dimensione),
+            (f"mdl{slot.voce_mdl}.bin", uscita_mdl, slot.settori_mdl, voce_mdl.dimensione),
+        ):
+            if settori(len(dati)) > tetto:
+                raise SystemExit(f"{nome}: {settori(len(dati))} settori, tetto {tetto} ({len(dati)} byte)")
+            # In partita il .mdl si legge intero in un pezzo (coda compresa); sul podio per clip.
+            if slot.famiglia == "warp" and nome.startswith("mdl"):
+                scritto = completa_a_settore(dati, dimensione, nome)
+            else:
+                scritto = completa(dati, dimensione, nome)
+            if settori(len(scritto)) > tetto:
+                raise SystemExit(f"{nome}: il file completato ha {settori(len(scritto))} settori, tetto {tetto}")
+            file[nome] = scritto
+            print(f"{nome}: contenuto {len(dati)} byte, scritti {len(scritto)} byte, {settori(len(scritto))} settori (tetto {tetto})")
+    return file
+
+
+def binari_p44(dat: bytes, voci: list, grezzi: dict[int, tuple[bytes, bytes]]) -> dict[str, bytes]:
+    """Le 20 coppie di P4-4, dai byte crate già controllati. Non scrive file e non rilegge il disco."""
+    file = {}
+    for (famiglia, personaggio), slot in monta_pilota_p4.SLOT_MEZZO.items():
+        if famiglia not in FAMIGLIE_P44:
+            continue
+        if slot.voce_tex not in DELTA_TEX130 or slot.voce_mdl not in DELTA_TEX130:
+            raise SystemExit(f"{famiglia} personaggio {personaggio}: delta assente")
+        voce_tex, tex_dest = voce_dat(dat, voci, slot.voce_tex)
+        voce_mdl, mdl_dest = voce_dat(dat, voci, slot.voce_mdl)
+        _controlla_voce(voce_tex, slot.settori_tex, DELTA_TEX130[slot.voce_tex], f"tex{slot.voce_tex}")
+        _controlla_voce(voce_mdl, slot.settori_mdl, DELTA_TEX130[slot.voce_mdl], f"mdl{slot.voce_mdl}")
+        dati_tex, dati_mdl = _byte_crate(grezzi, personaggio)
+        try:
+            uscita_tex, uscita_mdl = monta_pilota_p4.monta_coppia(
+                famiglia, personaggio, dati_tex, dati_mdl, tex_dest, mdl_dest
+            )
+        except Exception as exc:
+            raise SystemExit(f"{famiglia} personaggio {personaggio}: {type(exc).__name__}: {exc}") from exc
+        for nome, dati, tetto, dimensione in (
+            (f"tex{slot.voce_tex}.bin", uscita_tex, slot.settori_tex, voce_tex.dimensione),
+            (f"mdl{slot.voce_mdl}.bin", uscita_mdl, slot.settori_mdl, voce_mdl.dimensione),
+        ):
+            if settori(len(dati)) > tetto:
+                raise SystemExit(f"{nome}: {settori(len(dati))} settori, tetto {tetto} ({len(dati)} byte)")
+            # In partita queste famiglie leggono il .mdl intero, coda compresa.
+            scritto = completa(dati, dimensione, nome)
+            if settori(len(scritto)) > tetto:
+                raise SystemExit(f"{nome}: il file completato ha {settori(len(scritto))} settori, tetto {tetto}")
+            file[nome] = scritto
+            print(
+                f"{nome}: contenuto {len(dati)} byte, scritti {len(scritto)} byte, "
+                f"{settori(len(scritto))} settori (tetto {tetto})"
+            )
+    if len(file) != 40:
+        raise SystemExit(f"P4-4: {len(file)} file, attesi 40")
+    return file
+
+
+def binari_p45(dat: bytes, voci: list, grezzi: dict[int, tuple[bytes, bytes]]) -> dict[str, bytes]:
+    """Le 12 coppie di P4-5, dai byte crate già controllati. Non scrive file e non rilegge il disco."""
+    file = {}
+    for (famiglia, personaggio), slot in monta_pilota_p4.SLOT_MEZZO.items():
+        if famiglia not in FAMIGLIE_P45:
+            continue
+        if slot.voce_tex not in DELTA_TEX130 or slot.voce_mdl not in DELTA_TEX130:
+            raise SystemExit(f"{famiglia} personaggio {personaggio}: delta assente")
+        voce_tex, tex_dest = voce_dat(dat, voci, slot.voce_tex)
+        voce_mdl, mdl_dest = voce_dat(dat, voci, slot.voce_mdl)
+        _controlla_voce(voce_tex, slot.settori_tex, DELTA_TEX130[slot.voce_tex], f"tex{slot.voce_tex}")
+        _controlla_voce(voce_mdl, slot.settori_mdl, DELTA_TEX130[slot.voce_mdl], f"mdl{slot.voce_mdl}")
+        dati_tex, dati_mdl = _byte_crate(grezzi, personaggio)
+        try:
+            uscita_tex, uscita_mdl = monta_pilota_p4.monta_coppia(
+                famiglia, personaggio, dati_tex, dati_mdl, tex_dest, mdl_dest
+            )
+        except Exception as exc:
+            raise SystemExit(f"{famiglia} personaggio {personaggio}: {type(exc).__name__}: {exc}") from exc
+        for nome, dati, tetto, dimensione in (
+            (f"tex{slot.voce_tex}.bin", uscita_tex, slot.settori_tex, voce_tex.dimensione),
+            (f"mdl{slot.voce_mdl}.bin", uscita_mdl, slot.settori_mdl, voce_mdl.dimensione),
+        ):
+            if settori(len(dati)) > tetto:
+                raise SystemExit(f"{nome}: {settori(len(dati))} settori, tetto {tetto} ({len(dati)} byte)")
+            # In partita queste famiglie leggono il .mdl intero, coda compresa.
+            scritto = completa(dati, dimensione, nome)
+            if settori(len(scritto)) > tetto:
+                raise SystemExit(f"{nome}: il file completato ha {settori(len(scritto))} settori, tetto {tetto}")
+            file[nome] = scritto
+            print(
+                f"{nome}: contenuto {len(dati)} byte, scritti {len(scritto)} byte, "
+                f"{settori(len(scritto))} settori (tetto {tetto})"
+            )
+    if len(file) != 24:
+        raise SystemExit(f"P4-5: {len(file)} file, attesi 24")
+    return file
+
+
+def nomi_famiglia(famiglia: str) -> set[str]:
+    nomi = set()
+    if famiglia in FAMIGLIE_P43:
+        for slot in _slot_p43():
+            if slot.famiglia != famiglia:
+                continue
+            nomi.add(f"p4/tex{slot.voce_tex}.bin")
+            nomi.add(f"p4/mdl{slot.voce_mdl}.bin")
+    elif famiglia in FAMIGLIE_P44 or famiglia in FAMIGLIE_P45:
+        for (fam, _personaggio), slot in monta_pilota_p4.SLOT_MEZZO.items():
+            if fam != famiglia:
+                continue
+            nomi.add(f"p4/tex{slot.voce_tex}.bin")
+            nomi.add(f"p4/mdl{slot.voce_mdl}.bin")
+    else:
+        raise SystemExit(f"famiglia non gestita: {famiglia}")
+    if len(nomi) != 8:
+        raise SystemExit(f"famiglia {famiglia}: {len(nomi)} file, attesi 8")
+    return nomi
+
+
+def scrivi_build_mutazione(famiglia: str, destinazione: Path) -> None:
+    if famiglia in FAMIGLIE_P43:
+        lotto, opzione = "M8-P4-3", "--mutazione-p4-3"
+    elif famiglia in FAMIGLIE_P44:
+        lotto, opzione = "M8-P4-4", "--mutazione-p4-4"
+    elif famiglia in FAMIGLIE_P45:
+        lotto, opzione = "M8-P4-5", "--mutazione-p4-5"
+    else:
+        raise SystemExit(f"famiglia non gestita: {famiglia}")
+    escluse = nomi_famiglia(famiglia)
+    righe = []
+    for riga in (CARTELLA / "buildList.txt").read_text(encoding="utf-8").splitlines():
+        if riga.startswith("//"):
+            continue
+        if any(nome in riga for nome in escluse):
+            continue
+        if riga.strip():
+            righe.append(riga)
+    testo = (
+        f"// Mutazione di controllo di {lotto}: tutto prova-p4 tranne la famiglia {famiglia}.\n"
+        f"// Le 8 voci escluse restano originali. File generato da genera_p4.py {opzione}.\n"
+        + "\n".join(righe)
+        + "\n"
+    )
+    destinazione.write_text(testo, encoding="utf-8")
+
+
+def righe_insieme(testo: str, famiglie: tuple[str, ...]) -> list[str]:
+    """Righe non di commento il cui file sta in una delle famiglie, nell'ordine originale."""
+    tenute: set[str] = set()
+    for famiglia in famiglie:
+        tenute |= nomi_famiglia(famiglia)
+    righe = []
+    for riga in testo.splitlines():
+        if not riga.strip() or riga.startswith("//"):
+            continue
+        if riga.rsplit(",", 1)[-1].strip() in tenute:
+            righe.append(riga)
+    return righe
+
+
+def _lotto_insieme(famiglie: tuple[str, ...]) -> tuple[str, str]:
+    if all(famiglia in FAMIGLIE_P45 for famiglia in famiglie):
+        return "M8-P4-5", "mutazione-p4-5"
+    if all(famiglia in FAMIGLIE_P44 for famiglia in famiglie):
+        return "M8-P4-4", "mutazione-p4-4"
+    if all(famiglia in FAMIGLIE_P43 for famiglia in famiglie):
+        return "M8-P4-3", "mutazione-p4-3"
+    raise SystemExit(
+        "lotti misti: --mutazione-insieme non mescola famiglie di P4-3, di P4-4 e di P4-5"
+    )
+
+
+def controlla_uscita_insieme(
+    righe: list[str], file: dict[str, bytes], famiglie: tuple[str, ...]
+) -> None:
+    attese = 8 * len(famiglie)
+    if len(righe) != attese:
+        raise SystemExit(
+            f"mutazione a insieme: {len(righe)} righe non di commento, attese {attese} (8 per famiglia)"
+        )
+    nomi = {riga.rsplit(",", 1)[-1].strip().removeprefix("p4/") for riga in righe}
+    if nomi != set(file):
+        mancanti = sorted(nomi - set(file))
+        extra = sorted(set(file) - nomi)
+        raise SystemExit(
+            f"mutazione a insieme: righe senza file in p4/ {mancanti}; file senza riga {extra}"
+        )
+
+
+def scrivi_build_insieme(famiglie: tuple[str, ...], righe: list[str], destinazione: Path) -> None:
+    lotto, _cartella = _lotto_insieme(famiglie)
+    elenco = " ".join(famiglie)
+    testo = (
+        f"// Mutazione a insieme di {lotto}: solo le famiglie {elenco}. Il resto resta originale.\n"
+        f"// File generato da genera_p4.py --mutazione-insieme {elenco}.\n"
+        + "\n".join(righe)
+        + "\n"
+    )
+    destinazione.write_text(testo, encoding="utf-8")
+
+
+def stampa(mod: Path, file: dict[str, bytes]) -> None:
+    for nome in file:
+        dati = (mod / "p4" / nome).read_bytes()
+        print(f"{hashlib.sha256(dati).hexdigest()}  {mod.name}/p4/{nome} ({len(dati)} byte)")
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="genera_p4.py", add_help=True)
+    parser.add_argument("lavoro", nargs="?", type=Path, default=None)
+    parser.add_argument("--png", type=Path, default=None)
+    parser.add_argument("--mutazione", action="store_true")
+    parser.add_argument("--mutazione-p4-3", choices=FAMIGLIE_P43)
+    parser.add_argument("--mutazione-p4-4", choices=FAMIGLIE_P44)
+    parser.add_argument("--mutazione-p4-5", choices=FAMIGLIE_P45)
+    parser.add_argument(
+        "--mutazione-insieme",
+        nargs="+",
+        choices=(*FAMIGLIE_P43, *FAMIGLIE_P44, *FAMIGLIE_P45),
+    )
+    try:
+        opzioni = parser.parse_args(argv)
+    except SystemExit as exc:
+        return int(exc.code) if isinstance(exc.code, int) else 2
+    if sum(
+        bool(scelta)
+        for scelta in (
+            opzioni.mutazione,
+            opzioni.mutazione_p4_3,
+            opzioni.mutazione_p4_4,
+            opzioni.mutazione_p4_5,
+            opzioni.mutazione_insieme,
+        )
+    ) > 1:
+        print(
+            "usa una sola fra --mutazione, --mutazione-p4-3, --mutazione-p4-4, "
+            "--mutazione-p4-5 e --mutazione-insieme",
+            file=sys.stderr,
+        )
+        return 2
+    famiglie_insieme = tuple(opzioni.mutazione_insieme or ())
+    if famiglie_insieme:
+        if len(famiglie_insieme) != len(set(famiglie_insieme)):
+            print("famiglia ripetuta in --mutazione-insieme", file=sys.stderr)
+            return 2
+        lotti_presenti = sum(
+            any(famiglia in gruppo for famiglia in famiglie_insieme)
+            for gruppo in (FAMIGLIE_P43, FAMIGLIE_P44, FAMIGLIE_P45)
+        )
+        if lotti_presenti > 1:
+            print(
+                "lotti misti: --mutazione-insieme non mescola famiglie di P4-3, di P4-4 e di P4-5",
+                file=sys.stderr,
+            )
+            return 2
+    controlla_tabella(PERSONAGGI)
+    lavoro = cartella_lavoro(opzioni.lavoro)
+    png = opzioni.png if opzioni.png is not None else lavoro / SOTTOCARTELLA_PNG
+    try:
+        grezzi = carica_grezzi(lavoro)
+        file = binari_crate(grezzi)
+        if opzioni.mutazione:
+            pubblica(CARTELLA.parent / "mutazione-p4" / "p4", file)
+            stampa(CARTELLA.parent / "mutazione-p4", file)
+            return 0
+        if not DISCO.is_file():
+            raise SystemExit(f"disco originale assente: {DISCO}")
+        dat, voci = build._dat_originale(DISCO)
+        file.update(prepara_podio(png, grezzi))
+        file.update(binari_p43(dat, voci, grezzi))
+        file.update(binari_p44(dat, voci, grezzi))
+        file.update(binari_p45(dat, voci, grezzi))
+        if famiglie_insieme:
+            _lotto, cartella_mod = _lotto_insieme(famiglie_insieme)
+            tenuti = set()
+            for famiglia in famiglie_insieme:
+                tenuti |= {nome.removeprefix("p4/") for nome in nomi_famiglia(famiglia)}
+            file = {nome: dati for nome, dati in file.items() if nome in tenuti}
+            righe = righe_insieme((CARTELLA / "buildList.txt").read_text(encoding="utf-8"), famiglie_insieme)
+            controlla_uscita_insieme(righe, file, famiglie_insieme)
+            mod = CARTELLA.parent / cartella_mod
+            pubblica(mod / "p4", file)
+            scrivi_build_insieme(famiglie_insieme, righe, mod / "buildList.txt")
+            stampa(mod, file)
+            return 0
+        if opzioni.mutazione_p4_3 or opzioni.mutazione_p4_4 or opzioni.mutazione_p4_5:
+            if opzioni.mutazione_p4_3:
+                famiglia, cartella_mod = opzioni.mutazione_p4_3, "mutazione-p4-3"
+            elif opzioni.mutazione_p4_4:
+                famiglia, cartella_mod = opzioni.mutazione_p4_4, "mutazione-p4-4"
+            else:
+                famiglia, cartella_mod = opzioni.mutazione_p4_5, "mutazione-p4-5"
+            escluse = {nome.removeprefix("p4/") for nome in nomi_famiglia(famiglia)}
+            file = {nome: dati for nome, dati in file.items() if nome not in escluse}
+            mod = CARTELLA.parent / cartella_mod
+            pubblica(mod / "p4", file)
+            scrivi_build_mutazione(famiglia, mod / "buildList.txt")
+            stampa(mod, file)
+            return 0
+        pubblica(CARTELLA / "p4", file)
+        stampa(CARTELLA, file)
+    except FileNotFoundError as exc:
+        print(f"file assente: {exc.filename}", file=sys.stderr)
+        return 1
+    except (
+        podio_selezione.ErrorePodio,
+        ritratti_p4.ErroreRitratti,
+        adatta_corpo_p4.ErroreAdattamento,
+        adatta_busto_p4.ErroreBusto,
+        monta_pilota_p4.ErroreMontaggio,
+        build.ErroreBuild,
+    ) as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

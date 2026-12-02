@@ -1,0 +1,7 @@
+// M8: prova in gioco della coppia di Papu Papu (record 44, voci 789/790, decimato, pose di Koala Kong) al posto di Koala Kong (personaggio 6).
+// Sostituzione a soli dati: voce 975 (.tex, 3432 byte) e voce 976 (.mdl, 211402 byte con gli zeri in coda), intere.
+// disc.json non ha sezioni per 975 e 976, e il mod-builder rifiuta un indirizzo sotto quello della sezione: si usa la sezione tex130
+// (indirizzo 0x80000000 = DAT 0x00c52800) con un delta positivo. Voce 975 a DAT 0x043b0000 (+0x375d800), voce 976 a DAT 0x043b1000 (+0x375e800).
+// papu/ si genera con genera_papu.py.
+ntsc_u noreload, tex130, 0x80000000, 0x375d800, papu/tex975.bin
+ntsc_u noreload, tex130, 0x80000000, 0x375e800, papu/mdl976.bin

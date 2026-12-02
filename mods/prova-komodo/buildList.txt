@@ -1,0 +1,6 @@
+// M8: prova in gioco della coppia di Komodo Joe (record 58, mesh 1 delle voci 779/780, decimata, pose di Coco) al posto di Coco (personaggio 2).
+// Sostituzione a soli dati: voce 987 (.tex, 4112 byte) e voce 988 (.mdl, 215678 byte con gli zeri in coda), intere.
+// disc.json ha le sezioni tex987 e mdl988 (come prova-p7-aku): delta 0.
+// komodo/ si genera con genera_komodo.py.
+ntsc_u noreload, tex987, 0x80000000, 0x0, komodo/tex987.bin
+ntsc_u noreload, mdl988, 0x80000000, 0x0, komodo/mdl988.bin

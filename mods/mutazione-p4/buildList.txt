@@ -1,0 +1,11 @@
+// Mutazione di controllo di M8-P4-2: solo le 4 coppie crate. Le voci 130, 131 e 731 restano originali.
+// La voce della Character Select deve dare l'esito opposto rispetto a prova-p4.
+// p4/ si genera con ../prova-p4/genera_p4.py --mutazione.
+ntsc_u noreload, tex987, 0x80000000, 0x0, p4/tex987.bin
+ntsc_u noreload, mdl988, 0x80000000, 0x0, p4/mdl988.bin
+ntsc_u noreload, tex977, 0x80000000, 0xb2800, p4/tex983.bin
+ntsc_u noreload, tex977, 0x80000000, 0xb3800, p4/mdl984.bin
+ntsc_u noreload, tex130, 0x80000000, 0x375d800, p4/tex975.bin
+ntsc_u noreload, tex130, 0x80000000, 0x375e800, p4/mdl976.bin
+ntsc_u noreload, tex977, 0x80000000, 0x0, p4/tex977.bin
+ntsc_u noreload, mdl978, 0x80000000, 0x0, p4/mdl978.bin
