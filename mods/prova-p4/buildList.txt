@@ -1,10 +1,12 @@
-// M8-P4-2, M8-P4-3 e M8-P4-4: prova combinata. Quattro coppie crate (Komodo Joe, Pinstripe,
-// Papu Papu, Ripper Roo) al posto di Coco, Brio, Kong e Rilla, più il podio (voci 130 e 131),
-// i ritratti (voce 731), le 16 coppie di crate2, tank, ball e podio 43 (famiglia warp) e le
-// 20 coppie di race, splash, dino, polar e polar2. Sezioni e delta delle coppie crate copiati
-// dalle prove. Le voci senza sezione usano tex130 e un delta positivo.
-// 731: 0x00c52800 + 0x2abe800 = 0x03711000. I delta delle 32 voci di P4-3 e delle 40 di P4-4
-// sono quelli delle tabelle «Misure», controllati contro dat_list.txt (offset meno 0x00c52800).
+// M8-P4-2, M8-P4-3, M8-P4-4 e M8-P4-5: prova combinata. Quattro coppie crate (Komodo Joe,
+// Pinstripe, Papu Papu, Ripper Roo) al posto di Coco, Brio, Kong e Rilla, più il podio (voci
+// 130 e 131), i ritratti (voce 731), le 16 coppie di crate2, tank, ball e podio 43 (famiglia
+// warp), le 20 coppie di race, splash, dino, polar e polar2 e le 12 coppie di pogo, kegs e
+// mallet. Sezioni e delta delle coppie crate copiati dalle prove. Le voci senza sezione usano
+// tex130 e un delta positivo.
+// 731: 0x00c52800 + 0x2abe800 = 0x03711000. I delta delle 32 voci di P4-3, delle 40 di P4-4 e
+// delle 24 di P4-5 sono quelli delle tabelle «Misure», controllati contro dat_list.txt
+// (offset meno 0x00c52800).
 // p4/ si genera con genera_p4.py.
 ntsc_u noreload, tex987, 0x80000000, 0x0, p4/tex987.bin
 ntsc_u noreload, mdl988, 0x80000000, 0x0, p4/mdl988.bin
@@ -110,3 +112,27 @@ ntsc_u noreload, tex130, 0x80000000, 0x359f800, p4/tex945.bin
 ntsc_u noreload, tex130, 0x80000000, 0x35a0800, p4/mdl946.bin
 ntsc_u noreload, tex130, 0x80000000, 0x3579000, p4/tex943.bin
 ntsc_u noreload, tex130, 0x80000000, 0x357a000, p4/mdl944.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3725800, p4/tex971.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3726800, p4/mdl972.bin
+ntsc_u noreload, tex130, 0x80000000, 0x36f8000, p4/tex967.bin
+ntsc_u noreload, tex130, 0x80000000, 0x36f9000, p4/mdl968.bin
+ntsc_u noreload, tex130, 0x80000000, 0x36bb800, p4/tex963.bin
+ntsc_u noreload, tex130, 0x80000000, 0x36bc800, p4/mdl964.bin
+ntsc_u noreload, tex130, 0x80000000, 0x368d800, p4/tex959.bin
+ntsc_u noreload, tex130, 0x80000000, 0x368e800, p4/mdl960.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3240000, p4/tex875.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3244000, p4/mdl876.bin
+ntsc_u noreload, tex130, 0x80000000, 0x31e2000, p4/tex869.bin
+ntsc_u noreload, tex130, 0x80000000, 0x31e5800, p4/mdl870.bin
+ntsc_u noreload, tex130, 0x80000000, 0x31a0000, p4/tex865.bin
+ntsc_u noreload, tex130, 0x80000000, 0x31a3800, p4/mdl866.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3182000, p4/tex863.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3185800, p4/mdl864.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3146800, p4/tex859.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3148800, p4/mdl860.bin
+ntsc_u noreload, tex130, 0x80000000, 0x30e2800, p4/tex855.bin
+ntsc_u noreload, tex130, 0x80000000, 0x30e5000, p4/mdl856.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3039800, p4/tex847.bin
+ntsc_u noreload, tex130, 0x80000000, 0x303c800, p4/mdl848.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3092000, p4/tex851.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3093800, p4/mdl852.bin
