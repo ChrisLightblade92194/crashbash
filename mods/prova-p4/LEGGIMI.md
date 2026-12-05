@@ -15,7 +15,7 @@ Da M8-P4-5 cambiano le 12 coppie con attrezzo: `pogo` (Pogo Pandemonium, livelli
 1. Le coppie stanno fuori dal repository, nelle cartelle di lavoro delle prove:
 
    - `2026-11-28-m8-komodo\uscita\` — `987-komodo.tex`, `988-komodo.mdl`
-   - `2026-11-28-m8-pinstripe\uscita\` — `983-pinstripe.tex`, `984-pinstripe.mdl`
+   - `2026-12-04-m8-pinstripe-faccia\uscita\` — `983-pinstripe.tex`, `984-pinstripe.mdl` (faccia ripassata con le pupille, 2026-12-04)
    - `2026-11-28-m8-papu\uscita\` — `975-papu-senza-bastone.tex`, `976-papu-senza-bastone.mdl`
    - `2026-11-28-m8-ripper-texture\uscita\` — `977-ripper-texture.tex`, `978-ripper-texture.mdl`
 
