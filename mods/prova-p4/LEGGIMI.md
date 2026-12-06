@@ -17,7 +17,7 @@ Da M8-P4-5 cambiano le 12 coppie con attrezzo: `pogo` (Pogo Pandemonium, livelli
    - `2026-11-28-m8-komodo\uscita\` — `987-komodo.tex`, `988-komodo.mdl`
    - `2026-12-04-m8-pinstripe-faccia\uscita\` — `983-pinstripe.tex`, `984-pinstripe.mdl` (faccia ripassata con le pupille, 2026-12-04)
    - `2026-11-28-m8-papu\uscita\` — `975-papu-senza-bastone.tex`, `976-papu-senza-bastone.mdl`
-   - `2026-12-06-m8-ripper-braccio-texture\uscita\` — `977-ripper-texture.tex`, `978-ripper-texture.mdl` (la coppia del 2026-11-28 rigenerata con le maniche e i polsini della camicia di forza bloccati nella decimazione, 117 vertici)
+   - `2026-12-06-m8-ripper-e5\uscita\` — `977-ripper-texture.tex`, `978-ripper-texture.mdl` (e5 del 2026-12-06: la geometria della e4, con maniche e polsini bloccati e 117 vertici, più la cottura ibrida per la risoluzione: facce piatte da una tavolozza nell'immagine 10, occhi in un quarto da 16² dell'immagine 3, carte fino a 32 texel di larghezza)
 
    I PNG delle miniature e dei ritratti stanno in `C:\dev\crashbash-online-tools\lavoro\2026-12-01-m8-p4-miniature-lisce\uscita\`.
 
