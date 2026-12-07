@@ -1,6 +1,6 @@
 # prova-velo
 
-Mod di prova di M8. Mette Velo XXVII (LOD3 di Crash Team Racing Nitro-Fueled, senza `Cloth` e senza bastone) al posto di Koala Kong (personaggio 6). Il modello è decimato a 116 vertici saldati e 212 facce e porta le pose di Koala Kong, trasferite per regioni. Le 14 clip restano nell'ordine di Koala Kong. La coppia sostituita è quella della famiglia crate: voce 975 (`.tex`) e voce 976 (`.mdl`) del DAT. La sostituzione è a soli dati e non cambia nessuna riga di codice del gioco. La mod non si pubblica.
+Mod di prova di M8. Mette Velo XXVII (LOD3 di Crash Team Racing Nitro-Fueled, senza `Cloth` e senza bastone) al posto di Koala Kong (personaggio 6). Il modello è decimato a 116 vertici saldati e 208 facce e porta le pose di Koala Kong, trasferite per regioni. Le 14 clip restano nell'ordine di Koala Kong. La coppia sostituita è quella della famiglia crate: voce 975 (`.tex`) e voce 976 (`.mdl`) del DAT. La sostituzione è a soli dati e non cambia nessuna riga di codice del gioco. La mod non si pubblica.
 
 ## Come si prepara
 
