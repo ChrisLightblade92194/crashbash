@@ -5,3 +5,6 @@
 // papu/ si genera con genera_papu.py.
 ntsc_u noreload, tex130, 0x80000000, 0x375d800, papu/tex975.bin
 ntsc_u noreload, tex130, 0x80000000, 0x375e800, papu/mdl976.bin
+// Salto dell'intro della R1 (M3-L7): START tenuto all'avvio salta intro e loghi. Stessi sorgenti di r1-fixed, presi con ../.
+ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
+ntsc_u, engine, 0x8009e590, 0x0, ../r1-fixed/salto-intro/hookIntroUpdate.s
