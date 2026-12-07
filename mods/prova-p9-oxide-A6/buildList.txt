@@ -1,0 +1,10 @@
+// M8-P9 A6: prova in gioco di N. Oxide al posto di N. Brio (personaggio 4). Come A5, con la pistola puntata in avanti nello sparo
+// (profilo di Cortex, gancio 0x40 sulla bocca), la luce verde (mesh 1) e la pupilla sinistra specchiata dalla destra.
+// Sostituzione a soli dati: voce 983 (.tex, 2080 byte) e voce 984 (.mdl, 206126 byte con gli zeri in coda), intere,
+// alle stesse posizioni di prova-p9-oxide: voce 983 a DAT 0x04497800 (+0xb2800), voce 984 a 0x04498800 (+0xb3800).
+// oxide/ si genera con genera_oxide.py A6.
+ntsc_u noreload, tex977, 0x80000000, 0xb2800, oxide/tex983.bin
+ntsc_u noreload, tex977, 0x80000000, 0xb3800, oxide/mdl984.bin
+// Skip dell'intro della R1 (tenere START all'avvio), come prova-papu: stesse due righe di r1-fixed.
+ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
+ntsc_u, engine, 0x8009e590, 0x0, ../r1-fixed/salto-intro/hookIntroUpdate.s
