@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+r"""M8-P9 A2: genera i .bin della mod prova-p9-oxide-a2 (N. Oxide, fonte A, braccia rigide).
+
+Uso:
+    python -I genera_oxide.py A2 <cartella con 983-oxide.tex e 984-oxide.mdl>
+
+La coppia nasce fuori dal repository con conversione/converti_oxide.py dell'area di lavoro
+C:\dev\crashbash-online-tools\lavoro\2026-12-07-m8-p9-oxide\ (--fonte A --braccia rigide --lunghezza 320 220
+--spessore 1.3 --mano-nativa 83 --fianco BREATHE MEDIUM HIT JUMP DIE SLIDE WIN TAUNT_A ?2f9
+--uscita A2; nota docs/notes/m8-p9-oxide.md, sezione «A2: braccia rigide»). Lo script controlla
+gli SHA-256 della coppia, poi scrive oxide/tex983.bin (2080 byte, come la voce 983) e oxide/mdl984.bin (il .mdl con zeri in
+coda fino ai 206126 byte della voce 984). Nessun file viene scritto se un controllo fallisce.
+"""
+
+import hashlib
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+CARTELLA = Path(__file__).resolve().parent
+
+SHA256 = {
+    "A2": ("4d7d63646527c1ddac37f88cced00f8e0d4f49fe97552b4ab4169380582b2f1d",
+           "4d70c6aa1a0951561f196d61e480cc483a698fcd71b1ce921def5f80f8558a36"),
+}
+DIMENSIONE_983 = 2080
+DIMENSIONE_984 = 206126
+
+
+def controlla(dati: bytes, atteso: str, nome: str) -> None:
+    trovato = hashlib.sha256(dati).hexdigest()
+    if trovato != atteso:
+        raise SystemExit(f"{nome}: SHA-256 {trovato}, atteso {atteso}")
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 2 or argv[0] not in SHA256:
+        print(__doc__)
+        return 2
+    fonte, cartella = argv[0], Path(argv[1])
+    tex = (cartella / "983-oxide.tex").read_bytes()
+    mdl = (cartella / "984-oxide.mdl").read_bytes()
+    controlla(tex, SHA256[fonte][0], "983-oxide.tex")
+    controlla(mdl, SHA256[fonte][1], "984-oxide.mdl")
+    if len(tex) != DIMENSIONE_983:
+        raise SystemExit(f".tex di {len(tex)} byte invece dei {DIMENSIONE_983} della voce 983")
+    if len(mdl) > DIMENSIONE_984:
+        raise SystemExit(f".mdl di {len(mdl)} byte oltre la voce 984 ({DIMENSIONE_984})")
+    file = {"tex983.bin": tex, "mdl984.bin": mdl + bytes(DIMENSIONE_984 - len(mdl))}
+    # Cartella temporanea fuori dal repository: un'interruzione non lascia dati del gioco non ignorati.
+    with tempfile.TemporaryDirectory() as temporanea:
+        t = Path(temporanea)
+        for nome, dati in file.items():
+            (t / nome).write_bytes(dati)
+        destinazione = CARTELLA / "oxide"
+        if destinazione.exists():
+            shutil.rmtree(destinazione)
+        shutil.copytree(t, destinazione)
+    for nome in file:
+        dati = (destinazione / nome).read_bytes()
+        print(f"{hashlib.sha256(dati).hexdigest()}  {CARTELLA.name}/oxide/{nome} ({len(dati)} byte, fonte {fonte})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
