@@ -1,0 +1,7 @@
+// M8-P9: prova in gioco di N. Oxide al posto di N. Brio (personaggio 4), una variante per fonte (A: busto del disco
+// 742 con quattro gambe; B: Oxide di Nitro-Fueled rimagliato a 300 triangoli). Sostituzione a soli dati:
+// voce 983 (.tex, 2080 byte: la .tex di Brio con le immagini 0-4 cotte dalla testa di Oxide) e voce 984 (.mdl, 206126 byte
+// con gli zeri in coda), intere. Stessa sezione tex977 con delta positivi di prova-pinstripe: voce 983 a DAT 0x04497800
+// (+0xb2800), voce 984 a 0x04498800 (+0xb3800). oxide/ si genera con genera_oxide.py A|B.
+ntsc_u noreload, tex977, 0x80000000, 0xb2800, oxide/tex983.bin
+ntsc_u noreload, tex977, 0x80000000, 0xb3800, oxide/mdl984.bin
