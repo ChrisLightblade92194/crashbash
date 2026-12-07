@@ -2,7 +2,8 @@
 r"""M8-P9 A6: genera i .bin della mod prova-p9-oxide-A6 (N. Oxide di A5 con la pistola in avanti nello sparo, la luce verde e la pupilla sinistra).
 
 Uso:
-    python -I genera_oxide.py A6 <cartella con 983-oxide.tex e 984-oxide.mdl>
+    python -I genera_oxide.py A6-senzaluce <cartella con 983-oxide.tex e 984-oxide.mdl>   (coppia consegnata)
+    python -I genera_oxide.py A6 <cartella>   (con la luce verde, solo prova: cambia il gioco della CPU, vedi la nota)
 
 La coppia nasce fuori dal repository con conversione/oxide_a6.py dell'area di lavoro
 C:\dev\crashbash-online-tools\lavoro\2026-12-07-m8-p9-oxide\ (--lunghezza 240 --pendenza 35 --pendenza-presa 20
@@ -10,6 +11,8 @@ C:\dev\crashbash-online-tools\lavoro\2026-12-07-m8-p9-oxide\ (--lunghezza 240 --
 della luce verde e la pupilla sinistra specchiata; nota docs/notes/m8-p9-oxide.md, sezione «A6»). Lo script controlla
 gli SHA-256 della coppia, poi scrive oxide/tex983.bin (2080 byte, come la voce 983) e oxide/mdl984.bin (il .mdl con zeri in
 coda fino ai 206126 byte della voce 984). Nessun file viene scritto se un controllo fallisce.
+La coppia consegnata è A6-senzaluce (stesso comando senza --luce, --uscita A6-senzaluce): al banco la mesh 1 della
+luce dava un bagliore con la cassa in mano e cambiava il gioco della CPU, quindi A6 si consegna senza la luce.
 """
 
 import hashlib
@@ -23,6 +26,9 @@ CARTELLA = Path(__file__).resolve().parent
 SHA256 = {
     "A6": ("8cb023f18c6d51e1a6e02f957fe38ab2d68b00610bed1e25f19ffeaf0298340b",
            "665e3552a3d9ecf22050e4c5ac5bf566725959093680c6c8b2d8e62551ce7248"),
+    # Coppia consegnata: oxide_a6.py senza --luce, --uscita A6-senzaluce.
+    "A6-senzaluce": ("8cb023f18c6d51e1a6e02f957fe38ab2d68b00610bed1e25f19ffeaf0298340b",
+                     "fe3d83fab5f3c3f77fbf233f80559a93e1e68b8e71b49822293292d0b460f643"),
 }
 DIMENSIONE_983 = 2080
 DIMENSIONE_984 = 206126
