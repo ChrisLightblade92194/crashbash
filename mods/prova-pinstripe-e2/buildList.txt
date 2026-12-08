@@ -1,0 +1,9 @@
+// M8, Pinstripe e2: stessa sostituzione di prova-pinstripe (voci 983 .tex e 984 .mdl al posto di Brio, personaggio 4),
+// con i piedi chiusi e pieni (nota docs/notes/m8-pinstripe-e2.md). La .tex è identica a quella approvata.
+// disc.json non ha sezioni per 983 e 984: si usa la sezione tex977 (0x80000000 = DAT 0x043e5000) con delta positivi.
+// Voce 983 a DAT 0x04497800 (+0xb2800), voce 984 a 0x04498800 (+0xb3800). pinstripe/ si genera con genera_pinstripe_e2.py.
+ntsc_u noreload, tex977, 0x80000000, 0xb2800, pinstripe/tex983.bin
+ntsc_u noreload, tex977, 0x80000000, 0xb3800, pinstripe/mdl984.bin
+// Skip dell'intro della R1 (tenere START all'avvio): stesse due righe di r1-fixed.
+ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
+ntsc_u, engine, 0x8009e590, 0x0, ../r1-fixed/salto-intro/hookIntroUpdate.s
