@@ -9,7 +9,7 @@ Uso:
     python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --mutazione-insieme FAMIGLIA [FAMIGLIA ...]
 
 Senza argomenti la cartella di lavoro è CRASHBASH_LAVORO, se è impostata, altrimenti
-C:\\dev\\crashbash-online-tools\\lavoro. I PNG stanno in 2026-12-01-m8-p4-miniature-lisce\\uscita
+C:\\dev\\crashbash-online-tools\\lavoro. I PNG stanno in 2026-12-08-m8-miniature-in-gioco\\uscita
 sotto quella cartella, se non si passa --png. Lo script controlla gli SHA-256 delle quattro
 coppie crate e degli otto PNG, legge dal disco originale le voci 130, 131, 731, le 16 coppie
 di P4-3, le 20 di P4-4 e le 12 di P4-5, chiama podio_selezione, ritratti_p4, adatta_corpo_p4,
@@ -63,7 +63,7 @@ import podio_selezione  # noqa: E402
 import ritratti_p4  # noqa: E402
 
 LAVORO = Path(r"C:\dev\crashbash-online-tools\lavoro")
-SOTTOCARTELLA_PNG = Path("2026-12-01-m8-p4-miniature-lisce") / "uscita"
+SOTTOCARTELLA_PNG = Path("2026-12-08-m8-miniature-in-gioco") / "uscita"
 # Delta da tex130 delle tabelle «Misure» delle schede P4-3, P4-4 e P4-5. Si controllano sul disco.
 DELTA_TEX130 = {
     939: 0x354E800,
@@ -221,9 +221,9 @@ PERSONAGGI = (
         voce_mdl=988,
         clip=0,
         png_miniatura="komodo-joe.png",
-        png_miniatura_sha="7268abbbfb6a9e628951a93ca426ed383802a23a46daa64611727e471598782a",
+        png_miniatura_sha="bbfe4f8874245c723925d20b3a3f5294c5024bf69d0674e407e230eac4e3cff0",
         png_hud="komodo-joe-hud.png",
-        png_hud_sha="7c67db258b3f6194cfe1816e33dc703fdc303df2642edbb275680a3a66eae4cf",
+        png_hud_sha="c6c3971736d1c304036f602f937679f5539ad4327d900dc14542ce87f097ed76",
     ),
     Personaggio(
         posto=4,
@@ -239,9 +239,9 @@ PERSONAGGI = (
         voce_mdl=984,
         clip=0,
         png_miniatura="pinstripe.png",
-        png_miniatura_sha="de223b4465608a4e26778a7e417cb6c8dc2d53ee4a84b997be237f164d5dabaf",
+        png_miniatura_sha="2884978c1175e847d1ce82d9a43541b2bf36da54852f24495837f7fc2b56d8ec",
         png_hud="pinstripe-hud.png",
-        png_hud_sha="1b7a30277f748d1c822409c3667d7975980be636df9ae7edff0c8d911fa6ce48",
+        png_hud_sha="ba94debb0dedeb0855deabae33f44d534bfdc4fd505c24a52b333544ec7d62d4",
     ),
     Personaggio(
         posto=6,
@@ -257,9 +257,9 @@ PERSONAGGI = (
         voce_mdl=976,
         clip=1,
         png_miniatura="papu-papu.png",
-        png_miniatura_sha="a46a4926a32aa3099197e4653d9d4034ca8a21b271f97423c67efe242eb0ca07",
+        png_miniatura_sha="c01ef728d79c8b7be66aee439d489f55966acb0ca3c6d4626570188b7d9ba855",
         png_hud="papu-papu-hud.png",
-        png_hud_sha="345069f3c7dfc7fad81e06618560b192049bc083aba3f8757b9e0632dc74c7cf",
+        png_hud_sha="cb4706b95307717a01969a4b8042e1bdc42fbae21cb01a16081549c5345b0d6d",
     ),
     Personaggio(
         posto=8,
@@ -275,9 +275,9 @@ PERSONAGGI = (
         voce_mdl=978,
         clip=0,
         png_miniatura="ripper-roo.png",
-        png_miniatura_sha="3e7a4aa8bb477474c8ba529ca3b574b723bd904bca12a38b1fa26d5bf620ad16",
+        png_miniatura_sha="57af64c6b116aa390f8350f276c3e213333a2fdd8c2104fd8a8144127a691cea",
         png_hud="ripper-roo-hud.png",
-        png_hud_sha="d817a3952c844486ec53d8fb93c980f6bb25586ba7b9b21da54b5054563056fe",
+        png_hud_sha="3e0c12ea8125932a1e4d33af090040fef31f86c1d0485300451b8d8c40a6e7d4",
     ),
 )
 
