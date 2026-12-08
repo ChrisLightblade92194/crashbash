@@ -9,3 +9,4 @@ ntsc_u, exe, 0x8003456c, 0x0, prova/skinScelta.s
 // Patch di A2: 64 byte nei primi 84 di MatrixNormal (ex opzione R10); aggancio all'ingresso di FrontEnd_CheckLeave.
 ntsc_u, exe, 0x8003d98c, 0x0, sfida/sfida.s
 ntsc_u, engine, 0x8008efd4, 0x0, sfida/hookCheckLeave.s
+ntsc_u, engine, 0x8008ef00, 0x0, sfida/nextLevelBattle.s
