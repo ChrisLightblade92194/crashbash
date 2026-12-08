@@ -1,0 +1,11 @@
+// M8-S2-1: prova degli strumenti per set. Le quattro coppie crate di ctr (Fake Crash, N. Oxide A7, Velo 5, Penta con le pinne N320)
+// costruite da `genera_p4.py --set ctr` devono essere identiche, byte per byte, a quelle di set-ctr-4. Stesse sezioni e stessi delta.
+// p4/ si genera con genera_s2.py.
+ntsc_u noreload, tex987, 0x80000000, 0x0, p4/tex987.bin
+ntsc_u noreload, mdl988, 0x80000000, 0x0, p4/mdl988.bin
+ntsc_u noreload, tex977, 0x80000000, 0xb2800, p4/tex983.bin
+ntsc_u noreload, tex977, 0x80000000, 0xb3800, p4/mdl984.bin
+ntsc_u noreload, tex130, 0x80000000, 0x375d800, p4/tex975.bin
+ntsc_u noreload, tex130, 0x80000000, 0x375e800, p4/mdl976.bin
+ntsc_u noreload, tex977, 0x80000000, 0x0, p4/tex977.bin
+ntsc_u noreload, mdl978, 0x80000000, 0x0, p4/mdl978.bin

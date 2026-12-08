@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+r"""M8-S2-1: scrive i .bin della mod prova-s2 (le quattro coppie crate di ctr) e li confronta con set-ctr-4.
+
+Uso:
+    python -I genera_s2.py [<cartella lavoro>]
+
+Usa le stesse funzioni di `genera_p4.py --set ctr` (personaggi_set, carica_grezzi, binari_crate), poi controlla
+l'SHA-256 degli otto file contro RIFERIMENTI di `../set-ctr-4/genera_set.py`. Nessun file viene scritto se un
+controllo fallisce. p4/ è ignorata da Git.
+"""
+
+import hashlib
+import importlib.util
+import sys
+from pathlib import Path
+
+CARTELLA = Path(__file__).resolve().parent
+MODS = CARTELLA.parent
+
+
+def carica(mod: str, script: str):
+    spec = importlib.util.spec_from_file_location(f"gen_{mod.replace('-', '_')}", MODS / mod / script)
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) > 1:
+        print(__doc__)
+        return 2
+    gen = carica("prova-p4", "genera_p4.py")
+    riferimenti = carica("set-ctr-4", "genera_set.py").RIFERIMENTI
+    personaggi = gen.personaggi_set("ctr")
+    gen.controlla_tabella(personaggi)
+    lavoro = gen.cartella_lavoro(Path(argv[0]) if argv else None)
+    file = gen.binari_crate(gen.carica_grezzi(lavoro, personaggi), personaggi)
+    if set(file) != set(riferimenti):
+        raise SystemExit(f"file prodotti {sorted(file)} diversi dai riferimenti {sorted(riferimenti)}")
+    for nome, atteso in riferimenti.items():
+        trovato = hashlib.sha256(file[nome]).hexdigest()
+        if trovato != atteso:
+            raise SystemExit(f"{nome}: SHA-256 {trovato}, atteso da set-ctr-4 {atteso}")
+    gen.pubblica(CARTELLA / "p4", file)
+    gen.stampa(CARTELLA, file)
+    print(f"Esito: OK ({len(file)} file identici a set-ctr-4)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
