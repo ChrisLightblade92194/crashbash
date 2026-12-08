@@ -221,9 +221,9 @@ PERSONAGGI = (
         voce_mdl=988,
         clip=0,
         png_miniatura="komodo-joe.png",
-        png_miniatura_sha="bbfe4f8874245c723925d20b3a3f5294c5024bf69d0674e407e230eac4e3cff0",
+        png_miniatura_sha="28cd8c94cee5b3826513b89cf0adf4286145ba13197efb14d1d9a2553f78f600",
         png_hud="komodo-joe-hud.png",
-        png_hud_sha="c6c3971736d1c304036f602f937679f5539ad4327d900dc14542ce87f097ed76",
+        png_hud_sha="f9fad99c0ce07ee0ee2daefeca57e36425cc6ce6b6d6fd5be7c446340a7e9ba1",
     ),
     Personaggio(
         posto=4,
@@ -257,9 +257,9 @@ PERSONAGGI = (
         voce_mdl=976,
         clip=1,
         png_miniatura="papu-papu.png",
-        png_miniatura_sha="c01ef728d79c8b7be66aee439d489f55966acb0ca3c6d4626570188b7d9ba855",
+        png_miniatura_sha="eeb719d585f7c2e438cbd4aac6f714f59f6b3bb5c430b6e9b1c775272953ffad",
         png_hud="papu-papu-hud.png",
-        png_hud_sha="cb4706b95307717a01969a4b8042e1bdc42fbae21cb01a16081549c5345b0d6d",
+        png_hud_sha="72638ba14605ae4e8e76ce66490f0cf1258d86860c994aaa922261895868246b",
     ),
     Personaggio(
         posto=8,
