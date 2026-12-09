@@ -10,3 +10,13 @@ ntsc_u, exe, 0x8003456c, 0x0, prova/skinScelta.s
 ntsc_u, exe, 0x8003d98c, 0x0, sfida/sfida.s
 ntsc_u, engine, 0x8008efd4, 0x0, sfida/hookCheckLeave.s
 ntsc_u, engine, 0x8008ef00, 0x0, sfida/nextLevelBattle.s
+// Strada 3 (2026-12-09): col cristallo in Battle la schermata dei trofei mostra tabella delle coppe e vaso d'oro.
+ntsc_u, engine, 0x800978f8, 0x0, ../prova-a2-cristallo/coppe/trofeoModello.s
+ntsc_u, engine, 0x80097e04, 0x0, ../prova-a2-cristallo/coppe/trofeoOggetto1.s
+ntsc_u, engine, 0x80097f58, 0x0, ../prova-a2-cristallo/coppe/trofeoOggetto2.s
+ntsc_u, engine, 0x800980ec, 0x0, ../prova-a2-cristallo/coppe/trofeoOggetto3.s
+ntsc_u, engine, 0x80098480, 0x0, ../prova-a2-cristallo/coppe/trofeoOggetto4.s
+ntsc_u, engine, 0x80097f84, 0x0, ../prova-a2-cristallo/coppe/trofeoFaseSalto.s
+ntsc_u, engine, 0x80097fac, 0x0, ../prova-a2-cristallo/coppe/trofeoFaseNop.s
+// Selettore delle coppe con minimo 1 (Battle e Tournament).
+ntsc_u, ovl722, 0x800b4520, 0x0, ../prova-a2-cristallo/coppe/minimoCoppe.s
