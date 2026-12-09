@@ -1,0 +1,22 @@
+// MUTAZIONE di controllo di M8-A2: sfida_bit = 0 (nessuna sfida); per il resto identica a prova-a2-cristallo. Regola Crystal in Beach Ball (livello 15) in Battle. Scheda docs/superpowers/plans/2026-12-08-m8-a2-scheda.md.
+// Skip dell'intro della R1 (tenere START all'avvio), come le altre mod di prova di M8: stesse due righe di r1-fixed.
+ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
+ntsc_u, engine, 0x8009e590, 0x0, ../r1-fixed/salto-intro/hookIntroUpdate.s
+// SELECT ripete l'ultima partita Battle (M3-L9): sfida_accendi finisce in ripeti_hook.
+ntsc_u, exe, 0x80031484, 0x0, ../r1-fixed/ripeti/ripeti.s
+// skin_scelta, letta e scritta da ripeti.s, senza le skin: una parola nella sede di skin/skin.s.
+ntsc_u, exe, 0x8003456c, 0x0, prova/skinScelta.s
+// Patch di A2: 64 byte nei primi 84 di MatrixNormal (ex opzione R10); aggancio all'ingresso di FrontEnd_CheckLeave.
+ntsc_u, exe, 0x8003d98c, 0x0, sfida/sfida.s
+ntsc_u, engine, 0x8008efd4, 0x0, sfida/hookCheckLeave.s
+ntsc_u, engine, 0x8008ef00, 0x0, sfida/nextLevelBattle.s
+// Strada 3 (2026-12-09): col cristallo in Battle la schermata dei trofei mostra tabella delle coppe e vaso d'oro.
+ntsc_u, engine, 0x800978f8, 0x0, ../prova-a2-cristallo/coppe/trofeoModello.s
+ntsc_u, engine, 0x80097e04, 0x0, ../prova-a2-cristallo/coppe/trofeoOggetto1.s
+ntsc_u, engine, 0x80097f58, 0x0, ../prova-a2-cristallo/coppe/trofeoOggetto2.s
+ntsc_u, engine, 0x800980ec, 0x0, ../prova-a2-cristallo/coppe/trofeoOggetto3.s
+ntsc_u, engine, 0x80098480, 0x0, ../prova-a2-cristallo/coppe/trofeoOggetto4.s
+ntsc_u, engine, 0x80097f84, 0x0, ../prova-a2-cristallo/coppe/trofeoFaseSalto.s
+ntsc_u, engine, 0x80097fac, 0x0, ../prova-a2-cristallo/coppe/trofeoFaseNop.s
+// Selettore delle coppe con minimo 1 (Battle e Tournament).
+ntsc_u, ovl722, 0x800b4520, 0x0, ../prova-a2-cristallo/coppe/minimoCoppe.s
