@@ -11,7 +11,7 @@ Uso:
     python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --set ctr --uscita <cartella della mod> [--senza-2d]
 
 Senza argomenti la cartella di lavoro è CRASHBASH_LAVORO, se è impostata, altrimenti
-C:\\dev\\crashbash-online-tools\\lavoro. I PNG stanno in 2026-12-08-m8-miniature-in-gioco\\uscita
+C:\\dev\\crashbash-online-tools\\lavoro. I PNG stanno in 2026-12-09-m8-ritratti-stretti\\uscita
 sotto quella cartella, se non si passa --png. Lo script controlla gli SHA-256 delle quattro
 coppie crate e degli otto PNG, legge dal disco originale le voci 130, 131, 731, le 16 coppie
 di P4-3, le 20 di P4-4 e le 12 di P4-5, chiama podio_selezione, ritratti_p4, adatta_corpo_p4,
@@ -49,7 +49,7 @@ stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_
 - --uscita CARTELLA: le quattro coppie crate più le voci 130, 131 e 731 (podio 3D, miniature e ritratti,
   M8-S2-2) in CARTELLA/p4/ (la mod prova-s2 lo usa). --senza-2d scrive solo il podio 3D (nessuna 731,
   nessuna miniatura): serve finché il proprietario non approva i PNG. I PNG di ctr si cercano in
-  2026-12-09-m8-miniature-ctr/uscita sotto la cartella di lavoro, se non si passa --png.
+  2026-12-09-m8-ritratti-stretti/uscita sotto la cartella di lavoro, se non si passa --png.
 Le altre famiglie di ctr (crate2, warp, tank, ball, mezzi e attrezzi) aspettano le misure di S2-3...S2-5
 e sono rifiutate.
 """
@@ -78,8 +78,8 @@ import ritratti_p4  # noqa: E402
 import set_p4  # noqa: E402
 
 LAVORO = Path(r"C:\dev\crashbash-online-tools\lavoro")
-SOTTOCARTELLA_PNG = Path("2026-12-08-m8-miniature-in-gioco") / "uscita"
-SOTTOCARTELLA_PNG_CTR = Path("2026-12-09-m8-miniature-ctr") / "uscita"
+SOTTOCARTELLA_PNG = Path("2026-12-09-m8-ritratti-stretti") / "uscita"
+SOTTOCARTELLA_PNG_CTR = SOTTOCARTELLA_PNG
 # Delta da tex130 delle tabelle «Misure» delle schede P4-3, P4-4 e P4-5. Si controllano sul disco.
 DELTA_TEX130 = {
     939: 0x354E800,
@@ -238,7 +238,7 @@ PERSONAGGI = (
         png_miniatura="komodo-joe.png",
         png_miniatura_sha="28cd8c94cee5b3826513b89cf0adf4286145ba13197efb14d1d9a2553f78f600",
         png_hud="komodo-joe-hud.png",
-        png_hud_sha="f9fad99c0ce07ee0ee2daefeca57e36425cc6ce6b6d6fd5be7c446340a7e9ba1",
+        png_hud_sha="9084f40c192587c9ba5086d995ba0f1a8aeabfbd9f192ff400e5ccf81ae0dd96",
     ),
     Personaggio(
         posto=4,
@@ -255,7 +255,7 @@ PERSONAGGI = (
         png_miniatura="pinstripe.png",
         png_miniatura_sha="2884978c1175e847d1ce82d9a43541b2bf36da54852f24495837f7fc2b56d8ec",
         png_hud="pinstripe-hud.png",
-        png_hud_sha="ba94debb0dedeb0855deabae33f44d534bfdc4fd505c24a52b333544ec7d62d4",
+        png_hud_sha="b86a4cae7e403aa564e28ae1e4c7dfc68f03914107407b5838ede9d18dc6e02d",
     ),
     Personaggio(
         posto=6,
@@ -272,7 +272,7 @@ PERSONAGGI = (
         png_miniatura="papu-papu.png",
         png_miniatura_sha="eeb719d585f7c2e438cbd4aac6f714f59f6b3bb5c430b6e9b1c775272953ffad",
         png_hud="papu-papu-hud.png",
-        png_hud_sha="72638ba14605ae4e8e76ce66490f0cf1258d86860c994aaa922261895868246b",
+        png_hud_sha="7fa90fcbd83c3b30e8fd218283d60a0503a3ecdd8397143f075ab9e82d2f505b",
     ),
     Personaggio(
         posto=8,
@@ -289,7 +289,7 @@ PERSONAGGI = (
         png_miniatura="ripper-roo.png",
         png_miniatura_sha="57af64c6b116aa390f8350f276c3e213333a2fdd8c2104fd8a8144127a691cea",
         png_hud="ripper-roo-hud.png",
-        png_hud_sha="3e0c12ea8125932a1e4d33af090040fef31f86c1d0485300451b8d8c40a6e7d4",
+        png_hud_sha="b0e0120e63ac55d5d841a213a59180f9b1ad04540e86466003171958849db3d6",
     ),
 )
 
@@ -305,31 +305,32 @@ SHA_CTR = {
 
 
 # PNG di miniatura e ritratto HUD del set ctr, per posto: (miniatura, SHA, ritratto, SHA). Approvati dal
-# proprietario sull'anteprima del 2026-12-09 (lavoro/2026-12-09-m8-miniature-ctr/anteprima.png).
+# proprietario sull'anteprima del 2026-12-09 (lavoro/2026-12-09-m8-miniature-ctr/anteprima.png). Ritratti
+# rifatti a testa intera (variante C) il 2026-12-09, scelti dal proprietario (lavoro/2026-12-09-m8-ritratti-stretti).
 PNG_CTR: dict[int, tuple[str, str, str, str]] = {
     2: (
         "fake-crash.png",
         "20ed5102bdcabaa63b9d0c87d0d4fab0d4cba0a6a095d9e11e402d4d83209540",
         "fake-crash-hud.png",
-        "b2ab050070a4e5fef567bdc428d16ebae50fb2c9661f984a0616394256c4e41c",
+        "30ca638c9b2a1cc7f4de755327079d9019cf582378b2c4c45804e423e2354889",
     ),
     4: (
         "n-oxide.png",
         "630529fdd499a33291281905727225d4f59678ba81debe6ba5f6a8cb568e025b",
         "n-oxide-hud.png",
-        "ce0dfd035e2a4ab9d3adcda7360f755296922bbb54f6aedcac67b9012bc815c6",
+        "b577733cee23fbad3eba17561d8f53da84b8e41da872e84ec04c36ad58e776c1",
     ),
     6: (
         "emperor-velo-xxvii.png",
         "5411de03f351627d4e7c5be83362ab784cab0e5fca8a575f1622dfa08dac893a",
         "emperor-velo-xxvii-hud.png",
-        "590f57158ddc1b3d1b95e9fb7e88ed66f96d5fd046c3ae2bcc775a4feb7c907f",
+        "6285785e4bcfa2394e7e21d2f4e416284b2484b1997a3a20f974f0b55f62dece",
     ),
     8: (
         "penta-penguin.png",
         "d2b3165913db877d77face03ed75d1a4c97e1be20649b4d5defd3ac5e39f7e16",
         "penta-penguin-hud.png",
-        "29a7f7bc32b4599624d1400443fd8b37926f60444820eac999c040670eeae3aa",
+        "427107d2d14852fc57a59e73fd598e03d10881a2cf0f13f588ddf0b6aeb7811f",
     ),
 }
 
