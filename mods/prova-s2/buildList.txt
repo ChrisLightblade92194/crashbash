@@ -1,6 +1,6 @@
 // M8-S2-1: prova degli strumenti per set. Le quattro coppie crate di ctr (Fake Crash, N. Oxide A7, Velo 5, Penta con le pinne N320)
 // costruite da `genera_p4.py --set ctr` devono essere identiche, byte per byte, a quelle di set-ctr-4. Stesse sezioni e stessi delta.
-// M8-S2-2: aggiunto il podio 3D (voci 130 e 131); i ritratti e le miniature (731) entrano dopo il giudizio del proprietario.
+// M8-S2-2: aggiunti il podio 3D (voci 130 e 131), le miniature (dentro la 130) e i ritratti HUD (731 e le sue 21 copie, 22 righe sullo stesso file).
 // p4/ si genera con genera_s2.py.
 ntsc_u noreload, tex987, 0x80000000, 0x0, p4/tex987.bin
 ntsc_u noreload, mdl988, 0x80000000, 0x0, p4/mdl988.bin
@@ -12,3 +12,25 @@ ntsc_u noreload, tex977, 0x80000000, 0x0, p4/tex977.bin
 ntsc_u noreload, mdl978, 0x80000000, 0x0, p4/mdl978.bin
 ntsc_u noreload, tex130, 0x80000000, 0x0, p4/tex130.bin
 ntsc_u noreload, mdl131, 0x80000000, 0x0, p4/mdl131.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2abe800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1604000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x165d000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x169a800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x16cd800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1717000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1744800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1769000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1a88800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1b0c800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1b6e000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1bad800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1be6000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1f8c000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x1fd4000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x201a000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x204c000, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x20be800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2126800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x21b5800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2202800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2245800, p4/tex731.bin

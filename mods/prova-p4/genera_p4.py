@@ -304,10 +304,34 @@ SHA_CTR = {
 }
 
 
-# PNG di miniatura e ritratto HUD del set ctr, per posto: (miniatura, SHA, ritratto, SHA). Vuoto finché il
-# proprietario non approva l'anteprima del 2026-12-09 (lavoro/2026-12-09-m8-miniature-ctr): niente nomi
-# o SHA inventati. Con il posto assente i PNG del posto sono None e controlla_png si ferma.
-PNG_CTR: dict[int, tuple[str, str, str, str]] = {}
+# PNG di miniatura e ritratto HUD del set ctr, per posto: (miniatura, SHA, ritratto, SHA). Approvati dal
+# proprietario sull'anteprima del 2026-12-09 (lavoro/2026-12-09-m8-miniature-ctr/anteprima.png).
+PNG_CTR: dict[int, tuple[str, str, str, str]] = {
+    2: (
+        "fake-crash.png",
+        "20ed5102bdcabaa63b9d0c87d0d4fab0d4cba0a6a095d9e11e402d4d83209540",
+        "fake-crash-hud.png",
+        "b2ab050070a4e5fef567bdc428d16ebae50fb2c9661f984a0616394256c4e41c",
+    ),
+    4: (
+        "n-oxide.png",
+        "630529fdd499a33291281905727225d4f59678ba81debe6ba5f6a8cb568e025b",
+        "n-oxide-hud.png",
+        "ce0dfd035e2a4ab9d3adcda7360f755296922bbb54f6aedcac67b9012bc815c6",
+    ),
+    6: (
+        "emperor-velo-xxvii.png",
+        "5411de03f351627d4e7c5be83362ab784cab0e5fca8a575f1622dfa08dac893a",
+        "emperor-velo-xxvii-hud.png",
+        "590f57158ddc1b3d1b95e9fb7e88ed66f96d5fd046c3ae2bcc775a4feb7c907f",
+    ),
+    8: (
+        "penta-penguin.png",
+        "d2b3165913db877d77face03ed75d1a4c97e1be20649b4d5defd3ac5e39f7e16",
+        "penta-penguin-hud.png",
+        "29a7f7bc32b4599624d1400443fd8b37926f60444820eac999c040670eeae3aa",
+    ),
+}
 
 
 def personaggi_set(insieme: str) -> tuple[Personaggio, ...]:
