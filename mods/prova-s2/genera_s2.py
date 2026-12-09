@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-r"""M8-S2-1: scrive i .bin della mod prova-s2 (le quattro coppie crate di ctr) e li confronta con set-ctr-4.
+r"""M8-S2-1 e S2-2: scrive i .bin della mod prova-s2 (le quattro coppie crate di ctr e il podio 3D) e confronta le coppie con set-ctr-4.
 
 Uso:
     python -I genera_s2.py [<cartella lavoro>]
 
 Usa le stesse funzioni di `genera_p4.py --set ctr` (personaggi_set, carica_grezzi, binari_crate), poi controlla
 l'SHA-256 degli otto file contro RIFERIMENTI di `../set-ctr-4/genera_set.py`. Nessun file viene scritto se un
-controllo fallisce. p4/ è ignorata da Git.
+controllo fallisce. Il podio 3D (voci 130 e 131, senza miniature né ritratti 2D) non ha un riferimento: i tetti di
+settore si controllano dentro `podio_selezione`. p4/ è ignorata da Git.
 """
 
 import hashlib
@@ -41,9 +42,11 @@ def main(argv: list[str]) -> int:
         trovato = hashlib.sha256(file[nome]).hexdigest()
         if trovato != atteso:
             raise SystemExit(f"{nome}: SHA-256 {trovato}, atteso da set-ctr-4 {atteso}")
+    n_crate = len(file)
+    file.update(gen.prepara_podio(None, gen.carica_grezzi(lavoro, personaggi), "ctr", personaggi, con_2d=False))
     gen.pubblica(CARTELLA / "p4", file)
     gen.stampa(CARTELLA, file)
-    print(f"Esito: OK ({len(file)} file identici a set-ctr-4)")
+    print(f"Esito: OK ({n_crate} file identici a set-ctr-4, più il podio 3D: 130 e 131)")
     return 0
 
 

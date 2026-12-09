@@ -8,6 +8,7 @@ Uso:
     python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --mutazione-p4-5 pogo|kegs|mallet
     python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --mutazione-insieme FAMIGLIA [FAMIGLIA ...]
     python -I genera_p4.py [<cartella lavoro>] --set ctr --solo-crate <cartella della mod>
+    python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --set ctr --uscita <cartella della mod> [--senza-2d]
 
 Senza argomenti la cartella di lavoro è CRASHBASH_LAVORO, se è impostata, altrimenti
 C:\\dev\\crashbash-online-tools\\lavoro. I PNG stanno in 2026-12-08-m8-miniature-in-gioco\\uscita
@@ -23,8 +24,8 @@ voce. Nessun file viene scritto se un controllo fallisce.
 
 I dati di ogni posto stanno in una sola riga di PERSONAGGI (dataclass congelata). Per
 cambiare il personaggio di un posto si sostituisce quella riga: nome, sottocartella, file
-sorgente, SHA-256, dimensioni, voci del DAT della coppia crate, clip di riposo e PNG di
-miniatura e ritratto. I binari crate si chiamano tex{voce_tex}.bin e mdl{voce_mdl}.bin.
+sorgente, SHA-256, dimensioni, voci del DAT della coppia crate e PNG di miniatura e ritratto.
+La clip di riposo del podio sta nel profilo (tools/set_p4.py, campo clip_riposo). I binari crate si chiamano tex{voce_tex}.bin e mdl{voce_mdl}.bin.
 I posti che gli strumenti sanno trattare sono POSTI_SUPPORTATI (2, 4, 6, 8). Un posto nuovo
 va rifiutato da controlla_tabella finché non si estendono le tabelle nominate nel messaggio.
 
@@ -43,9 +44,14 @@ banco che caricano più famiglie: due insiemi complementari, per esempio «kegs 
 
 --set boss|ctr (predefinito boss) sceglie l'insieme di personaggi nuovi: i profili di tools/set_p4.py
 dicono quali coppie crate leggere e come trattarle. Gli SHA-256 e le dimensioni delle coppie di ctr
-stanno in SHA_CTR, copiati dalle quattro mod singole. Con ctr, per ora, si può solo scrivere le
-quattro coppie crate: --solo-crate CARTELLA le scrive in CARTELLA/p4/ (la mod prova-s2 lo usa).
-Podio, ritratti e adattamenti di ctr aspettano le misure di S2-3 e dei lotti seguenti.
+stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_CTR. Con ctr si scrivono:
+- --solo-crate CARTELLA: le quattro coppie crate in CARTELLA/p4/;
+- --uscita CARTELLA: le quattro coppie crate più le voci 130, 131 e 731 (podio 3D, miniature e ritratti,
+  M8-S2-2) in CARTELLA/p4/ (la mod prova-s2 lo usa). --senza-2d scrive solo il podio 3D (nessuna 731,
+  nessuna miniatura): serve finché il proprietario non approva i PNG. I PNG di ctr si cercano in
+  2026-12-09-m8-miniature-ctr/uscita sotto la cartella di lavoro, se non si passa --png.
+Le altre famiglie di ctr (crate2, warp, tank, ball, mezzi e attrezzi) aspettano le misure di S2-3...S2-5
+e sono rifiutate.
 """
 
 import argparse
@@ -73,6 +79,7 @@ import set_p4  # noqa: E402
 
 LAVORO = Path(r"C:\dev\crashbash-online-tools\lavoro")
 SOTTOCARTELLA_PNG = Path("2026-12-08-m8-miniature-in-gioco") / "uscita"
+SOTTOCARTELLA_PNG_CTR = Path("2026-12-09-m8-miniature-ctr") / "uscita"
 # Delta da tex130 delle tabelle «Misure» delle schede P4-3, P4-4 e P4-5. Si controllano sul disco.
 DELTA_TEX130 = {
     939: 0x354E800,
@@ -207,14 +214,14 @@ class Personaggio:
     mdl_dim: int
     voce_tex: int
     voce_mdl: int
-    clip: int
-    png_miniatura: str
-    png_miniatura_sha: str
-    png_hud: str
-    png_hud_sha: str
+    # None = PNG del set ancora non approvati (ctr prima del sì del proprietario).
+    png_miniatura: str | None
+    png_miniatura_sha: str | None
+    png_hud: str | None
+    png_hud_sha: str | None
 
 
-# SHA-256 e dimensioni copiati dai quattro genera_*.py. La clip di riposo è quella della scheda.
+# SHA-256 e dimensioni copiati dai quattro genera_*.py.
 PERSONAGGI = (
     Personaggio(
         posto=2,
@@ -228,7 +235,6 @@ PERSONAGGI = (
         mdl_dim=215678,
         voce_tex=987,
         voce_mdl=988,
-        clip=0,
         png_miniatura="komodo-joe.png",
         png_miniatura_sha="28cd8c94cee5b3826513b89cf0adf4286145ba13197efb14d1d9a2553f78f600",
         png_hud="komodo-joe-hud.png",
@@ -246,7 +252,6 @@ PERSONAGGI = (
         mdl_dim=206126,
         voce_tex=983,
         voce_mdl=984,
-        clip=0,
         png_miniatura="pinstripe.png",
         png_miniatura_sha="2884978c1175e847d1ce82d9a43541b2bf36da54852f24495837f7fc2b56d8ec",
         png_hud="pinstripe-hud.png",
@@ -264,7 +269,6 @@ PERSONAGGI = (
         mdl_dim=211402,
         voce_tex=975,
         voce_mdl=976,
-        clip=1,
         png_miniatura="papu-papu.png",
         png_miniatura_sha="eeb719d585f7c2e438cbd4aac6f714f59f6b3bb5c430b6e9b1c775272953ffad",
         png_hud="papu-papu-hud.png",
@@ -282,7 +286,6 @@ PERSONAGGI = (
         mdl_dim=227114,
         voce_tex=977,
         voce_mdl=978,
-        clip=0,
         png_miniatura="ripper-roo.png",
         png_miniatura_sha="57af64c6b116aa390f8350f276c3e213333a2fdd8c2104fd8a8144127a691cea",
         png_hud="ripper-roo-hud.png",
@@ -301,8 +304,14 @@ SHA_CTR = {
 }
 
 
+# PNG di miniatura e ritratto HUD del set ctr, per posto: (miniatura, SHA, ritratto, SHA). Vuoto finché il
+# proprietario non approva l'anteprima del 2026-12-09 (lavoro/2026-12-09-m8-miniature-ctr): niente nomi
+# o SHA inventati. Con il posto assente i PNG del posto sono None e controlla_png si ferma.
+PNG_CTR: dict[int, tuple[str, str, str, str]] = {}
+
+
 def personaggi_set(insieme: str) -> tuple[Personaggio, ...]:
-    """Le righe di PERSONAGGI per l'`insieme`. Con ctr valgono solo le coppie crate (PNG e clip restano di boss)."""
+    """Le righe di PERSONAGGI per l'`insieme`: coppie crate e PNG del set (None se non approvati)."""
     if insieme == "boss":
         return PERSONAGGI
     if insieme not in set_p4.SET:
@@ -313,6 +322,7 @@ def personaggi_set(insieme: str) -> tuple[Personaggio, ...]:
     for riga in PERSONAGGI:
         sorgente = set_p4.profilo(riga.posto, insieme).sorgente
         tex_sha, mdl_sha, tex_dim, mdl_dim = SHA_CTR[riga.posto]
+        mini, mini_sha, hud, hud_sha = PNG_CTR.get(riga.posto, (None, None, None, None))
         righe.append(
             dataclasses.replace(
                 riga,
@@ -324,6 +334,10 @@ def personaggi_set(insieme: str) -> tuple[Personaggio, ...]:
                 mdl_sha=mdl_sha,
                 tex_dim=tex_dim,
                 mdl_dim=mdl_dim,
+                png_miniatura=mini,
+                png_miniatura_sha=mini_sha,
+                png_hud=hud,
+                png_hud_sha=hud_sha,
             )
         )
     return tuple(righe)
@@ -395,6 +409,8 @@ def controlla_tabella(personaggi) -> None:
                 )
             voci[voce] = riga.posto
         for nome in (riga.png_miniatura, riga.png_hud):
+            if nome is None:
+                continue
             if nome in png:
                 raise SystemExit(f"PNG {nome} condiviso da posto {png[nome]} e posto {riga.posto}")
             png[nome] = riga.posto
@@ -440,16 +456,22 @@ def voce_dat(dat: bytes, voci: list, indice: int) -> tuple[object, bytes]:
     return voce, bytes(dat[voce.offset : voce.offset + voce.dimensione])
 
 
-def _png_attesi() -> tuple[tuple[str, str], ...]:
+def _png_attesi(personaggi=None) -> tuple[tuple[str, str], ...]:
     """Nomi e SHA dei PNG, prima le miniature poi i ritratti, come le chiavi di scrivi_2d."""
-    miniature = tuple((riga.png_miniatura, riga.png_miniatura_sha) for riga in PERSONAGGI)
-    ritratti = tuple((riga.png_hud, riga.png_hud_sha) for riga in PERSONAGGI)
+    righe = PERSONAGGI if personaggi is None else personaggi
+    miniature = tuple((riga.png_miniatura, riga.png_miniatura_sha) for riga in righe)
+    ritratti = tuple((riga.png_hud, riga.png_hud_sha) for riga in righe)
     return miniature + ritratti
 
 
-def controlla_png(cartella: Path) -> dict[str, Path]:
+def controlla_png(cartella: Path, personaggi=None) -> dict[str, Path]:
     percorsi = {}
-    for nome, atteso in _png_attesi():
+    for nome, atteso in _png_attesi(personaggi):
+        if nome is None or atteso is None:
+            raise SystemExit(
+                "PNG del set non approvati: nomi e SHA-256 non registrati. Il proprietario deve prima "
+                "approvare l'anteprima; non si inventano nomi né SHA"
+            )
         percorso = cartella / nome
         dati = percorso.read_bytes()
         controlla(dati, atteso, nome)
@@ -460,7 +482,14 @@ def controlla_png(cartella: Path) -> dict[str, Path]:
     return percorsi
 
 
-def prepara_podio(png: Path, grezzi: dict[int, tuple[bytes, bytes]], insieme: str = "boss") -> dict[str, bytes]:
+def prepara_podio(
+    png: Path,
+    grezzi: dict[int, tuple[bytes, bytes]],
+    insieme: str = "boss",
+    personaggi=None,
+    con_2d: bool = True,
+) -> dict[str, bytes]:
+    """Le voci 130, 131 e 731 (podio 3D e 2D). Senza `con_2d` solo il podio: 130 senza miniature, niente 731."""
     if OFFSET_TEX130 + DELTA_731 != OFFSET_731:
         raise SystemExit(
             f"delta 731 incoerente: 0x{OFFSET_TEX130:08x} + 0x{DELTA_731:x} = "
@@ -477,15 +506,21 @@ def prepara_podio(png: Path, grezzi: dict[int, tuple[bytes, bytes]], insieme: st
     if v731.offset != OFFSET_731:
         raise SystemExit(f"voce 731 a 0x{v731.offset:08x}, atteso 0x{OFFSET_731:08x}")
     coppie = {}
-    for riga in PERSONAGGI:
-        tex, mdl = _byte_crate(grezzi, riga.posto)
-        coppie[riga.posto] = podio_selezione.CoppiaNuova(tex, mdl, riga.clip)
     profili = {posto: set_p4.profilo(posto, insieme) for posto in POSTI_SUPPORTATI}
+    for riga in (PERSONAGGI if personaggi is None else personaggi):
+        tex, mdl = _byte_crate(grezzi, riga.posto)
+        try:
+            clip = set_p4.campo(profili[riga.posto], "clip_riposo")
+        except set_p4.ErroreProfilo as exc:
+            raise SystemExit(str(exc)) from exc
+        coppie[riga.posto] = podio_selezione.CoppiaNuova(tex, mdl, clip)
     uscita_130, uscita_131 = podio_selezione.sostituisci_quattro(d130, d131, coppie, profili=profili)
-    percorsi = controlla_png(png)
-    uscita_130, uscita_731 = ritratti_p4.scrivi_2d(uscita_130, d731, percorsi, profili=profili)
-    prodotti = {130: uscita_130, 131: uscita_131, 731: uscita_731}
+    prodotti = {130: uscita_130, 131: uscita_131}
     dimensioni = {130: v130.dimensione, 131: v131.dimensione, 731: v731.dimensione}
+    if con_2d:
+        percorsi = controlla_png(png, personaggi)
+        uscita_130, uscita_731 = ritratti_p4.scrivi_2d(uscita_130, d731, percorsi, profili=profili)
+        prodotti = {130: uscita_130, 131: uscita_131, 731: uscita_731}
     file = {}
     for indice, dati in prodotti.items():
         tetto = TETTI[indice]
@@ -772,6 +807,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--mutazione", action="store_true")
     parser.add_argument("--set", dest="insieme", choices=sorted(set_p4.SET), default=set_p4.INSIEME_PREDEFINITO)
     parser.add_argument("--solo-crate", type=Path, default=None, metavar="CARTELLA_MOD")
+    parser.add_argument("--uscita", type=Path, default=None, metavar="CARTELLA_MOD")
+    parser.add_argument("--senza-2d", action="store_true")
     parser.add_argument("--mutazione-p4-3", choices=FAMIGLIE_P43)
     parser.add_argument("--mutazione-p4-4", choices=FAMIGLIE_P44)
     parser.add_argument("--mutazione-p4-5", choices=FAMIGLIE_P45)
@@ -815,12 +852,25 @@ def main(argv: list[str]) -> int:
                 file=sys.stderr,
             )
             return 2
-    if opzioni.insieme != "boss" and not (opzioni.solo_crate or opzioni.mutazione):
+    if opzioni.insieme != "boss" and not (opzioni.solo_crate or opzioni.mutazione or opzioni.uscita):
         print(
-            f"con --set {opzioni.insieme} si possono scrivere solo le quattro coppie crate "
-            "(--solo-crate o --mutazione): podio, ritratti e adattamenti aspettano le misure di S2-3",
+            f"con --set {opzioni.insieme} si scrivono solo le quattro coppie crate (--solo-crate o --mutazione) "
+            "e, con --uscita, il podio e il 2D (voci 130, 131, 731). Le altre famiglie "
+            "(crate2, warp, tank, ball, mezzi e attrezzi) aspettano le misure di S2-3...S2-5",
             file=sys.stderr,
         )
+        return 2
+    if opzioni.uscita and opzioni.insieme == "boss":
+        print("--uscita vale solo con --set ctr (boss scrive prova-p4/p4 senza opzioni)", file=sys.stderr)
+        return 2
+    if opzioni.senza_2d and not opzioni.uscita:
+        print("--senza-2d vale solo con --uscita", file=sys.stderr)
+        return 2
+    if opzioni.uscita and (
+        opzioni.solo_crate or opzioni.mutazione or opzioni.mutazione_p4_3 or opzioni.mutazione_p4_4
+        or opzioni.mutazione_p4_5 or opzioni.mutazione_insieme
+    ):
+        print("--uscita è esclusiva con --solo-crate e con le opzioni di mutazione", file=sys.stderr)
         return 2
     if opzioni.solo_crate and (
         opzioni.mutazione or opzioni.mutazione_p4_3 or opzioni.mutazione_p4_4 or opzioni.mutazione_p4_5
@@ -831,7 +881,8 @@ def main(argv: list[str]) -> int:
     personaggi = personaggi_set(opzioni.insieme)
     controlla_tabella(personaggi)
     lavoro = cartella_lavoro(opzioni.lavoro)
-    png = opzioni.png if opzioni.png is not None else lavoro / SOTTOCARTELLA_PNG
+    sottocartella_png = SOTTOCARTELLA_PNG if opzioni.insieme == "boss" else SOTTOCARTELLA_PNG_CTR
+    png = opzioni.png if opzioni.png is not None else lavoro / sottocartella_png
     try:
         grezzi = carica_grezzi(lavoro, personaggi)
         file = binari_crate(grezzi, personaggi)
@@ -843,10 +894,15 @@ def main(argv: list[str]) -> int:
             pubblica(CARTELLA.parent / "mutazione-p4" / "p4", file)
             stampa(CARTELLA.parent / "mutazione-p4", file)
             return 0
+        if opzioni.uscita:
+            file.update(prepara_podio(png, grezzi, opzioni.insieme, personaggi, con_2d=not opzioni.senza_2d))
+            pubblica(opzioni.uscita / "p4", file)
+            stampa(opzioni.uscita, file)
+            return 0
         if not DISCO.is_file():
             raise SystemExit(f"disco originale assente: {DISCO}")
         dat, voci = build._dat_originale(DISCO)
-        file.update(prepara_podio(png, grezzi, opzioni.insieme))
+        file.update(prepara_podio(png, grezzi, opzioni.insieme, personaggi))
         file.update(binari_p43(dat, voci, grezzi, opzioni.insieme))
         file.update(binari_p44(dat, voci, grezzi, opzioni.insieme))
         file.update(binari_p45(dat, voci, grezzi, opzioni.insieme))
