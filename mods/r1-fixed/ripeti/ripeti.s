@@ -72,7 +72,7 @@ ripeti_cattura:
     andi  $t1, $t2, 0x8008
     xori  $t1, $t1, 0x8008
     bne   $t1, $zero, ripeti_fine
-    andi  $t3, $t3, 0xff
+    andi  $t3, $t3, 0x3f               # M8-A4: ignora cristallo (0x80) e gemma (0x40)
     addiu $t3, $t3, -1                 # solo Battle (1)
     bne   $t3, $zero, ripeti_fine
     lui   $t4, %hi(ripeti_dati)
