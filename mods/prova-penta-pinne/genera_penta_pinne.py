@@ -4,7 +4,8 @@
 Uso:
     python -I genera_penta.py <cartella con penta.tex e penta.mdl>
 
-La coppia nasce fuori dal repository con pinne_rigide.py dell'area di lavoro 2026-12-07-m8-penta-pinne (nota docs/notes/m8-p8-penta.md, sezione «Pinne rigide»). Lo script
+La coppia nasce fuori dal repository con pinne_rigide.py dell'area di lavoro 2026-12-07-m8-penta-pinne (nota docs/notes/m8-p8-penta.md, sezione «Pinne rigide»); dal 2026-12-10 la coppia è vicino-2, rifinita per la vista da vicino da
+penta_vicino.py (area 2026-12-10-m8-penta-vicino, stessa nota, sezione 12). Lo script
 controlla gli SHA-256 della coppia, poi scrive penta/tex977.bin (2440 byte, come la voce 977) e
 penta/mdl978.bin (il .mdl con zeri in coda fino ai 227114 byte della voce 978, così nella voce non restano
 byte di Rilla). Nessun file viene scritto se un controllo fallisce.
@@ -18,8 +19,8 @@ from pathlib import Path
 
 CARTELLA = Path(__file__).resolve().parent
 
-TEX_SHA256 = "82237f39b4964b0e24011a54d036a801bd11b18bddd1e0c4463063638a078c09"
-MDL_SHA256 = "58562ebc34af1e71294a455c8b74d80ed626fa1740d015d054a0a01a679423f3"
+TEX_SHA256 = "a891753ee2f2700e4079decea993cc70188f9167a17500f61aa4f4e95152bb5b"
+MDL_SHA256 = "fb57eb41c47d7a530557f02ee4db19bb4c097ad32d700ac89f7102f7c83d26c6"
 DIMENSIONE_977 = 2440
 DIMENSIONE_978 = 227114
 

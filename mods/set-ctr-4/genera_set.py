@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""M8: genera gli otto .bin della mod set-ctr-4 (Fake Crash, N. Oxide A7, Velo 5, Penta con le pinne N320).
+r"""M8: genera gli otto .bin della mod set-ctr-4 (Fake Crash, N. Oxide A7, Velo 5, Penta vicino-2, con le pinne di N320).
 
 Uso:
     python -I genera_set.py [<cartella lavoro>]
@@ -31,8 +31,8 @@ RIFERIMENTI = {
     "mdl984.bin": "294ec0d1a08fa861d29d01c14ae9addb9b2cc1b53bc3db7562038dd5b537dbcf",
     "tex975.bin": "82c0b43c919122d05e463ef723de4592c58a0c17ffa16e3109733eca5234b0c2",
     "mdl976.bin": "db344548769cfdc2ece8cfbeb6e69420d9ad3af613d9784f5092caa39d621592",
-    "tex977.bin": "82237f39b4964b0e24011a54d036a801bd11b18bddd1e0c4463063638a078c09",
-    "mdl978.bin": "68a7a87925fd0f31ddc58fc18f12a1ba4512dc10c501b236421ebad496313314",
+    "tex977.bin": "a891753ee2f2700e4079decea993cc70188f9167a17500f61aa4f4e95152bb5b",
+    "mdl978.bin": "b814ebd79deb70bd74ea328e7fa6b591f2654bb809502a038bf985bfdceedbee",
 }
 
 
@@ -87,7 +87,7 @@ def main(argv: list[str]) -> int:
     file["tex975.bin"] = tex
     file["mdl976.bin"] = mdl + bytes(velo.DIMENSIONE_976 - len(mdl))
 
-    cart = lavoro / "2026-12-07-m8-penta-pinne" / "uscita" / "N320"
+    cart = lavoro / "2026-12-10-m8-penta-vicino" / "uscita" / "vicino-2"
     tex, mdl = leggi(cart, "penta.tex"), leggi(cart, "penta.mdl")
     penta.controlla(tex, penta.TEX_SHA256, "penta.tex")
     penta.controlla(mdl, penta.MDL_SHA256, "penta.mdl")
