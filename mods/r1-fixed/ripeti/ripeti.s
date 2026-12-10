@@ -54,6 +54,10 @@ ripeti_ripr:
     addiu $t0, $t0, 4
     bne   $t0, $t5, ripeti_ripr
     nop
+    lbu   $t6, -0x3e($t0)              # M8-A4: byte basso del modo ripristinato (0x8005a646, t0 = 0x8005a684)
+    lui   $t7, %hi(sfida_bit)
+    andi  $t6, $t6, 0xc0               # cristallo e gemma della partita da ripetere
+    sb    $t6, %lo(sfida_bit)($t7)     # sfida_accendi (sfida/sfida.s) li riapplica invece di quelli dell'ultima conferma
     lw    $t6, 0($t4)
     lui   $t7, 0x800a
     sh    $t6, -0x1a24($t7)

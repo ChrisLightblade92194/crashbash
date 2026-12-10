@@ -15,7 +15,7 @@ gesti_tasti:
     lui   $t0, 0x8006
     lhu   $t1, -0x59ba($t0)            # _minigameMode (0x8005a646), byte basso 1 = Battle
     lhu   $t2, -0x59bc($t0)            # _gameMode (0x8005a644)
-    andi  $t1, $t1, 0xff
+    andi  $t1, $t1, 0x3f               # M8-A4: ignora cristallo (0x80) e gemma (0x40), come ripeti.s
     xori  $t1, $t1, 1
     bne   $t1, $zero, gesti_menu       # fuori dalla Battle: tasti originali
     andi  $t2, $t2, 0x8000
