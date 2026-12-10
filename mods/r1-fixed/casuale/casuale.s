@@ -18,6 +18,8 @@
 # Arriva da genera.s con t6 = famiglia, t7 = arena; t5 = parola dei personaggi (giocatore 1 nel byte basso).
 .global casuale_personaggi
 casuale_personaggi:
+    lui   $t0, %hi(sfida_bit)          # M8-A4: la partita casuale non è mai col cristallo
+    sb    $zero, %lo(sfida_bit)($t0)   # (sfida_bit della scelta precedente in CHOOSE LEVEL)
     addiu $t8, $zero, 0xff             # personaggi liberi: bit 0-7 = personaggi 1-8
     addu  $t5, $zero, $zero
 casuale_personaggio:

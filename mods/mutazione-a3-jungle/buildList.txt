@@ -1,0 +1,6 @@
+// MUTAZIONE di controllo di M8-A3, voce 1 «geometria arrivata»: la voce 715 riscritta identica all'originale, con lo stesso
+// percorso di prova-a3-jungle-alta (riga noreload e skip dell'intro). La voce 1 deve dare 0. Scheda docs/superpowers/plans/2026-12-09-m8-a3-scheda.md.
+// jungle/ si genera con ../prova-a3-jungle-alta/genera_a3.py <ISO> --mutazione.
+ntsc_u noreload, tex130, 0x80000000, 0x29e8000, jungle/mdl715.bin
+ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
+ntsc_u, engine, 0x8009e590, 0x0, ../r1-fixed/salto-intro/hookIntroUpdate.s

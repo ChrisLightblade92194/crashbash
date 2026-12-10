@@ -1,0 +1,16 @@
+// MUTAZIONE di controllo di M8-A4: identica a prova-a2-cristallo, salvo ripeti/ripeti.s con la maschera 0xff di prima della correzione (SELECT non ripete la partita col cristallo). Voce del banco a4-ripeti-cristallo-mutazione, atteso 1.
+ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
+ntsc_u, engine, 0x8009e590, 0x0, ../r1-fixed/salto-intro/hookIntroUpdate.s
+ntsc_u, exe, 0x80031484, 0x0, ripeti/ripeti.s
+ntsc_u, exe, 0x8003456c, 0x0, ../prova-a2-cristallo/prova/skinScelta.s
+ntsc_u, exe, 0x8003d98c, 0x0, ../prova-a2-cristallo/sfida/sfida.s
+ntsc_u, engine, 0x8008efd4, 0x0, ../prova-a2-cristallo/sfida/hookCheckLeave.s
+ntsc_u, engine, 0x8008ef00, 0x0, ../prova-a2-cristallo/sfida/nextLevelBattle.s
+ntsc_u, engine, 0x800978f8, 0x0, ../prova-a2-cristallo/coppe/trofeoModello.s
+ntsc_u, engine, 0x80097e04, 0x0, ../prova-a2-cristallo/coppe/trofeoOggetto1.s
+ntsc_u, engine, 0x80097f58, 0x0, ../prova-a2-cristallo/coppe/trofeoOggetto2.s
+ntsc_u, engine, 0x800980ec, 0x0, ../prova-a2-cristallo/coppe/trofeoOggetto3.s
+ntsc_u, engine, 0x80098480, 0x0, ../prova-a2-cristallo/coppe/trofeoOggetto4.s
+ntsc_u, engine, 0x80097f84, 0x0, ../prova-a2-cristallo/coppe/trofeoFaseSalto.s
+ntsc_u, engine, 0x80097fac, 0x0, ../prova-a2-cristallo/coppe/trofeoFaseNop.s
+ntsc_u, ovl722, 0x800b4520, 0x0, ../prova-a2-cristallo/coppe/minimoCoppe.s

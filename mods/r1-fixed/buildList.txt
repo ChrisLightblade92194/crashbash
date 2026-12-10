@@ -13,7 +13,8 @@ ntsc_u, engine, 0x800832bc, 0x0, salto-pagine/entrata.s
 ntsc_u, engine, 0x8007fc74, 0x0, salto-pagine/maschera.s
 // M3-L9: SELECT ripete l'ultima partita Battle. Codice e dati nell'EXE (LoadImage2 + StoreImage2), hook all'ingresso di FrontEnd_CheckLeave nel motore (voce 991).
 ntsc_u, exe, 0x80031484, 0x0, ripeti/ripeti.s
-ntsc_u, engine, 0x8008efd4, 0x0, ripeti/hookCheckLeave.s
+// M8-A4: l'aggancio a FrontEnd_CheckLeave passa da sfida/hookCheckLeave.s (j sfida_accendi, che finisce in ripeti_hook); ripeti/hookCheckLeave.s resta come riferimento.
+// ntsc_u, engine, 0x8008efd4, 0x0, ripeti/hookCheckLeave.s
 // M3-L15: skin dei personaggi. Codice e flag nell'EXE (CdReadBreak); conferma e maschera nella Character Select (modulo 722); accodamento in Loader_QueueCharacterModels (voce 991); i .tex delle skin nei primi settori di BASHY. (scritti da tools/build.py).
 ntsc_u, exe, 0x8003456c, 0x0, skin/skin.s
 // M3-V2: callback con la variante (cinque ingressi) nel blocco _spu_Fr_ della riserva (V1, S5). La maschera della conferma torna alla sola croce.
@@ -78,3 +79,21 @@ ntsc_u, engine, 0x8008ee18, 0x0, boss/oxide.s
 // M3-L26 B-006: il colpo subito in Crate Crush (0x800bfd2c, modulo 728) alza a 0x200 la soglia del danno u16[M+0x46] quando vale 0, come una cassa (modo 2: la soglia letta al posto di un load ridondante, il resto al posto di un ricalcolo ridondante; nessun byte delle sedi).
 ntsc_u, ovl728, 0x800bfd84, 0x0, b006/soglia.s
 ntsc_u, ovl728, 0x800bfdf8, 0x0, b006/correzione.s
+// M8-A2 in r1-fixed (M8-A4): regola Crystal a Beach Ball (livello 15) in Battle, scelta col quadrato tenuto alla conferma di CHOOSE LEVEL. Schede docs/superpowers/plans/2026-12-08-m8-a2-scheda.md e 2026-12-10-m8-a4-scheda.md.
+// sfida.s nei primi 64 byte di MatrixNormal (prima di boss/avvio.s); aggancio all'ingresso di FrontEnd_CheckLeave al posto di ripeti/hookCheckLeave.s; ramo dei minigiochi di GameScreen_NextLevel con la maschera 0x3f.
+ntsc_u, exe, 0x8003d98c, 0x0, sfida/sfida.s
+ntsc_u, engine, 0x8008efd4, 0x0, sfida/hookCheckLeave.s
+ntsc_u, engine, 0x8008ef00, 0x0, sfida/nextLevelBattle.s
+// Strada 3 di A2: col cristallo in Battle la schermata dei trofei mostra tabella delle coppe e vaso d'oro; selettore delle coppe con minimo 1 (Battle e Tournament).
+ntsc_u, engine, 0x800978f8, 0x0, coppe/trofeoModello.s
+ntsc_u, engine, 0x80097e04, 0x0, coppe/trofeoOggetto1.s
+ntsc_u, engine, 0x80097f58, 0x0, coppe/trofeoOggetto2.s
+ntsc_u, engine, 0x800980ec, 0x0, coppe/trofeoOggetto3.s
+ntsc_u, engine, 0x80098480, 0x0, coppe/trofeoOggetto4.s
+ntsc_u, engine, 0x80097f84, 0x0, coppe/trofeoFaseSalto.s
+ntsc_u, engine, 0x80097fac, 0x0, coppe/trofeoFaseNop.s
+ntsc_u, ovl722, 0x800b4520, 0x0, coppe/minimoCoppe.s
+// M8-A4: il quadrato tenuto alla conferma di CHOOSE LEVEL sceglie la variante col cristallo; suono 0x396 a Beach Ball. Aggancio alla chiamata della schermata seguente (0x800b7098, modulo 722); codice nelle code dei blocchi provati SsSepSetDecrescendo (dopo skinArrivo.s) e CdReadBreak (dopo skin.s).
+ntsc_u, exe, 0x80038abc, 0x0, sfida/conferma.s
+ntsc_u, exe, 0x800346bc, 0x0, sfida/sfidaSuono.s
+ntsc_u, ovl722, 0x800b7098, 0x0, sfida/hookConferma.s
