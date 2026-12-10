@@ -9,12 +9,14 @@ Con --mutazione scrive invece la voce 715 originale, identica, in ../mutazione-a
 
 La variante è a soli dati: legge la voce 715 dall'ISO originale e moltiplica per FATTORE la quota (y) dei
 vertici scelti da `scelto`, nelle mesh MESH_ALZATE. x e z non cambiano, la lunghezza resta 35356 byte e i byte
-opachi restano identici. Lo script controlla lo SHA-256 della voce originale e quello del risultato; nessun file
+opachi restano identici, tranne centro y e raggio della sfera di ogni mesh alzata. Lo script controlla lo SHA-256 della voce originale e quello del risultato; nessun file
 viene scritto se un controllo fallisce.
 """
 
 import hashlib
+import math
 import shutil
+import struct
 import sys
 import tempfile
 from dataclasses import replace
@@ -29,7 +31,7 @@ import mdl_scrivi  # noqa: E402
 VOCE = 715
 DIMENSIONE = 35356
 ORIGINALE_SHA256 = "e361a1e094b45755ecf77b16fed7393409197063513ce0e0dc514dc84c49933a"
-RISULTATO_SHA256 = "736449d5aba659e97043fb99f243e8d0bc1aef68222514463ae2c61ab7fac6ee"
+RISULTATO_SHA256 = "24f5601799cd53d081c22d9f1a132e502542105ed95ef0ee822833f47a675b80"
 
 FATTORE = 1.6
 # Mesh in coordinate di mondo che formano cornice e sfondo: 0 (arena), 2 (pareti esterne), 6 (fogliame), 10 (liane).
@@ -65,20 +67,38 @@ def alza(originale: bytes) -> bytes:
         nuovi = tuple((x, round(y * FATTORE) if scelto(x, y, z) else y, z) for x, y, z in vertici(struttura, mesh))
         struttura = mdl_scrivi.con_vertici(struttura, mesh.offset, nuovi)
         struttura = con_limiti_y(struttura, mesh, nuovi)
-    return mdl_scrivi.componi(struttura)
+    risultato = bytearray(mdl_scrivi.componi(struttura))
+    for indice in MESH_ALZATE:
+        con_sfera_y(risultato, struttura.mesh[indice].posizione_vertici)
+    return bytes(risultato)
 
 
 def con_limiti_y(struttura, mesh, nuovi):
     """Aggiorna la quota nei limiti spaziali della mesh (6 s16 prima dei vertici).
 
-    Nel file i limiti sono (x min, -y max, -z min, x max, -y min, -z max), con -y max = -(y min) e
-    -y min = -(y max): si riscrivono solo i due campi della quota, x e z restano quelli dell'originale.
+    Nel file le coordinate sono (x, yf, zf) con yf = -y e zf = -z, e i limiti sono
+    (min x, max yf, min zf, max x, min yf, max zf); quindi max yf = -min(y) e min yf = -max(y).
+    Si riscrivono solo i due campi della quota; x e z restano quelli dell'originale.
     """
     campo = next(c for c in struttura.campi if c.offset == mesh.posizione_vertici)
     x0, _, z0, x1, _, z1 = campo.valori
     limiti = (x0, -min(y for _, y, _ in nuovi), z0, x1, -max(y for _, y, _ in nuovi), z1)
     campi = tuple(replace(c, valori=limiti) if c is campo else c for c in struttura.campi)
     return replace(struttura, campi=campi)
+
+
+def con_sfera_y(dati: bytearray, posizione: int) -> None:
+    """Aggiorna centro y e raggio della sfera (4 s16 dopo i limiti, +12..+19) dai limiti già riscritti.
+
+    Stessa formula del motore di mdl_scrivi._intestazione_posa (centro = metà dei limiti, raggio = distanza
+    dall'angolo più lontano del box, per eccesso); centro x e z restano quelli dell'originale, perché x e z
+    dei vertici non cambiano.
+    """
+    x0, yf_max, z0, x1, yf_min, z1, cx, _, cz, _ = struct.unpack_from("<10h", dati, posizione)
+    cy = int((yf_min + yf_max) / 2)
+    raggio = math.ceil(math.sqrt(sum(max(b - c, c - a) ** 2 for a, b, c in ((x0, x1, cx), (yf_min, yf_max, cy), (z0, z1, cz)))))
+    struct.pack_into("<h", dati, posizione + 14, cy)
+    struct.pack_into("<h", dati, posizione + 18, raggio)
 
 
 def controlla(dati: bytes, atteso: str, nome: str) -> None:

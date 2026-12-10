@@ -1,4 +1,4 @@
-// MUTAZIONE di controllo di M8-A3, voce 2 «collisioni ferme»: prova-a3-jungle-alta più il limite dei bordi ridotto da 2048 a 1280
+// MUTAZIONE di controllo di M8-A3, voce 2 «collisioni ferme»: prova-a3-jungle-alta più il limite dei bordi ridotto da 2048 a 1856 (limite dei giocatori 1703-1734, sopra le posizioni di partenza, fino a ±1670, e sotto ±1921)
 // (bordo.s, modulo 728). La voce 2 deve dare 1. Scheda docs/superpowers/plans/2026-12-09-m8-a3-scheda.md.
 ntsc_u noreload, tex130, 0x80000000, 0x29e8000, ../prova-a3-jungle-alta/jungle/mdl715.bin
 ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
