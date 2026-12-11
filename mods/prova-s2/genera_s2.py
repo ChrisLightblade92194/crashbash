@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""M8-S2-1 e S2-2: scrive i .bin della mod prova-s2 (le quattro coppie crate di ctr, il podio 3D, le miniature e i ritratti HUD) e confronta le coppie con set-ctr-4.
+r"""M8-S2-1, S2-2 e S2-3: scrive i .bin della mod prova-s2 (le quattro coppie crate di ctr, il podio 3D, le miniature, i ritratti HUD e le coppie di crate2, warp, tank e ball) e confronta le coppie crate con set-ctr-4.
 
 Uso:
     python -I genera_s2.py [<cartella lavoro>]
@@ -7,7 +7,9 @@ Uso:
 Usa le stesse funzioni di `genera_p4.py --set ctr` (personaggi_set, carica_grezzi, binari_crate), poi controlla
 l'SHA-256 degli otto file contro RIFERIMENTI di `../set-ctr-4/genera_set.py`. Nessun file viene scritto se un
 controllo fallisce. Le voci 130, 131 e 731 (podio 3D, miniature e ritratti HUD dai PNG approvati in PNG_CTR) non hanno un
-riferimento: i tetti di settore (130 ≤ 62, 131 ≤ 136, 731 ≤ 23) si controllano in `genera_p4`. p4/ è ignorata da Git.
+riferimento: i tetti di settore (130 ≤ 62, 131 ≤ 136, 731 ≤ 23) si controllano in `genera_p4`. Le coppie di P4-3
+(S2-3) vengono da `binari_p43(..., "ctr")`: tetti di settore e, per Fake Crash, SHA in `SHA_D5_CTR`; le celle di
+`CELLE_IN_ATTESA_CTR` restano originali. p4/ è ignorata da Git.
 """
 
 import hashlib
@@ -44,10 +46,17 @@ def main(argv: list[str]) -> int:
             raise SystemExit(f"{nome}: SHA-256 {trovato}, atteso da set-ctr-4 {atteso}")
     n_crate = len(file)
     png = lavoro / gen.SOTTOCARTELLA_PNG_CTR
-    file.update(gen.prepara_podio(png, gen.carica_grezzi(lavoro, personaggi), "ctr", personaggi, con_2d=True))
+    grezzi = gen.carica_grezzi(lavoro, personaggi)
+    file.update(gen.prepara_podio(png, grezzi, "ctr", personaggi, con_2d=True))
+    if not gen.DISCO.is_file():
+        raise SystemExit(f"disco originale assente: {gen.DISCO}")
+    dat, voci = gen.build._dat_originale(gen.DISCO)
+    n_prima = len(file)
+    file.update(gen.binari_p43(dat, voci, grezzi, "ctr"))
+    n_p43 = len(file) - n_prima
     gen.pubblica(CARTELLA / "p4", file)
     gen.stampa(CARTELLA, file)
-    print(f"Esito: OK ({n_crate} file identici a set-ctr-4, più 130, 131 e 731)")
+    print(f"Esito: OK ({n_crate} file identici a set-ctr-4, più 130, 131, 731 e {n_p43} file di P4-3)")
     return 0
 
 

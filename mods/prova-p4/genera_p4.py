@@ -47,11 +47,14 @@ dicono quali coppie crate leggere e come trattarle. Gli SHA-256 e le dimensioni 
 stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_CTR. Con ctr si scrivono:
 - --solo-crate CARTELLA: le quattro coppie crate in CARTELLA/p4/;
 - --uscita CARTELLA: le quattro coppie crate più le voci 130, 131 e 731 (podio 3D, miniature e ritratti,
-  M8-S2-2) in CARTELLA/p4/ (la mod prova-s2 lo usa). --senza-2d scrive solo il podio 3D (nessuna 731,
-  nessuna miniatura): serve finché il proprietario non approva i PNG. I PNG di ctr si cercano in
+  M8-S2-2) e le coppie di crate2, warp, tank e ball (M8-S2-3) in CARTELLA/p4/ (la mod prova-s2 lo usa).
+  --senza-2d scrive solo il podio 3D (nessuna 731, nessuna miniatura). I PNG di ctr si cercano in
   2026-12-09-m8-ritratti-stretti/uscita sotto la cartella di lavoro, se non si passa --png.
-Le altre famiglie di ctr (crate2, warp, tank, ball, mezzi e attrezzi) aspettano le misure di S2-3...S2-5
-e sono rifiutate.
+- --mutazione-insieme FAMIGLIE (solo crate2, warp, tank, ball): le coppie di quelle famiglie in
+  mutazione-s2-3/, con le righe di prova-s2/buildList.txt.
+In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR); le celle di
+CELLE_IN_ATTESA_CTR restano originali. Mezzi e attrezzi di ctr aspettano S2-4 e S2-5 e sono rifiutati
+con uscita 2.
 """
 
 import argparse
@@ -302,6 +305,20 @@ SHA_CTR = {
     6: ("82c0b43c919122d05e463ef723de4592c58a0c17ffa16e3109733eca5234b0c2", "31b38c6cd726a47d136b88082f83a7968fc0daf981a0ff33c7bb24a7ae82dc72", 3432, 211402),
     8: ("a891753ee2f2700e4079decea993cc70188f9167a17500f61aa4f4e95152bb5b", "fb57eb41c47d7a530557f02ee4db19bb4c097ad32d700ac89f7102f7c83d26c6", 2440, 227114),
 }
+
+# M8-S2-3: Fake Crash (posto 2 di ctr) nelle famiglie di P4-3 col metodo D5 (tools/fake_crash_d5.py), scelto
+# dal proprietario il 2026-12-11. SHA-256 dei contenuti prima del completamento: (tex, mdl).
+SHA_D5_CTR = {
+    "warp": ("02d7d50f272acd15560526cc45d59413ad2e8117e38ecc3f732010ceaae05145", "23aa7a6b16e583c37bfb13249f75c9d0b53b9602ed046ab237fa6ee58637ad22"),
+    "tank": ("2236583969d878f8fae5ded4e92250a5302d7289ac08951221f40bb2890faeea", "3f81f74069c1728ff13c422a7e6ab241b4a3defe06d7f50cc848707cd6259bb5"),
+    "ball": ("62d07c19e81d176719cf87d3c1c6d6573eeaccd99d6192495daf41d999a19997", "492b0984f03bf0ff5bfed9164089098acac30a51afaa4627f124ea417621c72a"),
+}
+# Celle di ctr rinviate: le voci restano originali, senza righe in prova-s2/buildList.txt. crate2 al posto 2
+# misura stiramento 4,61 (lo stesso della clip 1 della coppia crate approvata): alzare la soglia è una
+# condizione di fermata della scheda S2-3, la decisione spetta a regia e proprietario.
+CELLE_IN_ATTESA_CTR = {("crate2", 2)}
+# Mutazioni a insieme di ctr (--set ctr --mutazione-insieme): righe da prova-s2/buildList.txt.
+CARTELLA_MUTAZIONE_CTR = "mutazione-s2-3"
 
 
 # PNG di miniatura e ritratto HUD del set ctr, per posto: (miniatura, SHA, ritratto, SHA). Approvati dal
@@ -592,9 +609,16 @@ def _controlla_voce(voce, slot_settori: int, delta: int, nome: str) -> None:
 def binari_p43(
     dat: bytes, voci: list, grezzi: dict[int, tuple[bytes, bytes]], insieme: str = "boss"
 ) -> dict[str, bytes]:
-    """Le 16 coppie di P4-3, già controllate e completate di zeri. Non scrive file."""
+    """Le 16 coppie di P4-3, già controllate e completate di zeri. Non scrive file.
+
+    Con ctr il posto 2 (Fake Crash) viene da fake_crash_d5 e non dagli adattatori; le celle di
+    CELLE_IN_ATTESA_CTR non si scrivono."""
     file = {}
+    crate_d5 = None
     for slot in _slot_p43():
+        if insieme == "ctr" and (slot.famiglia, slot.personaggio) in CELLE_IN_ATTESA_CTR:
+            print(f"{slot.famiglia} posto {slot.personaggio}: cella in attesa, voci {slot.voce_tex}/{slot.voce_mdl} originali")
+            continue
         if slot.voce_tex not in DELTA_TEX130 or slot.voce_mdl not in DELTA_TEX130:
             raise SystemExit(f"{slot.famiglia} personaggio {slot.personaggio}: delta assente")
         voce_tex, tex_dest = voce_dat(dat, voci, slot.voce_tex)
@@ -602,7 +626,23 @@ def binari_p43(
         _controlla_voce(voce_tex, slot.settori_tex, DELTA_TEX130[slot.voce_tex], f"tex{slot.voce_tex}")
         _controlla_voce(voce_mdl, slot.settori_mdl, DELTA_TEX130[slot.voce_mdl], f"mdl{slot.voce_mdl}")
         tex_crate, mdl_crate = _byte_crate(grezzi, slot.personaggio)
-        if slot.famiglia in ("crate2", "warp"):
+        if insieme == "ctr" and slot.personaggio == 2:
+            import fake_crash_d5  # solo ctr: legge gli asset del viso di Astra fuori dal repository
+
+            def voce(indice: int) -> bytes:
+                return voce_dat(dat, voci, indice)[1]
+
+            if crate_d5 is None:
+                crate_d5 = fake_crash_d5.Crate(voce)
+            try:
+                uscita_tex, uscita_mdl = fake_crash_d5.coppia(slot.famiglia, voce, crate=crate_d5)
+            except fake_crash_d5.ErroreD5 as exc:
+                raise SystemExit(f"{slot.famiglia} posto 2 (D5): {exc}") from exc
+            if slot.famiglia not in SHA_D5_CTR:
+                raise SystemExit(f"{slot.famiglia} posto 2: SHA-256 della coppia D5 non registrati in SHA_D5_CTR")
+            controlla(uscita_tex, SHA_D5_CTR[slot.famiglia][0], f"tex{slot.voce_tex} D5")
+            controlla(uscita_mdl, SHA_D5_CTR[slot.famiglia][1], f"mdl{slot.voce_mdl} D5")
+        elif slot.famiglia in ("crate2", "warp"):
             uscita_tex, uscita_mdl = adatta_corpo_p4.adatta_coppia_corpo(
                 slot.famiglia, slot.personaggio, tex_crate, mdl_crate, tex_dest, mdl_dest,
                 profilo=set_p4.profilo(slot.personaggio, insieme),
@@ -791,12 +831,13 @@ def _lotto_insieme(famiglie: tuple[str, ...]) -> tuple[str, str]:
 
 
 def controlla_uscita_insieme(
-    righe: list[str], file: dict[str, bytes], famiglie: tuple[str, ...]
+    righe: list[str], file: dict[str, bytes], famiglie: tuple[str, ...], celle_in_attesa: int = 0
 ) -> None:
-    attese = 8 * len(famiglie)
+    attese = 8 * len(famiglie) - 2 * celle_in_attesa
     if len(righe) != attese:
         raise SystemExit(
-            f"mutazione a insieme: {len(righe)} righe non di commento, attese {attese} (8 per famiglia)"
+            f"mutazione a insieme: {len(righe)} righe non di commento, attese {attese} "
+            f"(8 per famiglia, meno 2 per cella in attesa)"
         )
     nomi = {riga.rsplit(",", 1)[-1].strip().removeprefix("p4/") for riga in righe}
     if nomi != set(file):
@@ -807,12 +848,17 @@ def controlla_uscita_insieme(
         )
 
 
-def scrivi_build_insieme(famiglie: tuple[str, ...], righe: list[str], destinazione: Path) -> None:
+def scrivi_build_insieme(
+    famiglie: tuple[str, ...], righe: list[str], destinazione: Path, insieme: str = "boss"
+) -> None:
     lotto, _cartella = _lotto_insieme(famiglie)
+    if insieme != "boss":
+        lotto = f"M8-S2-3 (set {insieme})"
     elenco = " ".join(famiglie)
+    opzione_set = "" if insieme == "boss" else f"--set {insieme} "
     testo = (
         f"// Mutazione a insieme di {lotto}: solo le famiglie {elenco}. Il resto resta originale.\n"
-        f"// File generato da genera_p4.py --mutazione-insieme {elenco}.\n"
+        f"// File generato da genera_p4.py {opzione_set}--mutazione-insieme {elenco}.\n"
         + "\n".join(righe)
         + "\n"
     )
@@ -877,11 +923,20 @@ def main(argv: list[str]) -> int:
                 file=sys.stderr,
             )
             return 2
-    if opzioni.insieme != "boss" and not (opzioni.solo_crate or opzioni.mutazione or opzioni.uscita):
+    if opzioni.insieme != "boss" and not (
+        opzioni.solo_crate or opzioni.mutazione or opzioni.uscita or famiglie_insieme
+    ):
         print(
-            f"con --set {opzioni.insieme} si scrivono solo le quattro coppie crate (--solo-crate o --mutazione) "
-            "e, con --uscita, il podio e il 2D (voci 130, 131, 731). Le altre famiglie "
-            "(crate2, warp, tank, ball, mezzi e attrezzi) aspettano le misure di S2-3...S2-5",
+            f"con --set {opzioni.insieme} si scrivono le quattro coppie crate (--solo-crate o --mutazione), "
+            "con --uscita anche il podio, il 2D (voci 130, 131, 731) e crate2, warp, tank e ball, "
+            "con --mutazione-insieme solo famiglie di P4-3. Mezzi e attrezzi aspettano S2-4 e S2-5",
+            file=sys.stderr,
+        )
+        return 2
+    if opzioni.insieme != "boss" and famiglie_insieme and not all(f in FAMIGLIE_P43 for f in famiglie_insieme):
+        print(
+            f"con --set {opzioni.insieme} --mutazione-insieme accetta solo crate2, warp, tank e ball: "
+            "mezzi e attrezzi aspettano S2-4 e S2-5",
             file=sys.stderr,
         )
         return 2
@@ -919,29 +974,38 @@ def main(argv: list[str]) -> int:
             pubblica(CARTELLA.parent / "mutazione-p4" / "p4", file)
             stampa(CARTELLA.parent / "mutazione-p4", file)
             return 0
-        if opzioni.uscita:
-            file.update(prepara_podio(png, grezzi, opzioni.insieme, personaggi, con_2d=not opzioni.senza_2d))
-            pubblica(opzioni.uscita / "p4", file)
-            stampa(opzioni.uscita, file)
-            return 0
         if not DISCO.is_file():
             raise SystemExit(f"disco originale assente: {DISCO}")
         dat, voci = build._dat_originale(DISCO)
+        if opzioni.uscita:
+            file.update(prepara_podio(png, grezzi, opzioni.insieme, personaggi, con_2d=not opzioni.senza_2d))
+            file.update(binari_p43(dat, voci, grezzi, opzioni.insieme))
+            pubblica(opzioni.uscita / "p4", file)
+            stampa(opzioni.uscita, file)
+            return 0
         file.update(prepara_podio(png, grezzi, opzioni.insieme, personaggi))
         file.update(binari_p43(dat, voci, grezzi, opzioni.insieme))
-        file.update(binari_p44(dat, voci, grezzi, opzioni.insieme))
-        file.update(binari_p45(dat, voci, grezzi, opzioni.insieme))
+        if opzioni.insieme == "boss":
+            file.update(binari_p44(dat, voci, grezzi, opzioni.insieme))
+            file.update(binari_p45(dat, voci, grezzi, opzioni.insieme))
         if famiglie_insieme:
-            _lotto, cartella_mod = _lotto_insieme(famiglie_insieme)
+            if opzioni.insieme == "boss":
+                _lotto, cartella_mod = _lotto_insieme(famiglie_insieme)
+                lista = CARTELLA / "buildList.txt"
+            else:
+                cartella_mod, lista = CARTELLA_MUTAZIONE_CTR, CARTELLA.parent / "prova-s2" / "buildList.txt"
             tenuti = set()
             for famiglia in famiglie_insieme:
                 tenuti |= {nome.removeprefix("p4/") for nome in nomi_famiglia(famiglia)}
             file = {nome: dati for nome, dati in file.items() if nome in tenuti}
-            righe = righe_insieme((CARTELLA / "buildList.txt").read_text(encoding="utf-8"), famiglie_insieme)
-            controlla_uscita_insieme(righe, file, famiglie_insieme)
+            righe = righe_insieme(lista.read_text(encoding="utf-8"), famiglie_insieme)
+            in_attesa = 0
+            if opzioni.insieme == "ctr":
+                in_attesa = sum(1 for cella in CELLE_IN_ATTESA_CTR if cella[0] in famiglie_insieme)
+            controlla_uscita_insieme(righe, file, famiglie_insieme, celle_in_attesa=in_attesa)
             mod = CARTELLA.parent / cartella_mod
             pubblica(mod / "p4", file)
-            scrivi_build_insieme(famiglie_insieme, righe, mod / "buildList.txt")
+            scrivi_build_insieme(famiglie_insieme, righe, mod / "buildList.txt", opzioni.insieme)
             stampa(mod, file)
             return 0
         if opzioni.mutazione_p4_3 or opzioni.mutazione_p4_4 or opzioni.mutazione_p4_5:

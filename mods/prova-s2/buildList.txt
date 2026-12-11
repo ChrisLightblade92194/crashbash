@@ -2,6 +2,8 @@
 // costruite da `genera_p4.py --set ctr` devono essere identiche, byte per byte, a quelle di set-ctr-4. Stesse sezioni e stessi delta.
 // M8-S2-2: aggiunti il podio 3D (voci 130 e 131), le miniature (dentro la 130) e i ritratti HUD (731 e le sue 21 copie, 22 righe sullo stesso file).
 // p4/ si genera con genera_s2.py.
+// M8-S2-3: coppie di crate2, warp (podio 43), tank e ball dei posti 2, 4, 6, 8 (Fake Crash con D5, N. Oxide, Velo XXVII, Penta),
+// con sezioni e delta di prova-p4. tex939/mdl940 (crate2, Fake Crash) restano originali: cella in attesa (CELLE_IN_ATTESA_CTR).
 ntsc_u noreload, tex987, 0x80000000, 0x0, p4/tex987.bin
 ntsc_u noreload, mdl988, 0x80000000, 0x0, p4/mdl988.bin
 ntsc_u noreload, tex977, 0x80000000, 0xb2800, p4/tex983.bin
@@ -34,3 +36,33 @@ ntsc_u noreload, tex130, 0x80000000, 0x2126800, p4/tex731.bin
 ntsc_u noreload, tex130, 0x80000000, 0x21b5800, p4/tex731.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2202800, p4/tex731.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2245800, p4/tex731.bin
+ntsc_u noreload, tex130, 0x80000000, 0x34ed000, p4/tex931.bin
+ntsc_u noreload, tex130, 0x80000000, 0x34ee000, p4/mdl932.bin
+ntsc_u noreload, tex130, 0x80000000, 0x34d9800, p4/tex929.bin
+ntsc_u noreload, tex130, 0x80000000, 0x34da800, p4/mdl930.bin
+ntsc_u noreload, tex130, 0x80000000, 0x34c1000, p4/tex927.bin
+ntsc_u noreload, tex130, 0x80000000, 0x34c2000, p4/mdl928.bin
+ntsc_u noreload, tex130, 0x80000000, 0x32e4000, p4/tex891.bin
+ntsc_u noreload, tex130, 0x80000000, 0x32e5000, p4/mdl892.bin
+ntsc_u noreload, tex130, 0x80000000, 0x32ae800, p4/tex885.bin
+ntsc_u noreload, tex130, 0x80000000, 0x32af000, p4/mdl886.bin
+ntsc_u noreload, tex130, 0x80000000, 0x328e800, p4/tex881.bin
+ntsc_u noreload, tex130, 0x80000000, 0x328f800, p4/mdl882.bin
+ntsc_u noreload, tex130, 0x80000000, 0x327e000, p4/tex879.bin
+ntsc_u noreload, tex130, 0x80000000, 0x327e800, p4/mdl880.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3375800, p4/tex907.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3376800, p4/mdl908.bin
+ntsc_u noreload, tex130, 0x80000000, 0x334d000, p4/tex903.bin
+ntsc_u noreload, tex130, 0x80000000, 0x334d800, p4/mdl904.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3307800, p4/tex895.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3308800, p4/mdl896.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3329800, p4/tex899.bin
+ntsc_u noreload, tex130, 0x80000000, 0x332a800, p4/mdl900.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2b82800, p4/tex755.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2b83800, p4/mdl756.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2b66800, p4/tex751.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2b67000, p4/mdl752.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2b43800, p4/tex747.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2b44800, p4/mdl748.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2b24800, p4/tex743.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2b25800, p4/mdl744.bin

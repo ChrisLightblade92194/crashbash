@@ -6,3 +6,7 @@ Prova di M8-S2-1 (strumenti per set). Costruisce solo le quattro coppie `crate` 
 2. Dalla radice del repository: `python -I tools/build.py --mod prova-s2`.
 
 Esito atteso: le otto voci sono identiche a quelle di `set-ctr-4`.
+
+## M8-S2-3
+
+`genera_s2.py` scrive anche le coppie di `crate2`, `warp` (podio 43), `tank` e `ball` dei quattro posti, con `binari_p43(..., "ctr")` di `genera_p4.py`: N. Oxide, Velo XXVII e Penta dagli adattatori con il profilo `ctr`, Fake Crash dal metodo D5 (`tools/fake_crash_d5.py`, SHA in `SHA_D5_CTR`). La cella `crate2` di Fake Crash è in attesa (stiramento 4,61): le voci 939 e 940 restano originali e non hanno righe in `buildList.txt`. Suite: `tools/regressione_m8_s2.json`; mutazioni in `../mutazione-s2-3`.
