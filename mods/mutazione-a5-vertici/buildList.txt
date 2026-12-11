@@ -1,0 +1,8 @@
+// MUTAZIONE di controllo di M8-A5, voce V1: come prova-a5-spareggio, ma la voce 699 ha i vertici originali
+// (solo i localizzatori 2 e 3 aggiunti). V1 (vertici del pavimento in RAM uguali alla croce) deve dare 1.
+// spareggio/ si genera con ../prova-a5-spareggio/genera_a5.py <ISO> --mutazione vertici.
+ntsc_u, exe, 0x8004ddd0, 0x0, ../prova-a5-spareggio/riga0.s
+ntsc_u, exe, 0x8004f6ec, 0x0, ../prova-a5-spareggio/indice699.s
+ntsc_u noreload, tex130, 0x80000000, 0x28ff000, spareggio/mdl699.bin
+ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
+ntsc_u, engine, 0x8009e590, 0x0, ../r1-fixed/salto-intro/hookIntroUpdate.s

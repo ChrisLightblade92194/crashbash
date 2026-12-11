@@ -1,0 +1,11 @@
+// M8-A5, fase 1: mod di prova dello spareggio a croce (scheda docs/superpowers/plans/2026-12-11-m8-a5-scheda.md).
+// La riga 0 di _levelTable (Jungle Bash) carica la variante 8: modulo Crate Crush, ModelType 42, .mdl voce 699, .tex voce 698.
+ntsc_u, exe, 0x8004ddd0, 0x0, riga0.s
+// La voce 699 cresce di 72 byte nei suoi 12 settori (fase 0): la dimensione nuova va nell'indice del DAT nell'EXE.
+ntsc_u, exe, 0x8004f6ec, 0x0, indice699.s
+// Voce 699 a DAT 0x03551800: sezione tex130 (indirizzo 0x80000000 = DAT 0x00c52800) con delta +0x28ff000.
+// spareggio/ si genera con genera_a5.py.
+ntsc_u noreload, tex130, 0x80000000, 0x28ff000, spareggio/mdl699.bin
+// Salto dell'intro della R1 (M3-L7): START tenuto all'avvio salta intro e loghi. Stessi sorgenti di r1-fixed, presi con ../.
+ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
+ntsc_u, engine, 0x8009e590, 0x0, ../r1-fixed/salto-intro/hookIntroUpdate.s
