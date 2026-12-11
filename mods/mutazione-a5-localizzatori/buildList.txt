@@ -1,0 +1,7 @@
+// MUTAZIONE di controllo di M8-A5, voce V2: come prova-a5-spareggio, ma la voce 699 ha la croce e i soli
+// localizzatori 0 e 1 originali, lunga come l'originale (indice del DAT non toccato). V2 (4 giocatori alle punte) deve dare 1.
+// spareggio/ si genera con ../prova-a5-spareggio/genera_a5.py <ISO> --mutazione localizzatori.
+ntsc_u, exe, 0x8004ddd0, 0x0, ../prova-a5-spareggio/riga0.s
+ntsc_u noreload, tex130, 0x80000000, 0x28ff000, spareggio/mdl699.bin
+ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
+ntsc_u, engine, 0x8009e590, 0x0, ../r1-fixed/salto-intro/hookIntroUpdate.s
