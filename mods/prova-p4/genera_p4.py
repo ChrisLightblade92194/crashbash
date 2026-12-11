@@ -308,10 +308,10 @@ SHA_CTR = {
 # M8-S2-3: Fake Crash (posto 2 di ctr) nelle famiglie di P4-3 col metodo D5 (tools/fake_crash_d5.py), scelto
 # dal proprietario il 2026-12-11. SHA-256 dei contenuti prima del completamento: (tex, mdl).
 SHA_D5_CTR = {
-    "crate2": ("c7d14be810f7b4dff6c2bd8cca187854100bba874e2175cd14b06c8925c0be1b", "0017fe44ecc6a96d2c5e12c7b9f4005109378cc4b587f834c0ed5fff6d4fd1a0"),
-    "warp": ("02d7d50f272acd15560526cc45d59413ad2e8117e38ecc3f732010ceaae05145", "23aa7a6b16e583c37bfb13249f75c9d0b53b9602ed046ab237fa6ee58637ad22"),
-    "tank": ("2236583969d878f8fae5ded4e92250a5302d7289ac08951221f40bb2890faeea", "3f81f74069c1728ff13c422a7e6ab241b4a3defe06d7f50cc848707cd6259bb5"),
-    "ball": ("62d07c19e81d176719cf87d3c1c6d6573eeaccd99d6192495daf41d999a19997", "492b0984f03bf0ff5bfed9164089098acac30a51afaa4627f124ea417621c72a"),
+    "crate2": ("c7d14be810f7b4dff6c2bd8cca187854100bba874e2175cd14b06c8925c0be1b", "d4f55d15f35339af1e2f588e1df71453980bde788f17df8cb30d68e9b7412887"),
+    "warp": ("02d7d50f272acd15560526cc45d59413ad2e8117e38ecc3f732010ceaae05145", "64172ffc89d88732faa7d415d8eb803bf00198980f7894d8a56edebb5b2c08d8"),
+    "tank": ("2236583969d878f8fae5ded4e92250a5302d7289ac08951221f40bb2890faeea", "149912332123f75342e8c4842cf955a9b27a4a4bc1ef1860cd1aea46f08e3fdf"),
+    "ball": ("62d07c19e81d176719cf87d3c1c6d6573eeaccd99d6192495daf41d999a19997", "9789c0ae014223aade8afcad67b8e16a1aa2a8a2ed3f206069fccc843cd547d5"),
 }
 # Mutazioni a insieme di ctr (--set ctr --mutazione-insieme): righe da prova-s2/buildList.txt.
 CARTELLA_MUTAZIONE_CTR = "mutazione-s2-3"
