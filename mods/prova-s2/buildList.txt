@@ -3,7 +3,7 @@
 // M8-S2-2: aggiunti il podio 3D (voci 130 e 131), le miniature (dentro la 130) e i ritratti HUD (731 e le sue 21 copie, 22 righe sullo stesso file).
 // p4/ si genera con genera_s2.py.
 // M8-S2-3: coppie di crate2, warp (podio 43), tank e ball dei posti 2, 4, 6, 8 (Fake Crash con D5, N. Oxide, Velo XXVII, Penta),
-// con sezioni e delta di prova-p4. tex939/mdl940 (crate2, Fake Crash) restano originali: cella in attesa (CELLE_IN_ATTESA_CTR).
+// con sezioni e delta di prova-p4.
 ntsc_u noreload, tex987, 0x80000000, 0x0, p4/tex987.bin
 ntsc_u noreload, mdl988, 0x80000000, 0x0, p4/mdl988.bin
 ntsc_u noreload, tex977, 0x80000000, 0xb2800, p4/tex983.bin
@@ -66,3 +66,5 @@ ntsc_u noreload, tex130, 0x80000000, 0x2b43800, p4/tex747.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2b44800, p4/mdl748.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2b24800, p4/tex743.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2b25800, p4/mdl744.bin
+ntsc_u noreload, tex130, 0x80000000, 0x354e800, p4/tex939.bin
+ntsc_u noreload, tex130, 0x80000000, 0x354f800, p4/mdl940.bin

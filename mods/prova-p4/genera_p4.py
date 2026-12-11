@@ -52,9 +52,8 @@ stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_
   2026-12-09-m8-ritratti-stretti/uscita sotto la cartella di lavoro, se non si passa --png.
 - --mutazione-insieme FAMIGLIE (solo crate2, warp, tank, ball): le coppie di quelle famiglie in
   mutazione-s2-3/, con le righe di prova-s2/buildList.txt.
-In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR); le celle di
-CELLE_IN_ATTESA_CTR restano originali. Mezzi e attrezzi di ctr aspettano S2-4 e S2-5 e sono rifiutati
-con uscita 2.
+In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR). Mezzi e
+attrezzi di ctr aspettano S2-4 e S2-5 e sono rifiutati con uscita 2.
 """
 
 import argparse
@@ -309,14 +308,11 @@ SHA_CTR = {
 # M8-S2-3: Fake Crash (posto 2 di ctr) nelle famiglie di P4-3 col metodo D5 (tools/fake_crash_d5.py), scelto
 # dal proprietario il 2026-12-11. SHA-256 dei contenuti prima del completamento: (tex, mdl).
 SHA_D5_CTR = {
+    "crate2": ("c7d14be810f7b4dff6c2bd8cca187854100bba874e2175cd14b06c8925c0be1b", "0017fe44ecc6a96d2c5e12c7b9f4005109378cc4b587f834c0ed5fff6d4fd1a0"),
     "warp": ("02d7d50f272acd15560526cc45d59413ad2e8117e38ecc3f732010ceaae05145", "23aa7a6b16e583c37bfb13249f75c9d0b53b9602ed046ab237fa6ee58637ad22"),
     "tank": ("2236583969d878f8fae5ded4e92250a5302d7289ac08951221f40bb2890faeea", "3f81f74069c1728ff13c422a7e6ab241b4a3defe06d7f50cc848707cd6259bb5"),
     "ball": ("62d07c19e81d176719cf87d3c1c6d6573eeaccd99d6192495daf41d999a19997", "492b0984f03bf0ff5bfed9164089098acac30a51afaa4627f124ea417621c72a"),
 }
-# Celle di ctr rinviate: le voci restano originali, senza righe in prova-s2/buildList.txt. crate2 al posto 2
-# misura stiramento 4,61 (lo stesso della clip 1 della coppia crate approvata): alzare la soglia è una
-# condizione di fermata della scheda S2-3, la decisione spetta a regia e proprietario.
-CELLE_IN_ATTESA_CTR = {("crate2", 2)}
 # Mutazioni a insieme di ctr (--set ctr --mutazione-insieme): righe da prova-s2/buildList.txt.
 CARTELLA_MUTAZIONE_CTR = "mutazione-s2-3"
 
@@ -611,14 +607,10 @@ def binari_p43(
 ) -> dict[str, bytes]:
     """Le 16 coppie di P4-3, già controllate e completate di zeri. Non scrive file.
 
-    Con ctr il posto 2 (Fake Crash) viene da fake_crash_d5 e non dagli adattatori; le celle di
-    CELLE_IN_ATTESA_CTR non si scrivono."""
+    Con ctr il posto 2 (Fake Crash) viene da fake_crash_d5 e non dagli adattatori."""
     file = {}
     crate_d5 = None
     for slot in _slot_p43():
-        if insieme == "ctr" and (slot.famiglia, slot.personaggio) in CELLE_IN_ATTESA_CTR:
-            print(f"{slot.famiglia} posto {slot.personaggio}: cella in attesa, voci {slot.voce_tex}/{slot.voce_mdl} originali")
-            continue
         if slot.voce_tex not in DELTA_TEX130 or slot.voce_mdl not in DELTA_TEX130:
             raise SystemExit(f"{slot.famiglia} personaggio {slot.personaggio}: delta assente")
         voce_tex, tex_dest = voce_dat(dat, voci, slot.voce_tex)
@@ -831,13 +823,12 @@ def _lotto_insieme(famiglie: tuple[str, ...]) -> tuple[str, str]:
 
 
 def controlla_uscita_insieme(
-    righe: list[str], file: dict[str, bytes], famiglie: tuple[str, ...], celle_in_attesa: int = 0
+    righe: list[str], file: dict[str, bytes], famiglie: tuple[str, ...]
 ) -> None:
-    attese = 8 * len(famiglie) - 2 * celle_in_attesa
+    attese = 8 * len(famiglie)
     if len(righe) != attese:
         raise SystemExit(
-            f"mutazione a insieme: {len(righe)} righe non di commento, attese {attese} "
-            f"(8 per famiglia, meno 2 per cella in attesa)"
+            f"mutazione a insieme: {len(righe)} righe non di commento, attese {attese} (8 per famiglia)"
         )
     nomi = {riga.rsplit(",", 1)[-1].strip().removeprefix("p4/") for riga in righe}
     if nomi != set(file):
@@ -999,10 +990,7 @@ def main(argv: list[str]) -> int:
                 tenuti |= {nome.removeprefix("p4/") for nome in nomi_famiglia(famiglia)}
             file = {nome: dati for nome, dati in file.items() if nome in tenuti}
             righe = righe_insieme(lista.read_text(encoding="utf-8"), famiglie_insieme)
-            in_attesa = 0
-            if opzioni.insieme == "ctr":
-                in_attesa = sum(1 for cella in CELLE_IN_ATTESA_CTR if cella[0] in famiglie_insieme)
-            controlla_uscita_insieme(righe, file, famiglie_insieme, celle_in_attesa=in_attesa)
+            controlla_uscita_insieme(righe, file, famiglie_insieme)
             mod = CARTELLA.parent / cartella_mod
             pubblica(mod / "p4", file)
             scrivi_build_insieme(famiglie_insieme, righe, mod / "buildList.txt", opzioni.insieme)
