@@ -1,4 +1,4 @@
-# MUTAZIONE di controllo di M8-A4 (ciclo 1 di review): casuale/casuale.s senza l'azzeramento di sfida_bit (nop al posto della sb). Sonda sonda-casuale-rossa, sfida_bit resta 0x80 dopo il gesto.
+# MUTAZIONE di controllo: M8-A4, casuale/casuale.s senza l'azzeramento di sfida_bit e alta_bit (nop al posto della sh). Sonda della partita casuale: sfida_bit resta 0x80.
 # M3-L24: partita casuale. Dal 2026-11-15 (M3-L28) il gesto è SELECT tenuto più START su SELECT NUMBER OF PLAYERS
 # (percorso Battle): lo smista gesti_tasti (boss/gesti.s), che salta a casuale_genera con t9 = gesti_suono. Partita
 # subito: umani = numero evidenziato (0x8005a63a), CPU fino a quattro (flag 0x8005a670 già scritti dalla schermata

@@ -1,4 +1,4 @@
-# MUTAZIONE di controllo di M8-A4: boss/gesti.s con la maschera 0xff di prima di A4. Voce a4-gesti-mutazione, atteso 0.
+# MUTAZIONE di controllo: M8-A4, boss/gesti.s con la maschera 0xff di prima di A4. Voce a4-gesti-mutazione, atteso 0.
 # M3-L28: gesti su SELECT NUMBER OF PLAYERS (percorso Battle), con SELECT tenuto:
 #   - START: partita casuale (M3-L24, casuale_genera), con qualsiasi numero di umani evidenziati;
 #   - croce, cerchio, quadrato, triangolo: Papu Pummel, Big Bad Fox, Bearminator, Oxide (gesti_boss, avvio.s), solo
@@ -16,7 +16,7 @@ gesti_tasti:
     lui   $t0, 0x8006
     lhu   $t1, -0x59ba($t0)            # _minigameMode (0x8005a646), byte basso 1 = Battle
     lhu   $t2, -0x59bc($t0)            # _gameMode (0x8005a644)
-    andi  $t1, $t1, 0xff               # M8-A4: ignora cristallo (0x80) e gemma (0x40), come ripeti.s
+    andi  $t1, $t1, 0xff               # MUTAZIONE: maschera di prima di A4
     xori  $t1, $t1, 1
     bne   $t1, $zero, gesti_menu       # fuori dalla Battle: tasti originali
     andi  $t2, $t2, 0x8000

@@ -19,7 +19,7 @@
 .global casuale_personaggi
 casuale_personaggi:
     lui   $t0, %hi(sfida_bit)          # M8-A4: la partita casuale non è mai col cristallo
-    sb    $zero, %lo(sfida_bit)($t0)   # (sfida_bit della scelta precedente in CHOOSE LEVEL)
+    sh    $zero, %lo(sfida_bit)($t0)   # (sfida_bit della scelta precedente in CHOOSE LEVEL); M8-A6: azzera anche alta_bit
     addiu $t8, $zero, 0xff             # personaggi liberi: bit 0-7 = personaggi 1-8
     addu  $t5, $zero, $zero
 casuale_personaggio:

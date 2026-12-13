@@ -1,4 +1,4 @@
-# MUTAZIONE di controllo di M8-A4: sfida/sfida.s senza il controllo del livello 15. Voce a4-boss-mutazione, atteso 1 (prima del ciclo 1 di review a4-altra-arena-mutazione).
+# MUTAZIONE di controllo: M8-A4, sfida/sfida.s senza il controllo del livello 15. Voce a4-boss-mutazione, atteso 1.
 # M8-A2: regola Crystal (bit 0x80 di _minigameMode, 0x8005a646) in Battle, solo a Beach Ball (livello 15).
 # M8-A4: portata in r1-fixed; sfida_bit parte da 0 e lo scrive sfida/conferma.s alla conferma di CHOOSE LEVEL
 # (0x80 col quadrato tenuto, scheda docs/superpowers/plans/2026-12-10-m8-a4-scheda.md); la partita casuale lo azzera.
@@ -25,7 +25,7 @@ sfida_accendi:
     lui   $t2, %hi(sfida_bit)
     lbu   $t2, %lo(sfida_bit)($t2)     # 0x80 cristallo (A2), 0x40 gemma, 0 nessuna sfida
     xori  $t3, $t3, 15                 # solo Beach Ball
-    nop
+    nop                                # MUTAZIONE: senza il controllo del livello
     andi  $t1, $t1, 0xff3f             # delay slot: spegne cristallo e gemma su entrambi i rami
     or    $t1, $t1, $t2
 sfida_fine:
@@ -35,4 +35,9 @@ sfida_fine:
 .global sfida_bit
 sfida_bit:
     .byte 0x00                         # M8-A4: 0 all'accensione, nessuna sfida finché il quadrato non la sceglie
+
+.global alta_bit
+alta_bit:
+    .byte 0x00                         # M8-A6: 1 con R1 alla conferma di Jungle Bash (sfida/sfidaSuono.s), letto da alta/alta.s;
+                                       # nella stessa mezza parola di sfida_bit, che la partita casuale azzera insieme
     .balign 4

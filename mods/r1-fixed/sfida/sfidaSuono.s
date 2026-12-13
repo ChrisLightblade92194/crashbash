@@ -1,19 +1,33 @@
 # M8-A4: suono della scelta col quadrato, seguito della conferma (sfida/conferma.s), poi la schermata seguente.
-# Scrive sfida_bit (0x80 con t1 != 0, quadrato tenuto, e t2 == 0, Beach Ball; altrimenti 0) e in quel caso suona 0x396, lo stesso dello sblocco col cerchio (sblocco/sblocco.s),
-# con gli stessi argomenti; il proprietario l'ha scelto il 2026-12-10. Gli argomenti 5 e 6 vanno nell'area delle uscite
-# della cornice di FUN_800b6e0c, che la funzione scrive per i suoi suoni (0x800b7090: sw zero, 20(sp)).
+# M8-A6: scrive anche alta_bit (Jungle Bash alta, alta/alta.s). Con t1 = tasti tenuti del giocatore 1 e t2 = arena:
+#   sfida_bit = 0x80 con quadrato (0x8000) e Beach Ball (15), altrimenti 0;
+#   alta_bit  = 1    con R1 (0x800) e Jungle Bash (0), altrimenti 0.
+# Ogni conferma riscrive i due byte. Se uno dei due è acceso suona 0x396, lo stesso dello sblocco col cerchio
+# (sblocco/sblocco.s), con gli stessi argomenti; il proprietario l'ha scelto il 2026-12-10. Gli argomenti 5 e 6 vanno
+# nell'area delle uscite della cornice di FUN_800b6e0c, che la funzione scrive per i suoi suoni (0x800b7090: sw zero, 20(sp)).
 # Uscita: ra = 0x800b70a0 (ritorno originale dopo la chiamata a 0x800b7098), poi la funzione originale 0x800b5410.
-# Sede: EXE, coda del blocco CdReadBreak dopo skin/skin.s (0x800346bc-0x800346f8, 60 byte; usati 56 nella versione del ciclo 1 di review), blocco provato in L5.
+# Sede: EXE, blocco SsUtKeyOnV (0x80036e7c-0x80036fd0, 340 byte, provato in L5, riservato a B-002 non riprodotto),
+# seguito da alta/alta.s. Usa solo t0-t4, a0, a2 (a1 e a3 da sfida/conferma.s).
 .set noreorder
 .set noat
 
 .global sfida_suono
 sfida_suono:
-    beq   $t2, $zero, sfida_suono_bit  # Beach Ball: t1 resta (0x80 col quadrato)
+    andi  $t3, $t1, 0x8000             # quadrato
+    xori  $t4, $t2, 15
+    sltiu $t4, $t4, 1                  # 1 solo a Beach Ball
+    sltu  $t3, $zero, $t3
+    and   $t3, $t3, $t4
+    sll   $t3, $t3, 7                  # sfida_bit: 0x80 o 0
+    andi  $t1, $t1, 0x0800             # R1
+    sltu  $t1, $zero, $t1
+    sltiu $t4, $t2, 1                  # 1 solo a Jungle Bash
+    and   $t1, $t1, $t4                # alta_bit: 1 o 0
     lui   $t0, %hi(sfida_bit)
-    addu  $t1, $zero, $zero            # altre arene: nessuna sfida
-sfida_suono_bit:
-    sb    $t1, %lo(sfida_bit)($t0)     # M8-A4 ciclo 1: sfida_bit solo con quadrato e Beach Ball
+    sb    $t3, %lo(sfida_bit)($t0)
+    lui   $t0, %hi(alta_bit)
+    sb    $t1, %lo(alta_bit)($t0)
+    or    $t1, $t1, $t3
     beq   $t1, $zero, sfida_suono_fine
     addiu $a0, $zero, 0x396            # delay slot: 0x800b5410 non ha argomenti
     addu  $a2, $zero, $zero

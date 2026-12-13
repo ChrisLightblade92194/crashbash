@@ -1,0 +1,79 @@
+// MUTAZIONE di controllo: M8-A6, sfida/sfidaSuono.s con la maschera 0x8800 per i due gesti (R1 o quadrato). Voci a6-quadrato-jungle e a6-r1-beach, atteso 1.
+// Generata da r1-fixed (evidence/m8/a6/genera_mutazioni.py): stesse righe, percorsi ../r1-fixed/, salvo i file mutati.
+ntsc_u, exe, 0x8002ec70, 0x0, ../r1-fixed/base/marcatore.c
+ntsc_u, ball, 0x800bc518, 0x0, ../r1-fixed/b001/sequenza.s
+ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
+ntsc_u, engine, 0x8009e590, 0x0, ../r1-fixed/salto-intro/hookIntroUpdate.s
+ntsc_u, exe, 0x80037838, 0x0, ../r1-fixed/salto-pagine/saltaPagine.s
+ntsc_u, engine, 0x800832bc, 0x0, ../r1-fixed/salto-pagine/entrata.s
+ntsc_u, engine, 0x8007fc74, 0x0, ../r1-fixed/salto-pagine/maschera.s
+ntsc_u, exe, 0x80031484, 0x0, ../r1-fixed/ripeti/ripeti.s
+ntsc_u, exe, 0x8003456c, 0x0, ../r1-fixed/skin/skin.s
+ntsc_u, exe, 0x8003fc58, 0x0, ../r1-fixed/skin/skinCarica.s
+ntsc_u, ovl722, 0x800b62f0, 0x0, ../r1-fixed/skin/skinConferma.s
+ntsc_u, engine, 0x80093950, 0x0, ../r1-fixed/skin/skinAccoda1.s
+ntsc_u, engine, 0x800939ac, 0x0, ../r1-fixed/skin/skinAccoda2.s
+ntsc_u, exe, 0x8004b9c8, 0x0, ../r1-fixed/skin/skinScrivi.s
+ntsc_u, exe, 0x800317a0, 0x0, ../r1-fixed/skin/skinAnteprima.s
+ntsc_u, exe, 0x8004ab78, 0x0, ../r1-fixed/skin/skinCursore.s
+ntsc_u, exe, 0x8002ebbc, 0x0, ../r1-fixed/skin/skinPodio.s
+ntsc_u, exe, 0x8003891c, 0x0, ../r1-fixed/skin/skinTasti.s
+ntsc_u, exe, 0x80038a40, 0x0, ../r1-fixed/skin/skinArrivo.s
+ntsc_u, exe, 0x8002f0d4, 0x0, ../r1-fixed/skin/skinTabelle.s
+ntsc_u, ovl722, 0x800b6114, 0x0, ../r1-fixed/skin/skinHookCursore.s
+ntsc_u, ovl722, 0x800b6454, 0x0, ../r1-fixed/skin/skinHookIngresso.s
+ntsc_u noreload, tex130, 0x80001f0c, 0x0, ../r1-fixed/output/celle130_1f0c.bin
+ntsc_u noreload, mdl131, 0x800101a0, 0x0, ../r1-fixed/output/celle131_101a0.bin
+ntsc_u noreload, mdl131, 0x80010ff8, 0x0, ../r1-fixed/output/celle131_10ff8.bin
+ntsc_u noreload, mdl131, 0x800111c0, 0x0, ../r1-fixed/output/celle131_111c0.bin
+ntsc_u noreload, mdl131, 0x800120b0, 0x0, ../r1-fixed/output/celle131_120b0.bin
+ntsc_u noreload, mdl131, 0x800122b6, 0x0, ../r1-fixed/output/celle131_122b6.bin
+ntsc_u noreload, mdl131, 0x80013eea, 0x0, ../r1-fixed/output/celle131_13eea.bin
+ntsc_u noreload, mdl131, 0x80014072, 0x0, ../r1-fixed/output/celle131_14072.bin
+ntsc_u noreload, mdl131, 0x80014d72, 0x0, ../r1-fixed/output/celle131_14d72.bin
+ntsc_u noreload, mdl131, 0x80015e8a, 0x0, ../r1-fixed/output/celle131_15e8a.bin
+ntsc_u noreload, mdl131, 0x80016054, 0x0, ../r1-fixed/output/celle131_16054.bin
+ntsc_u noreload, mdl131, 0x80016e0c, 0x0, ../r1-fixed/output/celle131_16e0c.bin
+ntsc_u, exe, 0x8002ec84, 0x0, ../r1-fixed/skin/skinCoda.s
+ntsc_u, exe, 0x8003787c, 0x0, ../r1-fixed/skin/skinCelle.s
+ntsc_u, exe, 0x8002fa90, 0x0, ../r1-fixed/skin/skinCella.s
+ntsc_u, exe, 0x8002f4c4, 0x0, ../r1-fixed/skin/skinCelleDati.s
+ntsc_u, exe, 0x80043aac, 0x0, ../r1-fixed/skin/skinTexel.s
+ntsc_u, exe, 0x8003f004, 0x0, ../r1-fixed/skin/skinVertici.s
+ntsc_u, exe, 0x8004a31c, 0x0, ../r1-fixed/skin/skinVerticiSettore.s
+ntsc_u, exe, 0x8003d7cc, 0x0, ../r1-fixed/skin/skinVerticiDati.s
+ntsc_u, exe, 0x8003840c, 0x0, ../r1-fixed/skin/skinVerticiCoda.s
+ntsc_u, exe, 0x80038504, 0x0, ../r1-fixed/skin/skinVerticiPodio.s
+ntsc_u, exe, 0x800392b0, 0x0, ../r1-fixed/skin/skinVerticiCopia.s
+ntsc_u, exe, 0x80039a7c, 0x0, ../r1-fixed/sblocco/sblocco.s
+ntsc_u, ovl722, 0x800b74dc, 0x0, ../r1-fixed/sblocco/hookTasti.s
+ntsc_u, ovl722, 0x800b7028, 0x0, ../r1-fixed/sblocco/controlloCroce.s
+ntsc_u, ovl722, 0x800b70f8, 0x0, ../r1-fixed/sblocco/controlloScritta.s
+ntsc_u, ovl722, 0x800b7638, 0x0, ../r1-fixed/sblocco/controlloIcone.s
+ntsc_u, exe, 0x80039b9c, 0x0, ../r1-fixed/casuale/casuale.s
+ntsc_u, exe, 0x80039c04, 0x0, ../r1-fixed/casuale/genera.s
+ntsc_u, exe, 0x80039eb0, 0x0, ../r1-fixed/casuale/scrivi.s
+ntsc_u, exe, 0x80039b48, 0x0, ../r1-fixed/boss/gesti.s
+ntsc_u, exe, 0x8003d9e0, 0x0, ../r1-fixed/boss/avvio.s
+ntsc_u, exe, 0x80031614, 0x0, ../r1-fixed/boss/suono.s
+ntsc_u, ovl722, 0x800b422c, 0x0, ../r1-fixed/boss/hookGesti.s
+ntsc_u, engine, 0x8008ee18, 0x0, ../r1-fixed/boss/oxide.s
+ntsc_u, ovl728, 0x800bfd84, 0x0, ../r1-fixed/b006/soglia.s
+ntsc_u, ovl728, 0x800bfdf8, 0x0, ../r1-fixed/b006/correzione.s
+ntsc_u, exe, 0x8003d98c, 0x0, ../r1-fixed/sfida/sfida.s
+ntsc_u, engine, 0x8008efd4, 0x0, ../r1-fixed/sfida/hookCheckLeave.s
+ntsc_u, engine, 0x8008ef00, 0x0, ../r1-fixed/sfida/nextLevelBattle.s
+ntsc_u, engine, 0x800978f8, 0x0, ../r1-fixed/coppe/trofeoModello.s
+ntsc_u, engine, 0x80097e04, 0x0, ../r1-fixed/coppe/trofeoOggetto1.s
+ntsc_u, engine, 0x80097f58, 0x0, ../r1-fixed/coppe/trofeoOggetto2.s
+ntsc_u, engine, 0x800980ec, 0x0, ../r1-fixed/coppe/trofeoOggetto3.s
+ntsc_u, engine, 0x80098480, 0x0, ../r1-fixed/coppe/trofeoOggetto4.s
+ntsc_u, engine, 0x80097f84, 0x0, ../r1-fixed/coppe/trofeoFaseSalto.s
+ntsc_u, engine, 0x80097fac, 0x0, ../r1-fixed/coppe/trofeoFaseNop.s
+ntsc_u, ovl722, 0x800b4520, 0x0, ../r1-fixed/coppe/minimoCoppe.s
+ntsc_u, exe, 0x80038abc, 0x0, ../r1-fixed/sfida/conferma.s
+ntsc_u, exe, 0x80036e7c, 0x0, sfida/sfidaSuono.s
+ntsc_u, ovl722, 0x800b7098, 0x0, ../r1-fixed/sfida/hookConferma.s
+ntsc_u, exe, 0x80036ee0, 0x0, ../r1-fixed/alta/alta.s
+ntsc_u, exe, 0x800346bc, 0x0, ../r1-fixed/alta/tabella.s
+ntsc_u, exe, 0x8001e018, 0x0, ../r1-fixed/alta/hookRegistra.s

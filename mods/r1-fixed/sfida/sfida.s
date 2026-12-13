@@ -34,4 +34,9 @@ sfida_fine:
 .global sfida_bit
 sfida_bit:
     .byte 0x00                         # M8-A4: 0 all'accensione, nessuna sfida finché il quadrato non la sceglie
+
+.global alta_bit
+alta_bit:
+    .byte 0x00                         # M8-A6: 1 con R1 alla conferma di Jungle Bash (sfida/sfidaSuono.s), letto da alta/alta.s;
+                                       # nella stessa mezza parola di sfida_bit, che la partita casuale azzera insieme
     .balign 4

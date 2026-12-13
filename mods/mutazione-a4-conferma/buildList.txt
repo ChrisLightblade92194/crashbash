@@ -1,4 +1,5 @@
-// MUTAZIONE di controllo di M8-A4: senza l'aggancio della conferma (sfida/hookConferma.s), sfida_bit resta 0. Voce a4-cristallo-mutazione, atteso 0.
+// MUTAZIONE di controllo: M8-A4, senza l'aggancio della conferma (sfida/hookConferma.s): sfida_bit resta 0. Voce a4-cristallo-mutazione, atteso 0.
+// Generata da r1-fixed (evidence/m8/a6/genera_mutazioni.py): stesse righe, percorsi ../r1-fixed/, salvo i file mutati.
 ntsc_u, exe, 0x8002ec70, 0x0, ../r1-fixed/base/marcatore.c
 ntsc_u, ball, 0x800bc518, 0x0, ../r1-fixed/b001/sequenza.s
 ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
@@ -21,6 +22,18 @@ ntsc_u, exe, 0x80038a40, 0x0, ../r1-fixed/skin/skinArrivo.s
 ntsc_u, exe, 0x8002f0d4, 0x0, ../r1-fixed/skin/skinTabelle.s
 ntsc_u, ovl722, 0x800b6114, 0x0, ../r1-fixed/skin/skinHookCursore.s
 ntsc_u, ovl722, 0x800b6454, 0x0, ../r1-fixed/skin/skinHookIngresso.s
+ntsc_u noreload, tex130, 0x80001f0c, 0x0, ../r1-fixed/output/celle130_1f0c.bin
+ntsc_u noreload, mdl131, 0x800101a0, 0x0, ../r1-fixed/output/celle131_101a0.bin
+ntsc_u noreload, mdl131, 0x80010ff8, 0x0, ../r1-fixed/output/celle131_10ff8.bin
+ntsc_u noreload, mdl131, 0x800111c0, 0x0, ../r1-fixed/output/celle131_111c0.bin
+ntsc_u noreload, mdl131, 0x800120b0, 0x0, ../r1-fixed/output/celle131_120b0.bin
+ntsc_u noreload, mdl131, 0x800122b6, 0x0, ../r1-fixed/output/celle131_122b6.bin
+ntsc_u noreload, mdl131, 0x80013eea, 0x0, ../r1-fixed/output/celle131_13eea.bin
+ntsc_u noreload, mdl131, 0x80014072, 0x0, ../r1-fixed/output/celle131_14072.bin
+ntsc_u noreload, mdl131, 0x80014d72, 0x0, ../r1-fixed/output/celle131_14d72.bin
+ntsc_u noreload, mdl131, 0x80015e8a, 0x0, ../r1-fixed/output/celle131_15e8a.bin
+ntsc_u noreload, mdl131, 0x80016054, 0x0, ../r1-fixed/output/celle131_16054.bin
+ntsc_u noreload, mdl131, 0x80016e0c, 0x0, ../r1-fixed/output/celle131_16e0c.bin
 ntsc_u, exe, 0x8002ec84, 0x0, ../r1-fixed/skin/skinCoda.s
 ntsc_u, exe, 0x8003787c, 0x0, ../r1-fixed/skin/skinCelle.s
 ntsc_u, exe, 0x8002fa90, 0x0, ../r1-fixed/skin/skinCella.s
@@ -59,4 +72,7 @@ ntsc_u, engine, 0x80097f84, 0x0, ../r1-fixed/coppe/trofeoFaseSalto.s
 ntsc_u, engine, 0x80097fac, 0x0, ../r1-fixed/coppe/trofeoFaseNop.s
 ntsc_u, ovl722, 0x800b4520, 0x0, ../r1-fixed/coppe/minimoCoppe.s
 ntsc_u, exe, 0x80038abc, 0x0, ../r1-fixed/sfida/conferma.s
-ntsc_u, exe, 0x800346bc, 0x0, ../r1-fixed/sfida/sfidaSuono.s
+ntsc_u, exe, 0x80036e7c, 0x0, ../r1-fixed/sfida/sfidaSuono.s
+ntsc_u, exe, 0x80036ee0, 0x0, ../r1-fixed/alta/alta.s
+ntsc_u, exe, 0x800346bc, 0x0, ../r1-fixed/alta/tabella.s
+ntsc_u, exe, 0x8001e018, 0x0, ../r1-fixed/alta/hookRegistra.s
