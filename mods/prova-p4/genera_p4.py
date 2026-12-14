@@ -47,13 +47,16 @@ dicono quali coppie crate leggere e come trattarle. Gli SHA-256 e le dimensioni 
 stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_CTR. Con ctr si scrivono:
 - --solo-crate CARTELLA: le quattro coppie crate in CARTELLA/p4/;
 - --uscita CARTELLA: le quattro coppie crate più le voci 130, 131 e 731 (podio 3D, miniature e ritratti,
-  M8-S2-2) e le coppie di crate2, warp, tank e ball (M8-S2-3) in CARTELLA/p4/ (la mod prova-s2 lo usa).
+  M8-S2-2), le coppie di crate2, warp, tank e ball (M8-S2-3) e le coppie dei mezzi di CELLE_P44_CTR
+  (M8-S2-4) in CARTELLA/p4/ (la mod prova-s2 lo usa).
   --senza-2d scrive solo il podio 3D (nessuna 731, nessuna miniatura). I PNG di ctr si cercano in
   2026-12-09-m8-ritratti-stretti/uscita sotto la cartella di lavoro, se non si passa --png.
-- --mutazione-insieme FAMIGLIE (solo crate2, warp, tank, ball): le coppie di quelle famiglie in
-  mutazione-s2-3/, con le righe di prova-s2/buildList.txt.
-In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR). Mezzi e
-attrezzi di ctr aspettano S2-4 e S2-5 e sono rifiutati con uscita 2.
+- --mutazione-insieme FAMIGLIE: le coppie di crate2, warp, tank e ball in mutazione-s2-3/, oppure quelle
+  dei mezzi race, splash e dino (solo i posti di CELLE_P44_CTR) in mutazione-s2-4/, con le righe di
+  prova-s2/buildList.txt.
+In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR). I mezzi
+fuori da CELLE_P44_CTR (polar e polar2 interi, race ai posti 2, 4 e 6, il posto 2) aspettano le parti (b)
+e (c) di S2-4, gli attrezzi S2-5: --mutazione-insieme li rifiuta con uscita 2.
 """
 
 import argparse
@@ -315,6 +318,22 @@ SHA_D5_CTR = {
 }
 # Mutazioni a insieme di ctr (--set ctr --mutazione-insieme): righe da prova-s2/buildList.txt.
 CARTELLA_MUTAZIONE_CTR = "mutazione-s2-3"
+CARTELLA_MUTAZIONE_CTR_P44 = "mutazione-s2-4"
+
+# M8-S2-4 parte (a): le celle dei mezzi di ctr che il montatore monta con i parametri del §3 della scheda
+# (docs/superpowers/plans/2026-12-13-m8-s2-4-scheda.md). Le altre (race ai posti 2, 4 e 6, polar, polar2 e il
+# posto 2) aspettano le parti (b) e (c): --set ctr non le scrive e le rifiuta con uscita 2. Una cella di
+# questa tabella che non si monta è un errore, non un salto.
+CELLE_P44_CTR = (
+    ("dino", 4),
+    ("dino", 6),
+    ("dino", 8),
+    ("splash", 4),
+    ("splash", 6),
+    ("splash", 8),
+    ("race", 8),
+)
+FAMIGLIE_P44_CTR = tuple(f for f in FAMIGLIE_P44 if any(c[0] == f for c in CELLE_P44_CTR))
 
 
 # PNG di miniatura e ritratto HUD del set ctr, per posto: (miniatura, SHA, ritratto, SHA). Approvati dal
@@ -664,13 +683,24 @@ def binari_p43(
     return file
 
 
+def celle_p44(insieme: str = "boss") -> tuple[tuple[str, int], ...]:
+    """Le celle (famiglia, posto) dei mezzi che l'`insieme` scrive, nell'ordine di SLOT_MEZZO."""
+    celle = tuple(chiave for chiave in monta_pilota_p4.SLOT_MEZZO if chiave[0] in FAMIGLIE_P44)
+    if insieme == "boss":
+        return celle
+    return tuple(chiave for chiave in celle if chiave in CELLE_P44_CTR)
+
+
 def binari_p44(
     dat: bytes, voci: list, grezzi: dict[int, tuple[bytes, bytes]], insieme: str = "boss"
 ) -> dict[str, bytes]:
-    """Le 20 coppie di P4-4, dai byte crate già controllati. Non scrive file e non rilegge il disco."""
+    """Le coppie di P4-4 dell'`insieme` (20 in boss, CELLE_P44_CTR in ctr), dai byte crate già controllati.
+
+    Non scrive file e non rilegge il disco."""
     file = {}
+    celle = celle_p44(insieme)
     for (famiglia, personaggio), slot in monta_pilota_p4.SLOT_MEZZO.items():
-        if famiglia not in FAMIGLIE_P44:
+        if (famiglia, personaggio) not in celle:
             continue
         if slot.voce_tex not in DELTA_TEX130 or slot.voce_mdl not in DELTA_TEX130:
             raise SystemExit(f"{famiglia} personaggio {personaggio}: delta assente")
@@ -701,8 +731,8 @@ def binari_p44(
                 f"{nome}: contenuto {len(dati)} byte, scritti {len(scritto)} byte, "
                 f"{settori(len(scritto))} settori (tetto {tetto})"
             )
-    if len(file) != 40:
-        raise SystemExit(f"P4-4: {len(file)} file, attesi 40")
+    if len(file) != 2 * len(celle):
+        raise SystemExit(f"P4-4: {len(file)} file, attesi {2 * len(celle)}")
     return file
 
 
@@ -748,8 +778,10 @@ def binari_p45(
     return file
 
 
-def nomi_famiglia(famiglia: str) -> set[str]:
+def nomi_famiglia(famiglia: str, insieme: str = "boss") -> set[str]:
+    """I file p4/ della famiglia: 8 (quattro posti), oppure in ctr solo i posti di CELLE_P44_CTR per i mezzi."""
     nomi = set()
+    attesi = 8
     if famiglia in FAMIGLIE_P43:
         for slot in _slot_p43():
             if slot.famiglia != famiglia:
@@ -757,15 +789,20 @@ def nomi_famiglia(famiglia: str) -> set[str]:
             nomi.add(f"p4/tex{slot.voce_tex}.bin")
             nomi.add(f"p4/mdl{slot.voce_mdl}.bin")
     elif famiglia in FAMIGLIE_P44 or famiglia in FAMIGLIE_P45:
-        for (fam, _personaggio), slot in monta_pilota_p4.SLOT_MEZZO.items():
-            if fam != famiglia:
+        celle = celle_p44(insieme) if famiglia in FAMIGLIE_P44 else None
+        if insieme != "boss":
+            if celle is None or not any(c[0] == famiglia for c in celle):
+                raise SystemExit(f"famiglia {famiglia}: nessuna cella pronta nell'insieme {insieme}")
+            attesi = 2 * sum(c[0] == famiglia for c in celle)
+        for (fam, personaggio), slot in monta_pilota_p4.SLOT_MEZZO.items():
+            if fam != famiglia or (celle is not None and (fam, personaggio) not in celle):
                 continue
             nomi.add(f"p4/tex{slot.voce_tex}.bin")
             nomi.add(f"p4/mdl{slot.voce_mdl}.bin")
     else:
         raise SystemExit(f"famiglia non gestita: {famiglia}")
-    if len(nomi) != 8:
-        raise SystemExit(f"famiglia {famiglia}: {len(nomi)} file, attesi 8")
+    if len(nomi) != attesi:
+        raise SystemExit(f"famiglia {famiglia}: {len(nomi)} file, attesi {attesi}")
     return nomi
 
 
@@ -796,11 +833,11 @@ def scrivi_build_mutazione(famiglia: str, destinazione: Path) -> None:
     destinazione.write_text(testo, encoding="utf-8")
 
 
-def righe_insieme(testo: str, famiglie: tuple[str, ...]) -> list[str]:
+def righe_insieme(testo: str, famiglie: tuple[str, ...], insieme: str = "boss") -> list[str]:
     """Righe non di commento il cui file sta in una delle famiglie, nell'ordine originale."""
     tenute: set[str] = set()
     for famiglia in famiglie:
-        tenute |= nomi_famiglia(famiglia)
+        tenute |= nomi_famiglia(famiglia, insieme)
     righe = []
     for riga in testo.splitlines():
         if not riga.strip() or riga.startswith("//"):
@@ -822,13 +859,19 @@ def _lotto_insieme(famiglie: tuple[str, ...]) -> tuple[str, str]:
     )
 
 
+def cartella_mutazione_ctr(famiglie: tuple[str, ...]) -> str:
+    """La mod di mutazione a insieme di ctr: mutazione-s2-3 per P4-3, mutazione-s2-4 per i mezzi."""
+    _lotto, cartella = _lotto_insieme(famiglie)
+    return CARTELLA_MUTAZIONE_CTR_P44 if cartella == "mutazione-p4-4" else CARTELLA_MUTAZIONE_CTR
+
+
 def controlla_uscita_insieme(
-    righe: list[str], file: dict[str, bytes], famiglie: tuple[str, ...]
+    righe: list[str], file: dict[str, bytes], famiglie: tuple[str, ...], insieme: str = "boss"
 ) -> None:
-    attese = 8 * len(famiglie)
+    attese = sum(len(nomi_famiglia(famiglia, insieme)) for famiglia in famiglie)
     if len(righe) != attese:
         raise SystemExit(
-            f"mutazione a insieme: {len(righe)} righe non di commento, attese {attese} (8 per famiglia)"
+            f"mutazione a insieme: {len(righe)} righe non di commento, attese {attese} (2 per posto)"
         )
     nomi = {riga.rsplit(",", 1)[-1].strip().removeprefix("p4/") for riga in righe}
     if nomi != set(file):
@@ -842,9 +885,9 @@ def controlla_uscita_insieme(
 def scrivi_build_insieme(
     famiglie: tuple[str, ...], righe: list[str], destinazione: Path, insieme: str = "boss"
 ) -> None:
-    lotto, _cartella = _lotto_insieme(famiglie)
+    lotto, cartella = _lotto_insieme(famiglie)
     if insieme != "boss":
-        lotto = f"M8-S2-3 (set {insieme})"
+        lotto = f"M8-S2-{4 if cartella == 'mutazione-p4-4' else 3} (set {insieme})"
     elenco = " ".join(famiglie)
     opzione_set = "" if insieme == "boss" else f"--set {insieme} "
     testo = (
@@ -920,17 +963,22 @@ def main(argv: list[str]) -> int:
         print(
             f"con --set {opzioni.insieme} si scrivono le quattro coppie crate (--solo-crate o --mutazione), "
             "con --uscita anche il podio, il 2D (voci 130, 131, 731) e crate2, warp, tank e ball, "
-            "con --mutazione-insieme solo famiglie di P4-3. Mezzi e attrezzi aspettano S2-4 e S2-5",
+            "con --mutazione-insieme le famiglie di P4-3 o i mezzi pronti di S2-4 (race, splash, dino)",
             file=sys.stderr,
         )
         return 2
-    if opzioni.insieme != "boss" and famiglie_insieme and not all(f in FAMIGLIE_P43 for f in famiglie_insieme):
-        print(
-            f"con --set {opzioni.insieme} --mutazione-insieme accetta solo crate2, warp, tank e ball: "
-            "mezzi e attrezzi aspettano S2-4 e S2-5",
-            file=sys.stderr,
-        )
-        return 2
+    if opzioni.insieme != "boss" and famiglie_insieme:
+        non_pronte = [
+            f for f in famiglie_insieme if f not in FAMIGLIE_P43 and f not in FAMIGLIE_P44_CTR
+        ]
+        if non_pronte:
+            print(
+                f"con --set {opzioni.insieme} --mutazione-insieme accetta crate2, warp, tank, ball e i mezzi "
+                f"{', '.join(FAMIGLIE_P44_CTR)} (S2-4 parte (a)); non pronte: {', '.join(non_pronte)} "
+                "(polar e polar2 aspettano le parti (b) e (c) di S2-4, gli attrezzi S2-5)",
+                file=sys.stderr,
+            )
+            return 2
     if opzioni.uscita and opzioni.insieme == "boss":
         print("--uscita vale solo con --set ctr (boss scrive prova-p4/p4 senza opzioni)", file=sys.stderr)
         return 2
@@ -971,6 +1019,7 @@ def main(argv: list[str]) -> int:
         if opzioni.uscita:
             file.update(prepara_podio(png, grezzi, opzioni.insieme, personaggi, con_2d=not opzioni.senza_2d))
             file.update(binari_p43(dat, voci, grezzi, opzioni.insieme))
+            file.update(binari_p44(dat, voci, grezzi, opzioni.insieme))
             pubblica(opzioni.uscita / "p4", file)
             stampa(opzioni.uscita, file)
             return 0
@@ -979,18 +1028,21 @@ def main(argv: list[str]) -> int:
         if opzioni.insieme == "boss":
             file.update(binari_p44(dat, voci, grezzi, opzioni.insieme))
             file.update(binari_p45(dat, voci, grezzi, opzioni.insieme))
+        elif any(famiglia in FAMIGLIE_P44 for famiglia in famiglie_insieme):
+            file.update(binari_p44(dat, voci, grezzi, opzioni.insieme))
         if famiglie_insieme:
             if opzioni.insieme == "boss":
                 _lotto, cartella_mod = _lotto_insieme(famiglie_insieme)
                 lista = CARTELLA / "buildList.txt"
             else:
-                cartella_mod, lista = CARTELLA_MUTAZIONE_CTR, CARTELLA.parent / "prova-s2" / "buildList.txt"
+                cartella_mod = cartella_mutazione_ctr(famiglie_insieme)
+                lista = CARTELLA.parent / "prova-s2" / "buildList.txt"
             tenuti = set()
             for famiglia in famiglie_insieme:
-                tenuti |= {nome.removeprefix("p4/") for nome in nomi_famiglia(famiglia)}
+                tenuti |= {nome.removeprefix("p4/") for nome in nomi_famiglia(famiglia, opzioni.insieme)}
             file = {nome: dati for nome, dati in file.items() if nome in tenuti}
-            righe = righe_insieme(lista.read_text(encoding="utf-8"), famiglie_insieme)
-            controlla_uscita_insieme(righe, file, famiglie_insieme)
+            righe = righe_insieme(lista.read_text(encoding="utf-8"), famiglie_insieme, opzioni.insieme)
+            controlla_uscita_insieme(righe, file, famiglie_insieme, opzioni.insieme)
             mod = CARTELLA.parent / cartella_mod
             pubblica(mod / "p4", file)
             scrivi_build_insieme(famiglie_insieme, righe, mod / "buildList.txt", opzioni.insieme)

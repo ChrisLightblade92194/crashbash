@@ -8,7 +8,8 @@ Usa le stesse funzioni di `genera_p4.py --set ctr` (personaggi_set, carica_grezz
 l'SHA-256 degli otto file contro RIFERIMENTI di `../set-ctr-4/genera_set.py`. Nessun file viene scritto se un
 controllo fallisce. Le voci 130, 131 e 731 (podio 3D, miniature e ritratti HUD dai PNG approvati in PNG_CTR) non hanno un
 riferimento: i tetti di settore (130 ≤ 62, 131 ≤ 136, 731 ≤ 23) si controllano in `genera_p4`. Le coppie di P4-3
-(S2-3) vengono da `binari_p43(..., "ctr")`: tetti di settore e, per Fake Crash, SHA in `SHA_D5_CTR`.
+(S2-3) vengono da `binari_p43(..., "ctr")`: tetti di settore e, per Fake Crash, SHA in `SHA_D5_CTR`. Le coppie
+dei mezzi (S2-4 parte (a), solo le celle di `CELLE_P44_CTR`) vengono da `binari_p44(..., "ctr")`.
 p4/ è ignorata da Git.
 """
 
@@ -54,9 +55,11 @@ def main(argv: list[str]) -> int:
     n_prima = len(file)
     file.update(gen.binari_p43(dat, voci, grezzi, "ctr"))
     n_p43 = len(file) - n_prima
+    file.update(gen.binari_p44(dat, voci, grezzi, "ctr"))
+    n_p44 = len(file) - n_prima - n_p43
     gen.pubblica(CARTELLA / "p4", file)
     gen.stampa(CARTELLA, file)
-    print(f"Esito: OK ({n_crate} file identici a set-ctr-4, più 130, 131, 731 e {n_p43} file di P4-3)")
+    print(f"Esito: OK ({n_crate} file identici a set-ctr-4, più 130, 131, 731 e {n_p43} file di P4-3 e {n_p44} di P4-4)")
     return 0
 
 
