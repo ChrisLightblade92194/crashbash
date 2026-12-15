@@ -10,3 +10,7 @@ Esito atteso: le otto voci sono identiche a quelle di `set-ctr-4`.
 ## M8-S2-3
 
 `genera_s2.py` scrive anche le coppie di `crate2`, `warp` (podio 43), `tank` e `ball` dei quattro posti, con `binari_p43(..., "ctr")` di `genera_p4.py`: N. Oxide, Velo XXVII e Penta dagli adattatori con il profilo `ctr`, Fake Crash dal metodo D5 (`tools/fake_crash_d5.py`, SHA in `SHA_D5_CTR`). In `crate2` Fake Crash ha stiramento 4,61, oltre la soglia 3,50: eccezione approvata dal proprietario il 2026-12-11 (`ECCEZIONI_STIRAMENTO` in `fake_crash_d5.py`). Suite: `tools/regressione_m8_s2.json`; mutazioni in `../mutazione-s2-3`.
+
+## M8-S2-4 parte (a)
+
+`genera_s2.py` scrive anche le coppie dei mezzi pronti, con `binari_p44(..., "ctr")`: `race` al posto 8 (Penta), `splash` e `dino` ai posti 6 e 8 (Velo XXVII, Penta). Le celle stanno in `CELLE_P44_CTR` di `genera_p4.py`; `race` ai posti 2, 4 e 6, `polar`, `polar2`, il posto 2 e N. Oxide al posto 4 di `splash` e `dino` (respinto dal proprietario il 2026-12-15) aspettano le parti (b) e (c). Le 10 righe di `buildList.txt` sono identiche a quelle di `prova-p4`. Mutazioni in `../mutazione-s2-4`.
