@@ -1,0 +1,7 @@
+// M8-A7, variante visibile di Drain Bash a soli dati (prova-a7-drain-muro6): sostituisce intera la voce 703 (.mdl di Drain, ModelType 40, 39556 byte)
+// con la stessa lunghezza; drain/ si genera con ../prova-a7-drain-muro4/genera_a7_varianti.py. Come A3: sezione tex130
+// (indirizzo 0x80000000 = DAT 0x00c52800) con delta positivo; voce 703 a DAT 0x03583000 (+0x2930800).
+ntsc_u noreload, tex130, 0x80000000, 0x2930800, drain/mdl703.bin
+// Salto dell'intro della R1 (M3-L7), stessi sorgenti di r1-fixed.
+ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
+ntsc_u, engine, 0x8009e590, 0x0, ../r1-fixed/salto-intro/hookIntroUpdate.s
