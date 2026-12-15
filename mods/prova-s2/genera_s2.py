@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""M8-S2-1, S2-2 e S2-3: scrive i .bin della mod prova-s2 (le quattro coppie crate di ctr, il podio 3D, le miniature, i ritratti HUD e le coppie di crate2, warp, tank e ball) e confronta le coppie crate con set-ctr-4.
+r"""M8-S2-1, S2-2, S2-3 e S2-4: scrive i .bin della mod prova-s2 (le quattro coppie crate di ctr, il podio 3D, le miniature, i ritratti HUD, le coppie di crate2, warp, tank e ball e quelle dei mezzi pronti di race, splash e dino) e confronta le coppie crate con set-ctr-4.
 
 Uso:
     python -I genera_s2.py [<cartella lavoro>]
