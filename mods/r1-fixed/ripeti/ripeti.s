@@ -49,15 +49,13 @@ ripeti_hook:
     addiu $t4, $t4, 4
 ripeti_ripr:
     lw    $t6, 0($t4)
-    addiu $t4, $t4, 4
-    sw    $t6, 0($t0)
     addiu $t0, $t0, 4
+    addiu $t4, $t4, 4
     bne   $t0, $t5, ripeti_ripr
-    nop
-    lbu   $t6, -0x3e($t0)              # M8-A4: byte basso del modo ripristinato (0x8005a646, t0 = 0x8005a684)
+    sw    $t6, -4($t0)                 # M8-A7: scrittura nel delay slot, 4 byte per D5
+    lhu   $t6, 10($t4)                 # M8-A7 (D5): sfida_bit e alta_bit della partita da ripetere (ripeti_dati+78)
     lui   $t7, %hi(sfida_bit)
-    andi  $t6, $t6, 0xc0               # cristallo e gemma della partita da ripetere
-    sb    $t6, %lo(sfida_bit)($t7)     # sfida_accendi (sfida/sfida.s) li riapplica invece di quelli dell'ultima conferma
+    sh    $t6, %lo(sfida_bit)($t7)     # sfida_accendi (sfida/sfida.s) e alta_prepara (alta/alta.s) li riapplicano
     lw    $t6, 0($t4)
     lui   $t7, 0x800a
     sh    $t6, -0x1a24($t7)
@@ -86,10 +84,9 @@ ripeti_cattura:
 ripeti_copia:
     lw    $t7, 0($t0)
     addiu $t0, $t0, 4
-    sw    $t7, 0($t6)
     addiu $t6, $t6, 4
     bne   $t0, $t5, ripeti_copia
-    nop
+    sw    $t7, -4($t6)                 # M8-A7: scrittura nel delay slot, 4 byte per D5
     lui   $t5, 0x800a
     lhu   $t7, -0x1a24($t5)            # _nextLevel (0x8009e5dc)
     lui   $t1, %hi(skin_scelta)
@@ -98,11 +95,15 @@ ripeti_copia:
     lbu   $t3, -0x4a($t0)              # RC3: umani evidenziati, 0x8005a63a (t0 = 0x8005a684)
     sw    $t1, 4($t6)
     sb    $t3, 8($t6)
+    lui   $t1, %hi(sfida_bit)          # M8-A7 (D5): la mezza parola sfida_bit/alta_bit della conferma, a ripeti_dati+78
+    lhu   $t1, %lo(sfida_bit)($t1)
     addiu $t8, $zero, 1
+    sh    $t1, 10($t6)
     j     ripeti_fine
     sw    $t8, 0($t4)                  # configurazione valida
 
 .balign 4
 .global ripeti_dati
 ripeti_dati:
-    .space 80                          # valida, 16 parole di 0x8005a644, prossimo livello, skin (M3-L15), umani (RC3)
+    .space 80                          # valida, 16 parole di 0x8005a644, prossimo livello, skin (M3-L15), umani (RC3),
+                                       # sfida_bit e alta_bit (M8-A7, +78)

@@ -95,9 +95,12 @@ ntsc_u, engine, 0x80097fac, 0x0, coppe/trofeoFaseNop.s
 ntsc_u, ovl722, 0x800b4520, 0x0, coppe/minimoCoppe.s
 // M8-A4: il quadrato tenuto alla conferma di CHOOSE LEVEL sceglie la variante col cristallo; suono 0x396 a Beach Ball. Aggancio alla chiamata della schermata seguente (0x800b7098, modulo 722); codice nelle code dei blocchi provati SsSepSetDecrescendo (dopo skinArrivo.s) e CdReadBreak (dopo skin.s).
 ntsc_u, exe, 0x80038abc, 0x0, sfida/conferma.s
-ntsc_u, exe, 0x80036e7c, 0x0, sfida/sfidaSuono.s
+ntsc_u, exe, 0x8004018c, 0x0, sfida/sfidaSuono.s
+ntsc_u, exe, 0x80038f8c, 0x0, sfida/sfidaSuono2.s
 ntsc_u, ovl722, 0x800b7098, 0x0, sfida/hookConferma.s
 // M8-A6: Jungle Bash alta in Battle con R1 tenuto alla conferma di CHOOSE LEVEL (scheda docs/superpowers/plans/2026-12-13-m8-a6-scheda.md). sfida/sfidaSuono.s spostato nel blocco SsUtKeyOnV (0x80036e7c, 340 byte, provato in L5) e seguito da alta/alta.s; tabella delle mesh (alta/tabella.s) nella vecchia sede di sfidaSuono.s (0x800346bc); aggancio nel callback di fine lettura dei modelli d'oggetto, dove il gioco scrive il .mdl nel record (0x8001e018, EXE; la 715 non passa da 0x80016e5c); alta_bit accanto a sfida_bit in sfida/sfida.s.
-ntsc_u, exe, 0x80036ee0, 0x0, alta/alta.s
+ntsc_u, exe, 0x80036e7c, 0x0, alta/alta.s
 ntsc_u, exe, 0x800346bc, 0x0, alta/tabella.s
 ntsc_u, exe, 0x8001e018, 0x0, alta/hookRegistra.s
+// M8-A7: Drain Bash alta con R1 (scheda docs/superpowers/plans/2026-12-15-m8-a7-scheda.md). alta/alta.s diventa parametrico (descrittori per arena) e occupa da solo SsUtKeyOnV; sfida/sfidaSuono.s passa in due blocchi della riserva generale provati nello studio D3 (_spu_FsetPCR e SsSeqStop); righe di Drain in CD_initintr.
+ntsc_u, exe, 0x8003f250, 0x0, alta/tabellaDrain.s

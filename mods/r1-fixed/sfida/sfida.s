@@ -31,12 +31,14 @@ sfida_fine:
     j     ripeti_hook
     sh    $t1, -0x59ba($t0)            # fuori da Battle riscrive il valore letto
 
+.balign 2                              # ripeti/ripeti.s legge e scrive sfida_bit e alta_bit come mezza parola (D5)
 .global sfida_bit
 sfida_bit:
     .byte 0x00                         # M8-A4: 0 all'accensione, nessuna sfida finché il quadrato non la sceglie
 
 .global alta_bit
 alta_bit:
-    .byte 0x00                         # M8-A6: 1 con R1 alla conferma di Jungle Bash (sfida/sfidaSuono.s), letto da alta/alta.s;
+    .byte 0x00                         # M8-A6/A7: 1 con R1 alla conferma di Jungle o Drain Bash (sfida/sfidaSuono.s), letto da alta/alta.s;
+                                       # indirizzo 0x8003d9c9 scritto anche da tools/equiv_scenari/a7-suite-drain.json e a7-collisioni-drain.json
                                        # nella stessa mezza parola di sfida_bit, che la partita casuale azzera insieme
     .balign 4
