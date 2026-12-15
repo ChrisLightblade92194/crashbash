@@ -71,14 +71,10 @@ ntsc_u noreload, tex130, 0x80000000, 0x354f800, p4/mdl940.bin
 // M8-S2-4 parte (a): coppie dei mezzi di ctr pronte (race 8, splash 4/6/8, dino 4/6/8), con sezioni e delta di prova-p4.
 ntsc_u noreload, tex130, 0x80000000, 0x2e7c000, p4/tex815.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2e7d000, p4/mdl816.bin
-ntsc_u noreload, tex130, 0x80000000, 0x2d3d000, p4/tex799.bin
-ntsc_u noreload, tex130, 0x80000000, 0x2d3e000, p4/mdl800.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2db5000, p4/tex805.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2db6800, p4/mdl806.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2d60000, p4/tex801.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2d61800, p4/mdl802.bin
-ntsc_u noreload, tex130, 0x80000000, 0x2f63000, p4/tex835.bin
-ntsc_u noreload, tex130, 0x80000000, 0x2f64000, p4/mdl836.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2f1f000, p4/tex831.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2f20800, p4/mdl832.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2f40800, p4/tex833.bin

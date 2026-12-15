@@ -13,4 +13,4 @@ Esito atteso: le otto voci sono identiche a quelle di `set-ctr-4`.
 
 ## M8-S2-4 parte (a)
 
-`genera_s2.py` scrive anche le coppie dei mezzi pronti, con `binari_p44(..., "ctr")`: `race` al posto 8 (Penta), `splash` e `dino` ai posti 4, 6 e 8 (N. Oxide, Velo XXVII, Penta). Le celle stanno in `CELLE_P44_CTR` di `genera_p4.py`; `race` ai posti 2, 4 e 6, `polar`, `polar2` e il posto 2 aspettano le parti (b) e (c). Le 14 righe di `buildList.txt` sono identiche a quelle di `prova-p4`. Mutazioni in `../mutazione-s2-4`.
+`genera_s2.py` scrive anche le coppie dei mezzi pronti, con `binari_p44(..., "ctr")`: `race` al posto 8 (Penta), `splash` e `dino` ai posti 6 e 8 (Velo XXVII, Penta). Le celle stanno in `CELLE_P44_CTR` di `genera_p4.py`; `race` ai posti 2, 4 e 6, `polar`, `polar2`, il posto 2 e N. Oxide al posto 4 di `splash` e `dino` (respinto dal proprietario il 2026-12-15) aspettano le parti (b) e (c). Le 10 righe di `buildList.txt` sono identiche a quelle di `prova-p4`. Mutazioni in `../mutazione-s2-4`.

@@ -55,7 +55,7 @@ stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_
   dei mezzi race, splash e dino (solo i posti di CELLE_P44_CTR) in mutazione-s2-4/, con le righe di
   prova-s2/buildList.txt.
 In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR). I mezzi
-fuori da CELLE_P44_CTR (polar e polar2 interi, race ai posti 2, 4 e 6, il posto 2) aspettano le parti (b)
+fuori da CELLE_P44_CTR (polar e polar2 interi, race ai posti 2, 4 e 6, il posto 2, splash e dino al posto 4) aspettano le parti (b)
 e (c) di S2-4, gli attrezzi S2-5: --mutazione-insieme li rifiuta con uscita 2.
 """
 
@@ -321,14 +321,13 @@ CARTELLA_MUTAZIONE_CTR = "mutazione-s2-3"
 CARTELLA_MUTAZIONE_CTR_P44 = "mutazione-s2-4"
 
 # M8-S2-4 parte (a): le celle dei mezzi di ctr che il montatore monta con i parametri del §3 della scheda
-# (docs/superpowers/plans/2026-12-13-m8-s2-4-scheda.md). Le altre (race ai posti 2, 4 e 6, polar, polar2 e il
-# posto 2) aspettano le parti (b) e (c): --set ctr non le scrive e le rifiuta con uscita 2. Una cella di
-# questa tabella che non si monta è un errore, non un salto.
+# (docs/superpowers/plans/2026-12-13-m8-s2-4-scheda.md). Le altre (race ai posti 2, 4 e 6, polar, polar2, il
+# posto 2 e N. Oxide al posto 4 in splash e dino, respinto dal proprietario il 2026-12-15) aspettano le parti (b)
+# e (c): --set ctr non le scrive e le rifiuta con uscita 2. Una cella di questa tabella che non si monta è un
+# errore, non un salto.
 CELLE_P44_CTR = (
-    ("dino", 4),
     ("dino", 6),
     ("dino", 8),
-    ("splash", 4),
     ("splash", 6),
     ("splash", 8),
     ("race", 8),
