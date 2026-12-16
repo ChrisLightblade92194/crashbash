@@ -1,0 +1,21 @@
+// Prova dinamica delle sedi di M8-A7 (D3, decisione del proprietario del 2026-12-15): blocchi liberi della riserva generale pieni di break (0x0000000d).
+// Se il gioco ne esegue uno, la suite di base non dà 0. Blocchi da docs/notes/m3-spazio.md §5 non assegnati e non usati da r1-fixed; esclusi quelli della memory card (_card_open, _card_close: il banco non li copre), FUN_800102f8 e FUN_80012bc8 (per ultime).
+ntsc_u, exe, 0x8002e918, 0x0, break_getrcnt.s
+ntsc_u, exe, 0x8002e950, 0x0, break_startrcnt.s
+ntsc_u, exe, 0x8002fb74, 0x0, break_setdrawoffset.s
+ntsc_u, exe, 0x80031a10, 0x0, break_restartcallback.s
+ntsc_u, exe, 0x8003354c, 0x0, break_setdumpfnt.s
+ntsc_u, exe, 0x80036d0c, 0x0, break_ssstart2.s
+ntsc_u, exe, 0x80038660, 0x0, break_sssepreplay.s
+ntsc_u, exe, 0x8003889c, 0x0, break_sssndplay.s
+ntsc_u, exe, 0x80038f8c, 0x0, break_ssseqstop.s
+ntsc_u, exe, 0x8003918c, 0x0, break_sssepclose.s
+ntsc_u, exe, 0x8003ad28, 0x0, break_longjmp.s
+ntsc_u, exe, 0x8003d858, 0x0, break_vectornormals.s
+ntsc_u, exe, 0x8003d89c, 0x0, break_vectornormalss.s
+ntsc_u, exe, 0x8003f250, 0x0, break_cdinitintr.s
+ntsc_u, exe, 0x80040150, 0x0, break_spufgetrxxa.s
+ntsc_u, exe, 0x8004018c, 0x0, break_spufsetpcr.s
+ntsc_u, exe, 0x80041f6c, 0x0, break_spuisinallocatearea.s
+ntsc_u, exe, 0x80048924, 0x0, break_putchar.s
+ntsc_u, exe, 0x8004ac64, 0x0, break_ssvmsekeyoff.s
