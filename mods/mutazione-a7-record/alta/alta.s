@@ -2,16 +2,18 @@
 # M8-A6: Jungle Bash alta in Battle, scelta con R1 alla conferma in CHOOSE LEVEL (scheda
 # docs/superpowers/plans/2026-12-13-m8-a6-scheda.md, strada C). Geometria di M8-A3 (docs/notes/m8-a3-variante-jungle.md).
 # M8-A7: anche Drain Bash alta (scheda docs/superpowers/plans/2026-12-15-m8-a7-scheda.md). La regola diventa parametrica:
-# un descrittore per arena in alta_arene (qui sotto) dà record del ModelType, righe delle mesh e quattro parametri.
+# un descrittore per arena in alta_arene (qui sotto) dà record del ModelType, righe delle mesh, quattro soglie e il fattore N/5 (N >= 1;
+# sh non satura: N y deve restare sotto 32768).
 # Arriva da alta/hookRegistra.s a 0x8001e018 (callback di fine lettura 0x8001dff8), con a0 = .mdl appena letto dal
 # disco e v1 = record del ModelType. Solo se alta_bit è acceso, v1 è il record di un descrittore e il modo è Battle
 # (_minigameMode & 7 == 1), alza sul posto le mesh delle righe del descriptor:
 #   - vertici (x, yf, zf), yf = -y e zf = -z nel file: se yf < 0, zf >= -zcam e (zf > -zfar o |x| > xlat o
-#     yf <= -yalto), yf diventa -floor((8y + 2) / 5), uguale a round(1,6 y) di A3 (8y/5 non finisce mai in ,5);
+#     yf <= -yalto), yf diventa -floor((N y + 2) / 5), con N il numeratore del fattore nel descrittore: N = 8 per
+#     Jungle dà round(1,6 y) di A3 (8y/5 non finisce mai in ,5); N = 20 per Drain dà 4y (variante muro4, 2026-12-16);
 #   - limiti y (+2, +8), centro y (+14) e raggio (+18) della mesh: valori della riga.
 # La voce è appena letta dal disco, quindi non serve una guardia contro la doppia applicazione.
 # Poi riesegue l'istruzione sostituita (lw s1, 0(s0)) e torna nella funzione originale.
-# Registri: t0-t9 e, per i parametri, a1-a3 e v0. Al ritorno a 0x8001e020 la funzione riscrive a0 e usa solo s0, s1,
+# Registri: t0-t9 (t6 = divisore 5, t7 = N) e, per i parametri, a1-a3 e v0. Al ritorno a 0x8001e020 la funzione riscrive a0 e usa solo s0, s1,
 # sp e ra (disassemblato di 0x8001dff8-0x8001e050, evidenze m8/a7): a1-a3 e v0 sono morti; a0 e v1 restano intatti.
 # Sede: EXE, blocco SsUtKeyOnV (0x80036e7c-0x80036fd0, 340 byte, provato in L5), da solo dopo lo spostamento di
 # sfida/sfidaSuono.s (M8-A7); le righe stanno in alta/tabella.s (Jungle) e alta/tabellaDrain.s (Drain).
@@ -44,7 +46,8 @@ alta_trovata:
     lh    $a2, 12($t7)                 # -zfar
     lh    $a3, 14($t7)                 # xlat
     lh    $v0, 16($t7)                 # -yalto
-    addiu $t7, $zero, 5
+    lh    $t7, 18($t7)                 # N, numeratore del fattore su 5
+    addiu $t6, $zero, 5
 alta_mesh:
     lhu   $t0, 0($t9)                  # posizione dei limiti nel .mdl
     lhu   $t1, 2($t9)                  # numero dei vertici
@@ -78,10 +81,11 @@ alta_x:
     bne   $t5, $zero, alta_dopo        # y < yalto sopra il pavimento: resta
     nop
 alta_alza:
-    sll   $t5, $t2, 3
+    mult  $t2, $t7
+    mflo  $t5                          # N yf
     subu  $t5, $zero, $t5
-    addiu $t5, $t5, 2                  # 8y + 2 (positivo)
-    div   $zero, $t5, $t7          # istruzione nuda: divisore 5, niente controllo
+    addiu $t5, $t5, 2                  # N y + 2 (positivo)
+    div   $zero, $t5, $t6          # istruzione nuda: divisore 5; R3000: almeno 2 istruzioni dopo mflo
     mflo  $t5
     subu  $t5, $zero, $t5
     sh    $t5, 2($t0)
@@ -96,14 +100,14 @@ alta_fine:
     j     0x8001e020                   # dopo le due istruzioni sostituite
     lw    $s1, 0($s0)                  # seconda istruzione originale
 
-# Descrittori (20 byte): record del ModelType, righe, numero delle righe, -zcam, -zfar, xlat, -yalto, riempimento.
+# Descrittori (20 byte): record del ModelType, righe, numero delle righe, -zcam, -zfar, xlat, -yalto, N (fattore N/5).
 # Regola nelle coordinate del mondo: y > 0 e z <= zcam e (z < zfar o |x| > xlat o y >= yalto). Le sentinelle s16
-# 32767 spengono una condizione. Valori misurati nella scheda A7 (§1) e controllati da tools/tests/test_a7_trasforma.py.
+# 32767 spengono una condizione (xlat vale per |x| <= 32767: un vertice a x = -32768 la supererebbe). Valori misurati nella scheda A7 (§1) e controllati da tools/tests/test_a7_trasforma.py.
 .balign 4
 .global alta_arene
 alta_arene:
     .word 0x80053314, alta_tabella_drain           # MUTAZIONE: Drain per primo
-    .half 6, -2000, 32767, 32767, -1, 0
+    .half 1, -2000, 32767, 32767, -1, 20
     .word 0x80053234, alta_tabella
-    .half 4, -3203, 1142, 2164, -900, 0
+    .half 4, -3203, 1142, 2164, -900, 8
     .word 0                                        # fine elenco
