@@ -1,4 +1,5 @@
-# M8-A7: seconda parte di sfida_suono (sfida/sfidaSuono.s): suono 0x396 se alta_bit o sfida_bit è acceso (t1), poi
+# M8-A7: seconda parte di sfida_suono (sfida/sfidaSuono.s): suono 0x396 se alta_bit o sfida_bit è acceso (t1; da M8-A5,
+# arrivando da spareggio/scelta.s, anche spareggio_bit), poi
 # la schermata seguente. Sede: EXE, blocco SsSeqStop (0x80038f8c-0x80038fb4, 40 byte, pieno; studio D3).
 .set noreorder
 .set noat

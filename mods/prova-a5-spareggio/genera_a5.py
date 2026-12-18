@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""M8-A5, fase 1: genera spareggio/mdl699.bin, la voce 699 (.mdl dello spareggio) a croce.
+"""M8-A5: genera spareggio/mdl699.bin, la voce 699 (.mdl dello spareggio) a croce.
 
 Uso:
     python -I genera_a5.py <ISO originale NTSC-U, il .bin della traccia 1> [--mutazione vertici|localizzatori]
@@ -11,17 +11,18 @@ localizzatori nuovi sono in tools/spareggio_a5.py; qui si legge la voce, si cont
 - Il pavimento (mesh 4, a 0x4698) è una griglia di 8 x 8 celle da circa 512 unità, ognuna una strip di 4 vertici
   propri. La croce è la parte con le celle 2-5 su almeno un asse; i quattro blocchi d'angolo 2 x 2 diventano
   gradoni alti solo visivi: le tre celle a L verso la croce salgono di GRADINO, la cella d'angolo di 2 * GRADINO.
-  Le 4 celle centrali salgono di PEDANA. Le celle sono quadrati rigidi: x e z non cambiano, solo la quota.
+  Le 4 celle centrali salgono di PEDANA (128). Le celle sono quadrati rigidi: x e z non cambiano, solo la quota.
+  Fase 2 (D7): pareti verticali chiudono ogni bordo fra celle a quote diverse; il pavimento cresce di 604 byte.
   Le collisioni restano il quadrato del modulo 728 (±2048 meno il raggio) e la quota dei giocatori è fissa (-16):
   gradoni e pedana sono solo visivi (misure statiche della fase 1, nota docs/notes/m8-a5-spareggio.md).
-- I localizzatori 0 e 1 restano alle punte dell'asse x; si aggiungono 2 e 3 alle punte dell'asse z. La voce cresce
-  di 72 byte (2 record da 16 e 2 sottoblocchi da 20), sempre nei suoi 12 settori: la dimensione nuova va
-  nell'indice del DAT nell'EXE (indice699.s, fase 0).
+- I localizzatori 0 e 1 restano alle punte dell'asse x; si aggiungono 2 e 3 alle punte dell'asse z (72 byte: 2 record
+  da 16 e 2 sottoblocchi da 20). La voce, 24364 byte, resta nei suoi 12 settori: la dimensione nuova va
+  nell'indice del DAT nell'EXE (indice699.s).
 
 Con --mutazione vertici scrive in ../mutazione-a5-vertici/spareggio/ la M-vertici della scheda: la voce del lotto
-con le sole coordinate dei vertici riportate all'originale (mutazione di controllo di V1). Con --mutazione localizzatori scrive in
-../mutazione-a5-localizzatori/spareggio/ la voce con la croce ma i soli localizzatori 0 e 1, lunga come l'originale
-(mutazione di controllo di V2). Lo script controlla lo SHA-256 dell'ingresso e dell'uscita; nessun file viene
+con il pavimento riportato piatto alla quota originale (mutazione di controllo di V1). Con --mutazione localizzatori
+scrive in ../mutazione-a5-localizzatori/spareggio/ la voce con la croce ma i soli localizzatori 0 e 1, più corta di 72
+byte (mutazione di controllo di V2). Lo script controlla lo SHA-256 dell'ingresso e dell'uscita; nessun file viene
 scritto se un controllo fallisce.
 """
 
@@ -35,16 +36,16 @@ CARTELLA = Path(__file__).resolve().parent
 sys.path.insert(0, str(CARTELLA.parents[2] / "tools"))
 
 import build  # noqa: E402
-import spareggio_a5  # noqa: E402  (deformazione dichiarata, localizzatori nuovi e M-vertici)
+import spareggio_a5  # noqa: E402  (geometria dichiarata, localizzatori nuovi e M-vertici)
 
 VOCE = spareggio_a5.VOCE
 DIMENSIONE = spareggio_a5.DIMENSIONE
-CRESCIUTA = spareggio_a5.CRESCIUTA  # 23760, come indice699.s
+CRESCIUTA = spareggio_a5.CRESCIUTA  # 24364, come indice699.s
 ORIGINALE_SHA256 = spareggio_a5.ORIGINALE_SHA256
 RISULTATI_SHA256 = {
-    None: "c7e37d82c000390f549ca128935d0e512053e0f7f7855429069b29c7f828887d",
-    "vertici": "69d039aee978dc3472b8c8513a9f09ed1f16cdf962a969bb1962a6a1dc77384a",
-    "localizzatori": "0fb8b78393d49061d37e12ac6c07219edccc53eaa5a1e653aebc049990e9e7cb",
+    None: "16030fef81e402e8eda29c0dfc6361287479b7c6442b1c6beb2b745967c14d06",
+    "vertici": "b5bc9375ab3b82a6aa97dcef8062f12b183275bedde89d2dd26aa04e36223350",
+    "localizzatori": "bd929ccbc3cb9ab8b43cada1450b5be779b5f2019de655790139cf2f944d0b39",
 }
 
 
@@ -67,7 +68,7 @@ def main(argv: list[str]) -> int:
         risultato, cartella, attesa = spareggio_a5.m_vertici(lotto, originale), CARTELLA.parent / "mutazione-a5-vertici", CRESCIUTA
     elif mutazione == "localizzatori":
         risultato = spareggio_a5.croce(originale, aggiungi=False)
-        cartella, attesa = CARTELLA.parent / "mutazione-a5-localizzatori", DIMENSIONE
+        cartella, attesa = CARTELLA.parent / "mutazione-a5-localizzatori", DIMENSIONE + spareggio_a5.PARETI
     else:
         risultato, cartella, attesa = lotto, CARTELLA, CRESCIUTA
     controlla(risultato, RISULTATI_SHA256[mutazione], f"voce 699 ({mutazione or 'prova'})")

@@ -28,10 +28,11 @@ sfida_accendi:
     andi  $t1, $t1, 0xff3f             # delay slot: spegne cristallo e gemma su entrambi i rami
     or    $t1, $t1, $t2
 sfida_fine:
-    j     ripeti_hook
+    j     spareggio_riga               # M8-A5: riga 0 della _levelTable (spareggio/riga.s), poi ripeti_hook
     sh    $t1, -0x59ba($t0)            # fuori da Battle riscrive il valore letto
 
-.balign 2                              # ripeti/ripeti.s legge e scrive sfida_bit e alta_bit come mezza parola (D5)
+.balign 4                              # ripeti/ripeti.s legge sfida_bit e alta_bit come mezza parola (D5 di A7) e, da
+                                       # M8-A5, riscrive la parola intera; la partita casuale la azzera
 .global sfida_bit
 sfida_bit:
     .byte 0x00                         # M8-A4: 0 all'accensione, nessuna sfida finché il quadrato non la sceglie
@@ -41,4 +42,10 @@ alta_bit:
     .byte 0x00                         # M8-A6/A7: 1 con R1 alla conferma di Jungle o Drain Bash (sfida/sfidaSuono.s), letto da alta/alta.s;
                                        # indirizzo 0x8003d9c9 scritto anche da tools/equiv_scenari/a7-suite-drain.json e a7-collisioni-drain.json
                                        # nella stessa mezza parola di sfida_bit, che la partita casuale azzera insieme
+
+.global spareggio_bit
+spareggio_bit:
+    .byte 0x00                         # M8-A5: 1 con L1 senza R1 alla conferma di Jungle Bash (spareggio/scelta.s), letto da
+                                       # spareggio/riga.s; 0x8003d9ca, nella parola di sfida_bit: SELECT (ripeti) e la
+                                       # partita casuale lo azzerano (D1b: SELECT ripete Jungle Bash normale)
     .balign 4

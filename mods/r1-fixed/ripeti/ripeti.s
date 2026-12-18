@@ -55,7 +55,8 @@ ripeti_ripr:
     sw    $t6, -4($t0)                 # M8-A7: scrittura nel delay slot, 4 byte per D5
     lhu   $t6, 10($t4)                 # M8-A7 (D5): sfida_bit e alta_bit della partita da ripetere (ripeti_dati+78)
     lui   $t7, %hi(sfida_bit)
-    sh    $t6, %lo(sfida_bit)($t7)     # sfida_accendi (sfida/sfida.s) e alta_prepara (alta/alta.s) li riapplicano
+    sw    $t6, %lo(sfida_bit)($t7)     # sfida_accendi (sfida/sfida.s) e alta_prepara (alta/alta.s) li riapplicano;
+                                       # M8-A5 (D1b): la parola azzera spareggio_bit, SELECT ripete Jungle Bash normale
     lw    $t6, 0($t4)
     lui   $t7, 0x800a
     sh    $t6, -0x1a24($t7)

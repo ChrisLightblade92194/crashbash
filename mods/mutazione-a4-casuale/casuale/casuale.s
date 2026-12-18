@@ -20,7 +20,8 @@
 .global casuale_personaggi
 casuale_personaggi:
     lui   $t0, %hi(sfida_bit)          # M8-A4: la partita casuale non è mai col cristallo
-    nop                                # MUTAZIONE: niente azzeramento
+    nop                                # MUTAZIONE: niente azzeramento;
+                                       # M8-A5: la parola azzera anche spareggio_bit
     addiu $t8, $zero, 0xff             # personaggi liberi: bit 0-7 = personaggi 1-8
     addu  $t5, $zero, $zero
 casuale_personaggio:

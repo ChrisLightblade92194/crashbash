@@ -2,6 +2,8 @@
 # M8-A6: scrive anche alta_bit (Jungle Bash alta, alta/alta.s). Con t1 = tasti tenuti del giocatore 1 e t2 = arena:
 #   sfida_bit = 0x80 con quadrato (0x8000) e Beach Ball (15), altrimenti 0;
 #   alta_bit  = 1    con R1 (0x800) e Jungle Bash (0) o, da M8-A7, Drain Bash (3), altrimenti 0.
+# M8-A5: continua in sfida_spareggio (spareggio/scelta.s), che scrive spareggio_bit (L1 su Jungle Bash) e passa a
+# sfida_suono2.
 # Ogni conferma riscrive i due byte. Se uno dei due è acceso suona 0x396, lo stesso dello sblocco col cerchio
 # (sblocco/sblocco.s), con gli stessi argomenti; il proprietario l'ha scelto il 2026-12-10. Gli argomenti 5 e 6 vanno
 # nell'area delle uscite della cornice di FUN_800b6e0c, che la funzione scrive per i suoi suoni (0x800b7090: sw zero, 20(sp)).
@@ -32,5 +34,5 @@ sfida_suono:
     sb    $t3, %lo(sfida_bit)($t0)
     lui   $t0, %hi(alta_bit)
     sb    $t1, %lo(alta_bit)($t0)
-    j     sfida_suono2                 # M8-A7: seguito in sfida/sfidaSuono2.s
+    j     sfida_spareggio              # M8-A5: spareggio/scelta.s, poi sfida/sfidaSuono2.s
     or    $t1, $t1, $t3
