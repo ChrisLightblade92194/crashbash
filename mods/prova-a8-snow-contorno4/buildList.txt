@@ -1,0 +1,8 @@
+// M8-A8, variante di prova a soli dati di Snow Bash (prova-a8-snow-contorno4): bordo, baita, abeti, ghirlanda, pupazzo e lampioni (mesh 1-4, 6-13) x4.
+// Sostituisce intera la voce 707 (.mdl di Snow, ModelType 38, 29212 byte) con la stessa lunghezza; snow/ si genera con
+// ../prova-a8-snow-banco4/genera_a8_varianti.py. Come A3 e A7: sezione tex130 (indirizzo 0x80000000 = DAT 0x00c52800)
+// con delta positivo; voce 707 a DAT 0x035b1800 (+0x295f000).
+ntsc_u noreload, tex130, 0x80000000, 0x295f000, snow/mdl707.bin
+// Salto dell'intro della R1 (M3-L7), stessi sorgenti di r1-fixed.
+ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
+ntsc_u, engine, 0x8009e590, 0x0, ../r1-fixed/salto-intro/hookIntroUpdate.s
