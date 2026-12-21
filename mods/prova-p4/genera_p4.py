@@ -52,11 +52,10 @@ stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_
   --senza-2d scrive solo il podio 3D (nessuna 731, nessuna miniatura). I PNG di ctr si cercano in
   2026-12-09-m8-ritratti-stretti/uscita sotto la cartella di lavoro, se non si passa --png.
 - --mutazione-insieme FAMIGLIE: le coppie di crate2, warp, tank e ball in mutazione-s2-3/, oppure quelle
-  dei mezzi race, splash e dino (solo i posti di CELLE_P44_CTR) in mutazione-s2-4/, con le righe di
-  prova-s2/buildList.txt.
+  dei mezzi race, splash, dino, polar e polar2 (solo i posti di CELLE_P44_CTR) in mutazione-s2-4/, con le
+  righe di prova-s2/buildList.txt.
 In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR). I mezzi
-fuori da CELLE_P44_CTR (polar e polar2 interi, race ai posti 2, 4 e 6, il posto 2, splash e dino al posto 4) aspettano le parti (b)
-e (c) di S2-4, gli attrezzi S2-5: --mutazione-insieme li rifiuta con uscita 2.
+fuori da CELLE_P44_CTR (il posto 2) aspettano la parte (c) di S2-4; gli attrezzi aspettano S2-5 e --mutazione-insieme li rifiuta con uscita 2.
 """
 
 import argparse
@@ -320,10 +319,10 @@ SHA_D5_CTR = {
 CARTELLA_MUTAZIONE_CTR = "mutazione-s2-3"
 CARTELLA_MUTAZIONE_CTR_P44 = "mutazione-s2-4"
 
-# M8-S2-4 parte (a): le celle dei mezzi di ctr che il montatore monta con i parametri del §3 della scheda
-# (docs/superpowers/plans/2026-12-13-m8-s2-4-scheda.md). Le altre (race ai posti 2, 4 e 6, polar, polar2, il
-# posto 2 e N. Oxide al posto 4 in splash e dino, respinto dal proprietario il 2026-12-15) aspettano le parti (b)
-# e (c): --set ctr non le scrive e le rifiuta con uscita 2. Una cella di questa tabella che non si monta è un
+# M8-S2-4: le celle dei mezzi di ctr che il montatore monta con i parametri di set_p4
+# (docs/superpowers/plans/2026-12-13-m8-s2-4-scheda.md): parte (a) race 8, splash e dino 6/8; parte (b) polar e
+# polar2 ai posti 4, 6 e 8 (sella); parte (b2) splash e dino 4 (ancora_anche) e race 4/6 (busto_fascia_bassa).
+# Il posto 2 aspetta la parte (c): --set ctr non lo scrive. Una cella di questa tabella che non si monta è un
 # errore, non un salto.
 CELLE_P44_CTR = (
     ("dino", 6),
@@ -331,6 +330,16 @@ CELLE_P44_CTR = (
     ("splash", 6),
     ("splash", 8),
     ("race", 8),
+    ("polar", 4),
+    ("polar", 6),
+    ("polar", 8),
+    ("polar2", 4),
+    ("polar2", 6),
+    ("polar2", 8),
+    ("splash", 4),
+    ("dino", 4),
+    ("race", 4),
+    ("race", 6),
 )
 FAMIGLIE_P44_CTR = tuple(f for f in FAMIGLIE_P44 if any(c[0] == f for c in CELLE_P44_CTR))
 
@@ -962,7 +971,7 @@ def main(argv: list[str]) -> int:
         print(
             f"con --set {opzioni.insieme} si scrivono le quattro coppie crate (--solo-crate o --mutazione), "
             "con --uscita anche il podio, il 2D (voci 130, 131, 731) e crate2, warp, tank e ball, "
-            "con --mutazione-insieme le famiglie di P4-3 o i mezzi pronti di S2-4 (race, splash, dino)",
+            "con --mutazione-insieme le famiglie di P4-3 o i mezzi pronti di S2-4 (race, splash, dino, polar, polar2)",
             file=sys.stderr,
         )
         return 2
@@ -973,8 +982,8 @@ def main(argv: list[str]) -> int:
         if non_pronte:
             print(
                 f"con --set {opzioni.insieme} --mutazione-insieme accetta crate2, warp, tank, ball e i mezzi "
-                f"{', '.join(FAMIGLIE_P44_CTR)} (S2-4 parte (a)); non pronte: {', '.join(non_pronte)} "
-                "(polar e polar2 aspettano le parti (b) e (c) di S2-4, gli attrezzi S2-5)",
+                f"{', '.join(FAMIGLIE_P44_CTR)} (S2-4 parti (a) e (b)); non pronte: {', '.join(non_pronte)} "
+                "(gli attrezzi aspettano S2-5)",
                 file=sys.stderr,
             )
             return 2
