@@ -319,7 +319,7 @@ SHA_D5_CTR = {
 # M8-S2-4 parte (c): Fake Crash al posto 2 dei mezzi di ctr col metodo D5 (`fake_crash_d5.coppia_mezzo`), scelte
 # del cancello del compito 9 (2026-12-22). SHA-256 dei contenuti prima del completamento: (tex, mdl).
 SHA_D5_MEZZI_CTR = {
-    "race": ("b662e76ffd066810a46eadeb239ff839551cd8a71457ef4aeca140a0fd249a43", "cf2d75afc145fa51b113ac9876956d5f9f96af0df70896fc0d3bf0261530c6f7"),
+    "race": ("b662e76ffd066810a46eadeb239ff839551cd8a71457ef4aeca140a0fd249a43", "81861eaa9fe92552a81f0e44bc1ab5ccafc0a73922085265e97ab389f7b36522"),
     "splash": ("c3c7123dc01054b8ffbb2bf8fa9f75e8948f27fcaa272664c95afa223de270c5", "b20709ea726a055491b96494c85d7f2d02e207a7cfcec5e1e99b57abb5450a50"),
     "dino": ("52b981e2b9be2bbd661bf2773a05171b015dfea6143b1b44089e88d862c43e29", "20f5358152faccd20196446556d419cc1dd9dda6e6065c1f6501ef2460d46c48"),
 }
