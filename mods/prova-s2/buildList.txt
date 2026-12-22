@@ -69,18 +69,25 @@ ntsc_u noreload, tex130, 0x80000000, 0x2b25800, p4/mdl744.bin
 ntsc_u noreload, tex130, 0x80000000, 0x354e800, p4/tex939.bin
 ntsc_u noreload, tex130, 0x80000000, 0x354f800, p4/mdl940.bin
 // M8-S2-4 parti (a) e (b2): coppie dei mezzi di ctr pronte (race 4/6/8, splash 4/6/8, dino 4/6/8), con sezioni e delta di prova-p4.
+// M8-S2-4 parte (c): Fake Crash al posto 2 di race, splash e dino (fake_crash_d5), stesse sezioni e delta di prova-p4.
+ntsc_u noreload, tex130, 0x80000000, 0x2e8e800, p4/tex817.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2e90000, p4/mdl818.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2eb5000, p4/tex821.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2eb6000, p4/mdl822.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2ea2000, p4/tex819.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2ea3800, p4/mdl820.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2e7c000, p4/tex815.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2e7d000, p4/mdl816.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2d86000, p4/tex803.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2d87000, p4/mdl804.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2d3d000, p4/tex799.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2d3e000, p4/mdl800.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2db5000, p4/tex805.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2db6800, p4/mdl806.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2d60000, p4/tex801.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2d61800, p4/mdl802.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2f86000, p4/tex837.bin
+ntsc_u noreload, tex130, 0x80000000, 0x2f87800, p4/mdl838.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2f63000, p4/tex835.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2f64000, p4/mdl836.bin
 ntsc_u noreload, tex130, 0x80000000, 0x2f1f000, p4/tex831.bin

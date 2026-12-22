@@ -54,8 +54,9 @@ stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_
 - --mutazione-insieme FAMIGLIE: le coppie di crate2, warp, tank e ball in mutazione-s2-3/, oppure quelle
   dei mezzi race, splash, dino, polar e polar2 (solo i posti di CELLE_P44_CTR) in mutazione-s2-4/, con le
   righe di prova-s2/buildList.txt.
-In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR). I mezzi
-fuori da CELLE_P44_CTR (il posto 2) aspettano la parte (c) di S2-4; gli attrezzi aspettano S2-5 e --mutazione-insieme li rifiuta con uscita 2.
+In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR); quello dei mezzi
+di CELLE_D5_CTR pure (S2-4 parte (c), SHA in SHA_D5_MEZZI_CTR). Gli altri posti 2 dei mezzi (polar e polar2) sono
+rinviati a un lotto a parte; gli attrezzi aspettano S2-5 e --mutazione-insieme li rifiuta con uscita 2.
 """
 
 import argparse
@@ -315,6 +316,13 @@ SHA_D5_CTR = {
     "tank": ("2236583969d878f8fae5ded4e92250a5302d7289ac08951221f40bb2890faeea", "149912332123f75342e8c4842cf955a9b27a4a4bc1ef1860cd1aea46f08e3fdf"),
     "ball": ("62d07c19e81d176719cf87d3c1c6d6573eeaccd99d6192495daf41d999a19997", "9789c0ae014223aade8afcad67b8e16a1aa2a8a2ed3f206069fccc843cd547d5"),
 }
+# M8-S2-4 parte (c): Fake Crash al posto 2 dei mezzi di ctr col metodo D5 (`fake_crash_d5.coppia_mezzo`), scelte
+# del cancello del compito 9 (2026-12-22). SHA-256 dei contenuti prima del completamento: (tex, mdl).
+SHA_D5_MEZZI_CTR = {
+    "race": ("b662e76ffd066810a46eadeb239ff839551cd8a71457ef4aeca140a0fd249a43", "d2e49d6a01cb32890e8df3a28389db66aead23a3a004e1fad259e4ab368873d3"),
+    "splash": ("c3c7123dc01054b8ffbb2bf8fa9f75e8948f27fcaa272664c95afa223de270c5", "4bf2ed18e530770c102d5dd68474404e013c190d72985396d6fc35e0f3dfc3a9"),
+    "dino": ("52b981e2b9be2bbd661bf2773a05171b015dfea6143b1b44089e88d862c43e29", "20f5358152faccd20196446556d419cc1dd9dda6e6065c1f6501ef2460d46c48"),
+}
 # Mutazioni a insieme di ctr (--set ctr --mutazione-insieme): righe da prova-s2/buildList.txt.
 CARTELLA_MUTAZIONE_CTR = "mutazione-s2-3"
 CARTELLA_MUTAZIONE_CTR_P44 = "mutazione-s2-4"
@@ -322,7 +330,7 @@ CARTELLA_MUTAZIONE_CTR_P44 = "mutazione-s2-4"
 # M8-S2-4: le celle dei mezzi di ctr che il montatore monta con i parametri di set_p4
 # (docs/superpowers/plans/2026-12-13-m8-s2-4-scheda.md): parte (a) race 8, splash e dino 6/8; parte (b) polar e
 # polar2 ai posti 4, 6 e 8 (sella); parte (b2) splash e dino 4 (ancora_anche) e race 4/6 (busto_fascia_bassa).
-# Il posto 2 aspetta la parte (c): --set ctr non lo scrive. Una cella di questa tabella che non si monta è un
+# Il posto 2 è in CELLE_D5_CTR (parte (c), fake_crash_d5). Una cella di questa tabella che non si monta è un
 # errore, non un salto.
 CELLE_P44_CTR = (
     ("dino", 6),
@@ -341,6 +349,8 @@ CELLE_P44_CTR = (
     ("race", 4),
     ("race", 6),
 )
+# M8-S2-4 parte (c): le celle del posto 2 (Fake Crash) che ctr scrive con fake_crash_d5, non col montatore.
+CELLE_D5_CTR = (("race", 2), ("splash", 2), ("dino", 2))
 FAMIGLIE_P44_CTR = tuple(f for f in FAMIGLIE_P44 if any(c[0] == f for c in CELLE_P44_CTR))
 
 
@@ -696,17 +706,19 @@ def celle_p44(insieme: str = "boss") -> tuple[tuple[str, int], ...]:
     celle = tuple(chiave for chiave in monta_pilota_p4.SLOT_MEZZO if chiave[0] in FAMIGLIE_P44)
     if insieme == "boss":
         return celle
-    return tuple(chiave for chiave in celle if chiave in CELLE_P44_CTR)
+    return tuple(chiave for chiave in celle if chiave in CELLE_P44_CTR or chiave in CELLE_D5_CTR)
 
 
 def binari_p44(
     dat: bytes, voci: list, grezzi: dict[int, tuple[bytes, bytes]], insieme: str = "boss"
 ) -> dict[str, bytes]:
-    """Le coppie di P4-4 dell'`insieme` (20 in boss, CELLE_P44_CTR in ctr), dai byte crate già controllati.
+    """Le coppie di P4-4 dell'`insieme` (20 in boss, CELLE_P44_CTR e CELLE_D5_CTR in ctr), dai byte crate già
+    controllati; in ctr il posto 2 viene da `fake_crash_d5` con gli SHA di SHA_D5_MEZZI_CTR.
 
     Non scrive file e non rilegge il disco."""
     file = {}
     celle = celle_p44(insieme)
+    crate_d5 = None
     for (famiglia, personaggio), slot in monta_pilota_p4.SLOT_MEZZO.items():
         if (famiglia, personaggio) not in celle:
             continue
@@ -716,14 +728,31 @@ def binari_p44(
         voce_mdl, mdl_dest = voce_dat(dat, voci, slot.voce_mdl)
         _controlla_voce(voce_tex, slot.settori_tex, DELTA_TEX130[slot.voce_tex], f"tex{slot.voce_tex}")
         _controlla_voce(voce_mdl, slot.settori_mdl, DELTA_TEX130[slot.voce_mdl], f"mdl{slot.voce_mdl}")
-        dati_tex, dati_mdl = _byte_crate(grezzi, personaggio)
-        try:
-            uscita_tex, uscita_mdl = monta_pilota_p4.monta_coppia(
-                famiglia, personaggio, dati_tex, dati_mdl, tex_dest, mdl_dest,
-                profilo=set_p4.profilo(personaggio, insieme),
-            )
-        except Exception as exc:
-            raise SystemExit(f"{famiglia} personaggio {personaggio}: {type(exc).__name__}: {exc}") from exc
+        if insieme == "ctr" and (famiglia, personaggio) in CELLE_D5_CTR:
+            import fake_crash_d5  # solo ctr: legge gli asset del viso di Astra fuori dal repository
+
+            def voce(indice: int) -> bytes:
+                return voce_dat(dat, voci, indice)[1]
+
+            if crate_d5 is None:
+                crate_d5 = fake_crash_d5.Crate(voce)
+            try:
+                uscita_tex, uscita_mdl = fake_crash_d5.coppia(famiglia, voce, crate=crate_d5)
+            except Exception as exc:
+                raise SystemExit(f"{famiglia} posto 2 (D5): {type(exc).__name__}: {exc}") from exc
+            if famiglia not in SHA_D5_MEZZI_CTR:
+                raise SystemExit(f"{famiglia} posto 2: SHA-256 della coppia D5 non registrati in SHA_D5_MEZZI_CTR")
+            controlla(uscita_tex, SHA_D5_MEZZI_CTR[famiglia][0], f"tex{slot.voce_tex} D5")
+            controlla(uscita_mdl, SHA_D5_MEZZI_CTR[famiglia][1], f"mdl{slot.voce_mdl} D5")
+        else:
+            dati_tex, dati_mdl = _byte_crate(grezzi, personaggio)
+            try:
+                uscita_tex, uscita_mdl = monta_pilota_p4.monta_coppia(
+                    famiglia, personaggio, dati_tex, dati_mdl, tex_dest, mdl_dest,
+                    profilo=set_p4.profilo(personaggio, insieme),
+                )
+            except Exception as exc:
+                raise SystemExit(f"{famiglia} personaggio {personaggio}: {type(exc).__name__}: {exc}") from exc
         for nome, dati, tetto, dimensione in (
             (f"tex{slot.voce_tex}.bin", uscita_tex, slot.settori_tex, voce_tex.dimensione),
             (f"mdl{slot.voce_mdl}.bin", uscita_mdl, slot.settori_mdl, voce_mdl.dimensione),
@@ -787,7 +816,8 @@ def binari_p45(
 
 
 def nomi_famiglia(famiglia: str, insieme: str = "boss") -> set[str]:
-    """I file p4/ della famiglia: 8 (quattro posti), oppure in ctr solo i posti di CELLE_P44_CTR per i mezzi."""
+    """I file p4/ della famiglia: 8 (quattro posti), oppure in ctr solo i posti di CELLE_P44_CTR e CELLE_D5_CTR per
+    i mezzi."""
     nomi = set()
     attesi = 8
     if famiglia in FAMIGLIE_P43:
