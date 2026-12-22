@@ -320,7 +320,7 @@ SHA_D5_CTR = {
 # del cancello del compito 9 (2026-12-22). SHA-256 dei contenuti prima del completamento: (tex, mdl).
 SHA_D5_MEZZI_CTR = {
     "race": ("b662e76ffd066810a46eadeb239ff839551cd8a71457ef4aeca140a0fd249a43", "d2e49d6a01cb32890e8df3a28389db66aead23a3a004e1fad259e4ab368873d3"),
-    "splash": ("c3c7123dc01054b8ffbb2bf8fa9f75e8948f27fcaa272664c95afa223de270c5", "4bf2ed18e530770c102d5dd68474404e013c190d72985396d6fc35e0f3dfc3a9"),
+    "splash": ("c3c7123dc01054b8ffbb2bf8fa9f75e8948f27fcaa272664c95afa223de270c5", "b20709ea726a055491b96494c85d7f2d02e207a7cfcec5e1e99b57abb5450a50"),
     "dino": ("52b981e2b9be2bbd661bf2773a05171b015dfea6143b1b44089e88d862c43e29", "20f5358152faccd20196446556d419cc1dd9dda6e6065c1f6501ef2460d46c48"),
 }
 # Mutazioni a insieme di ctr (--set ctr --mutazione-insieme): righe da prova-s2/buildList.txt.
