@@ -9,14 +9,15 @@
 # (_minigameMode & 7 == 1), alza sul posto le mesh delle righe del descriptor:
 #   - vertici (x, yf, zf), yf = -y e zf = -z nel file: se yf < 0, zf >= -zcam e (zf > -zfar o |x| > xlat o
 #     yf <= -yalto), yf diventa -floor((N y + 2) / 5), con N il numeratore del fattore nel descrittore: N = 8 per
-#     Jungle dà round(1,6 y) di A3 (8y/5 non finisce mai in ,5); N = 20 per Drain dà 4y (variante muro4, 2026-12-16);
+#     Jungle dà round(1,6 y) di A3 (8y/5 non finisce mai in ,5); N = 20 per Drain dà 4y (variante muro4, 2026-12-16); N = 10 per Snow dà 2y (contorno2, M8-A8);
 #   - limiti y (+2, +8), centro y (+14) e raggio (+18) della mesh: valori della riga.
 # La voce è appena letta dal disco, quindi non serve una guardia contro la doppia applicazione.
 # Poi riesegue l'istruzione sostituita (lw s1, 0(s0)) e torna nella funzione originale.
 # Registri: t0-t9 (t6 = divisore 5, t7 = N) e, per i parametri, a1-a3 e v0. Al ritorno a 0x8001e020 la funzione riscrive a0 e usa solo s0, s1,
 # sp e ra (disassemblato di 0x8001dff8-0x8001e050, evidenze m8/a7): a1-a3 e v0 sono morti; a0 e v1 restano intatti.
 # Sede: EXE, blocco SsUtKeyOnV (0x80036e7c-0x80036fd0, 340 byte, provato in L5), da solo dopo lo spostamento di
-# sfida/sfidaSuono.s (M8-A7); le righe stanno in alta/tabella.s (Jungle) e alta/tabellaDrain.s (Drain).
+# sfida/sfidaSuono.s (M8-A7); le righe stanno in alta/tabella.s (Jungle), alta/tabellaDrain.s (Drain) e, da M8-A8,
+# alta/tabellaSnow.s (Snow). Con tre descrittori il blocco è pieno: 340 byte su 340.
 .set noreorder
 .set noat
 
@@ -102,7 +103,7 @@ alta_fine:
 
 # Descrittori (20 byte): record del ModelType, righe, numero delle righe, -zcam, -zfar, xlat, -yalto, N (fattore N/5).
 # Regola nelle coordinate del mondo: y > 0 e z <= zcam e (z < zfar o |x| > xlat o y >= yalto). Le sentinelle s16
-# 32767 spengono una condizione (xlat vale per |x| <= 32767: un vertice a x = -32768 la supererebbe). Valori misurati nella scheda A7 (§1) e controllati da tools/tests/test_a7_trasforma.py.
+# 32767 spengono una condizione (xlat vale per |x| <= 32767: un vertice a x = -32768 la supererebbe). Valori misurati nelle schede A7 e A8 (§1) e controllati da tools/tests/test_a7_trasforma.py.
 .balign 4
 .global alta_arene
 alta_arene:
@@ -110,4 +111,6 @@ alta_arene:
     .half 4, -3203, 1142, 2164, -900, 8
     .word 0x80053314, alta_tabella_drain           # Drain Bash, ModelType 40 (voce 703)
     .half 1, -2000, 32767, 32767, -1, 20
+    .word 0x800532a4, alta_tabella_snow            # Snow Bash, ModelType 38 (voce 707), M8-A8
+    .half 12, -2090, 2100, 2048, -800, 10
     .word 0                                        # fine elenco

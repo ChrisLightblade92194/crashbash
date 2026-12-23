@@ -1,0 +1,3 @@
+// Prova dinamica della sede di M8-A8 (D3, regia 2026-12-22): SpuRGetAllKeysStatus con la coda (0x8003797c-0x80037a48, 204 B) pieno di break (0x0000000d).
+// Le righe di Snow vanno da 0x800379b8 (144 B in coda al blocco). Se il gioco esegue il blocco, la suite di base non da 0.
+ntsc_u, exe, 0x8003797c, 0x0, break_spurgetallkeysstatus.s

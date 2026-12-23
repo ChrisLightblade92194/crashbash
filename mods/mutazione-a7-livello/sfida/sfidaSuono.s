@@ -2,7 +2,8 @@
 # M8-A4: suono della scelta col quadrato, seguito della conferma (sfida/conferma.s), poi la schermata seguente.
 # M8-A6: scrive anche alta_bit (Jungle Bash alta, alta/alta.s). Con t1 = tasti tenuti del giocatore 1 e t2 = arena:
 #   sfida_bit = 0x80 con quadrato (0x8000) e Beach Ball (15), altrimenti 0;
-#   alta_bit  = 1    con R1 (0x800) e Jungle Bash (0) o, da M8-A7, Drain Bash (3), altrimenti 0.
+#   alta_bit  = 1    con R1 (0x800) e Jungle Bash (0) o, da M8-A7, Drain Bash (3) o, da M8-A8, Snow Bash (2), altrimenti 0.
+#   Guardia di M8-A8 (D2): livello < 4 e livello != 1, cioè {0, 2, 3}, nelle stesse 4 istruzioni (0 byte in più).
 # M8-A5: continua in sfida_spareggio (spareggio/scelta.s), che scrive spareggio_bit (L1 su Jungle Bash) e passa a
 # sfida_suono2.
 # Ogni conferma riscrive i due byte. Se uno dei due è acceso suona 0x396, lo stesso dello sblocco col cerchio
@@ -26,9 +27,9 @@ sfida_suono:
     sll   $t3, $t3, 7                  # sfida_bit: 0x80 o 0
     andi  $t1, $t1, 0x0800             # R1
     sltu  $t1, $zero, $t1
-    sltiu $t4, $t2, 1                  # 1 a Jungle Bash (livello 0)
-    xori  $t0, $t2, 3
-    sltiu $t0, $t0, 1                  # M8-A7: 1 a Drain Bash (livello 3)
+    sltiu $t4, $t2, 4                  # 1 ai livelli 0-3 di Crate Crush
+    xori  $t0, $t2, 1
+    sltu  $t0, $zero, $t0              # 1 se non è Space Bash (livello 1)
     addiu $t4, $zero, 1                # MUTAZIONE: qualunque arena
     and   $t1, $t1, $t4                # alta_bit: 1 o 0
     lui   $t0, %hi(sfida_bit)

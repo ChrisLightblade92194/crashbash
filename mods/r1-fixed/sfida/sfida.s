@@ -39,8 +39,9 @@ sfida_bit:
 
 .global alta_bit
 alta_bit:
-    .byte 0x00                         # M8-A6/A7: 1 con R1 alla conferma di Jungle o Drain Bash (sfida/sfidaSuono.s), letto da alta/alta.s;
-                                       # indirizzo 0x8003d9c9 scritto anche da tools/equiv_scenari/a7-suite-drain.json e a7-collisioni-drain.json
+    .byte 0x00                         # M8-A6/A7/A8: 1 con R1 alla conferma di Jungle, Snow o Drain Bash (sfida/sfidaSuono.s), letto da alta/alta.s;
+                                       # indirizzo 0x8003d9c9 scritto anche da tools/equiv_scenari/a7-suite-drain.json, a7-collisioni-drain.json,
+                                       # a8-suite-snow.json e a8-collisioni-snow.json
                                        # nella stessa mezza parola di sfida_bit, che la partita casuale azzera insieme
 
 .global spareggio_bit
