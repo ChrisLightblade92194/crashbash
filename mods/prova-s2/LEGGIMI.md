@@ -17,4 +17,4 @@ Esito atteso: le otto voci sono identiche a quelle di `set-ctr-4`.
 
 ## M8-S2-5
 
-`genera_s2.py` scrive anche le nove coppie con attrezzo, con `binari_p45(..., "ctr")`: `pogo`, `kegs` e `mallet` ai posti 4 (N. Oxide), 6 (Velo XXVII) e 8 (Penta), celle di `CELLE_P45_CTR` in `genera_p4.py`. Il posto 2 (Fake Crash) resta originale. Presa, camice di Brio tolto dal jetpack e posture di `pogo` sono campi di `tools/set_p4.py`. Le 18 righe di `buildList.txt` sono identiche a quelle di `prova-p4`. Mutazioni in `../mutazione-s2-5`.
+`genera_s2.py` scrive anche le dodici coppie con attrezzo, con `binari_p45(..., "ctr")`: `pogo`, `kegs` e `mallet` ai posti 4 (N. Oxide), 6 (Velo XXVII) e 8 (Penta), celle di `CELLE_P45_CTR` in `genera_p4.py`, e al posto 2 (Fake Crash), celle di `CELLE_D5_P45_CTR`, che vengono da `coppia_attrezzo` di `tools/fake_crash_d5.py` con gli SHA in `SHA_D5_ATTREZZI_CTR`. Presa, camice di Brio tolto dal jetpack e posture di `pogo` sono campi di `tools/set_p4.py`. Le 24 righe di `buildList.txt` sono identiche a quelle di `prova-p4`. Mutazioni in `../mutazione-s2-5`.
