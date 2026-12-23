@@ -47,16 +47,17 @@ dicono quali coppie crate leggere e come trattarle. Gli SHA-256 e le dimensioni 
 stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_CTR. Con ctr si scrivono:
 - --solo-crate CARTELLA: le quattro coppie crate in CARTELLA/p4/;
 - --uscita CARTELLA: le quattro coppie crate più le voci 130, 131 e 731 (podio 3D, miniature e ritratti,
-  M8-S2-2), le coppie di crate2, warp, tank e ball (M8-S2-3) e le coppie dei mezzi di CELLE_P44_CTR
-  (M8-S2-4) in CARTELLA/p4/ (la mod prova-s2 lo usa).
+  M8-S2-2), le coppie di crate2, warp, tank e ball (M8-S2-3), le coppie dei mezzi di CELLE_P44_CTR
+  (M8-S2-4) e quelle degli attrezzi di CELLE_P45_CTR (M8-S2-5) in CARTELLA/p4/ (la mod prova-s2 lo usa).
   --senza-2d scrive solo il podio 3D (nessuna 731, nessuna miniatura). I PNG di ctr si cercano in
   2026-12-09-m8-ritratti-stretti/uscita sotto la cartella di lavoro, se non si passa --png.
-- --mutazione-insieme FAMIGLIE: le coppie di crate2, warp, tank e ball in mutazione-s2-3/, oppure quelle
-  dei mezzi race, splash, dino, polar e polar2 (solo i posti di CELLE_P44_CTR) in mutazione-s2-4/, con le
-  righe di prova-s2/buildList.txt.
+- --mutazione-insieme FAMIGLIE: le coppie di crate2, warp, tank e ball in mutazione-s2-3/, quelle dei
+  mezzi race, splash, dino, polar e polar2 (solo i posti di CELLE_P44_CTR) in mutazione-s2-4/, oppure quelle
+  degli attrezzi pogo, kegs e mallet (solo i posti di CELLE_P45_CTR) in mutazione-s2-5/, con le righe di
+  prova-s2/buildList.txt.
 In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR); quello dei mezzi
 di CELLE_D5_CTR pure (S2-4 parte (c), SHA in SHA_D5_MEZZI_CTR). Gli altri posti 2 dei mezzi (polar e polar2) sono
-rinviati a un lotto a parte; gli attrezzi aspettano S2-5 e --mutazione-insieme li rifiuta con uscita 2.
+rinviati a un lotto a parte. Gli attrezzi hanno i posti 4, 6 e 8 (CELLE_P45_CTR): il posto 2 non c'è ancora.
 """
 
 import argparse
