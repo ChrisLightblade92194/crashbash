@@ -107,3 +107,22 @@ ntsc_u noreload, tex130, 0x80000000, 0x359f800, p4/tex945.bin
 ntsc_u noreload, tex130, 0x80000000, 0x35a0800, p4/mdl946.bin
 ntsc_u noreload, tex130, 0x80000000, 0x3579000, p4/tex943.bin
 ntsc_u noreload, tex130, 0x80000000, 0x357a000, p4/mdl944.bin
+// M8-S2-5: coppie di pogo, kegs e mallet ai posti 4, 6 e 8 (presa di set_p4), con sezioni e delta di prova-p4.
+ntsc_u noreload, tex130, 0x80000000, 0x36f8000, p4/tex967.bin
+ntsc_u noreload, tex130, 0x80000000, 0x36f9000, p4/mdl968.bin
+ntsc_u noreload, tex130, 0x80000000, 0x36bb800, p4/tex963.bin
+ntsc_u noreload, tex130, 0x80000000, 0x36bc800, p4/mdl964.bin
+ntsc_u noreload, tex130, 0x80000000, 0x368d800, p4/tex959.bin
+ntsc_u noreload, tex130, 0x80000000, 0x368e800, p4/mdl960.bin
+ntsc_u noreload, tex130, 0x80000000, 0x31e2000, p4/tex869.bin
+ntsc_u noreload, tex130, 0x80000000, 0x31e5800, p4/mdl870.bin
+ntsc_u noreload, tex130, 0x80000000, 0x31a0000, p4/tex865.bin
+ntsc_u noreload, tex130, 0x80000000, 0x31a3800, p4/mdl866.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3182000, p4/tex863.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3185800, p4/mdl864.bin
+ntsc_u noreload, tex130, 0x80000000, 0x30e2800, p4/tex855.bin
+ntsc_u noreload, tex130, 0x80000000, 0x30e5000, p4/mdl856.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3039800, p4/tex847.bin
+ntsc_u noreload, tex130, 0x80000000, 0x303c800, p4/mdl848.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3092000, p4/tex851.bin
+ntsc_u noreload, tex130, 0x80000000, 0x3093800, p4/mdl852.bin
