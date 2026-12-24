@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""M8-S2-1, S2-2, S2-3 e S2-4: scrive i .bin della mod prova-s2 (le quattro coppie crate di ctr, il podio 3D, le miniature, i ritratti HUD, le coppie di crate2, warp, tank e ball e quelle dei mezzi pronti di race, splash, dino, polar e polar2) e confronta le coppie crate con set-ctr-4.
+r"""M8-S2-1, S2-2, S2-3, S2-4 e S2-5: scrive i .bin della mod prova-s2 (le quattro coppie crate di ctr, il podio 3D, le miniature, i ritratti HUD, le coppie di crate2, warp, tank e ball quelle dei mezzi pronti di race, splash, dino, polar e polar2 e quelle con attrezzo di pogo, kegs e mallet) e confronta le coppie crate con set-ctr-4.
 
 Uso:
     python -I genera_s2.py [<cartella lavoro>]
@@ -9,7 +9,9 @@ l'SHA-256 degli otto file contro RIFERIMENTI di `../set-ctr-4/genera_set.py`. Ne
 controllo fallisce. Le voci 130, 131 e 731 (podio 3D, miniature e ritratti HUD dai PNG approvati in PNG_CTR) non hanno un
 riferimento: i tetti di settore (130 ≤ 62, 131 ≤ 136, 731 ≤ 23) si controllano in `genera_p4`. Le coppie di P4-3
 (S2-3) vengono da `binari_p43(..., "ctr")`: tetti di settore e, per Fake Crash, SHA in `SHA_D5_CTR`. Le coppie
-dei mezzi (S2-4 parti (a), (b) e (b2), solo le celle di `CELLE_P44_CTR`) vengono da `binari_p44(..., "ctr")`.
+dei mezzi (S2-4 parti (a), (b) e (b2), solo le celle di `CELLE_P44_CTR`) vengono da `binari_p44(..., "ctr")`,
+quelle con attrezzo (S2-5, `CELLE_P45_CTR` e, per Fake Crash, `CELLE_D5_P45_CTR` con gli SHA in
+`SHA_D5_ATTREZZI_CTR`) da `binari_p45(..., "ctr")`.
 p4/ è ignorata da Git.
 """
 
@@ -57,9 +59,11 @@ def main(argv: list[str]) -> int:
     n_p43 = len(file) - n_prima
     file.update(gen.binari_p44(dat, voci, grezzi, "ctr"))
     n_p44 = len(file) - n_prima - n_p43
+    file.update(gen.binari_p45(dat, voci, grezzi, "ctr"))
+    n_p45 = len(file) - n_prima - n_p43 - n_p44
     gen.pubblica(CARTELLA / "p4", file)
     gen.stampa(CARTELLA, file)
-    print(f"Esito: OK ({n_crate} file identici a set-ctr-4, più 130, 131, 731 e {n_p43} file di P4-3 e {n_p44} di P4-4)")
+    print(f"Esito: OK ({n_crate} file identici a set-ctr-4, più 130, 131, 731, {n_p43} file di P4-3, {n_p44} di P4-4 e {n_p45} di P4-5)")
     return 0
 
 
