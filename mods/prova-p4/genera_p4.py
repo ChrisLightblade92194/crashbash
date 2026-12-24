@@ -328,8 +328,8 @@ SHA_D5_MEZZI_CTR = {
 # M8-S2-5: Fake Crash al posto 2 degli attrezzi di ctr col metodo D5 (`fake_crash_d5.coppia_attrezzo`), chiesto dal
 # proprietario il 2026-12-23. SHA-256 dei contenuti prima del completamento: (tex, mdl).
 SHA_D5_ATTREZZI_CTR = {
-    "pogo": ("14f0760dbb0620aa069da2f3ee947d5c77699af2e5678990581c6e96723f5ed7", "1d19efb1e33903699b6fa3da1253a113bf69bd4c8a9362ce894e0775ee01adb4"),
-    "kegs": ("f1a86aed2efb5363bb08ce3832906b073d9431398a7229ee68265116d11d79e2", "0b9669ccbf1b17f08d40c91e0c0461fad08963ccc93e6940f9a6917f939a6b39"),
+    "pogo": ("14f0760dbb0620aa069da2f3ee947d5c77699af2e5678990581c6e96723f5ed7", "202545ea963ed6e9f2220cdf75c256021db799a4ac151f76fc0f4d7a166fa531"),
+    "kegs": ("f1a86aed2efb5363bb08ce3832906b073d9431398a7229ee68265116d11d79e2", "53faafe5aeaf9b08eb8ce986d4c3ee0053d1630fd8d4d56d3eef84cdb2b78633"),
     "mallet": ("72e238f792c8b095d7c5c99062868b18da041b7471e5be15df26ff17a18672ba", "45b6867ee6058af475832dacded2bbca0776a35cc3ca2d4ac8c594fc9cd3d416"),
 }
 # Mutazioni a insieme di ctr (--set ctr --mutazione-insieme): righe da prova-s2/buildList.txt.
