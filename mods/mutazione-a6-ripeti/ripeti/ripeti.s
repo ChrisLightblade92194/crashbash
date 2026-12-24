@@ -2,7 +2,7 @@
 # M3-L9 (R9) SELECT su SELECT GAME TYPE ripete l'ultima partita Battle.
 # Sede: EXE, blocco LoadImage2 + StoreImage2 (0x80031484-0x8003165c, mai chiamate).
 # Hook: ingresso di FrontEnd_CheckLeave (0x8008efd4, voce 991), chiamata a ogni frame della schermata di gioco.
-#   - nel front-end (_levelID 0x28), se il modo chiede l'uscita (bit 0x8000) con 0x8008 e tipo Battle, copia il
+#   - nel front-end (_levelID 0x28, da M8-A8 anche 0x29), se il modo chiede l'uscita (bit 0x8000) con 0x8008 e tipo Battle, copia il
 #     blocco di configurazione 0x8005a644-0x8005a684 e il prossimo livello (0x8009e5dc) in ripeti_dati;
 #   - nel front-end, se il modo non chiede l'uscita, su SELECT GAME TYPE e senza cambio di schermata in corso
 #     (_engineScreens.next e _frontEndScreens.next nulli), SELECT riscrive il blocco (che porta il modo a 0x8008)
@@ -11,6 +11,9 @@
 # RC3: e gli umani evidenziati (0x8005a63a, un byte). Il triangolo verso SELECT NUMBER OF PLAYERS lo rimette a 1, e la
 #   pausa (FUN_8007f314) si apre solo per i pad con indice minore: senza ripristino il giocatore 2 non metteva in pausa.
 #   Per fare spazio il ripristino, chiamato solo da qui, sta dentro l'aggancio (prima era la foglia ripeti_ripristina).
+# M8-A8 (caso 5 della prova a mano): la cattura vale anche nel rientro a CHOOSE LEVEL (_levelID 0x29), da cui parte ogni
+#   partita dopo la prima; prima SELECT ripeteva l'ultima partita avviata da SELECT GAME TYPE (0x28). La copia porta
+#   sempre _levelID 0x28, come le partite catturate prima. A byte invariati: due nop di ritardo e un lui ripetuto in meno.
 .set noreorder
 .set noat
 
@@ -20,34 +23,32 @@ ripeti_hook:
     addiu $t0, $t0, -0x59bc            # 0x8005a644 = _gameMode (poi _minigameMode, _levelID, ...)
     lhu   $t1, 4($t0)                  # _levelID
     lhu   $t2, 0($t0)                  # _gameMode
-    xori  $t1, $t1, 0x28               # solo nel front-end
+    srl   $t1, $t1, 1                  # M8-A8: 0x28 e 0x29 danno 0x14
+    xori  $t1, $t1, 0x14               # solo nel front-end di Battle: SELECT GAME TYPE e rientro a CHOOSE LEVEL
     bne   $t1, $zero, ripeti_fine
     andi  $t3, $t2, 0x8000
     bne   $t3, $zero, ripeti_cattura
     lui   $t3, 0x8005
     lw    $t3, 0x1380($t3)             # tasti appena premuti, giocatore 1
-    lui   $t4, 0x800a
-    lw    $t6, -0x758($t4)             # _frontEndScreens.next (0x8009f8a8)
-    lw    $t4, -0x75c($t4)             # _frontEndScreens.current (0x8009f8a4)
+    lui   $t7, 0x800a                  # M8-A8: t7 resta 0x800a0000 per _engineScreens.next
+    lw    $t6, -0x758($t7)             # _frontEndScreens.next (0x8009f8a8)
+    lw    $t4, -0x75c($t7)             # _frontEndScreens.current (0x8009f8a4)
     lui   $t5, 0x800b
     ori   $t5, $t5, 0x8e28             # SELECT GAME TYPE
     xor   $t4, $t4, $t5
     bne   $t4, $zero, ripeti_fine
     andi  $t3, $t3, 1                  # SELECT
     beq   $t3, $zero, ripeti_fine
-    lui   $t3, 0x800a
-    lw    $t3, -0x9a4($t3)             # _engineScreens.next (0x8009f65c)
-    nop
+    lw    $t3, -0x9a4($t7)             # _engineScreens.next (0x8009f65c); M8-A8: nel delay slot, innocua se salta
+    lui   $t4, %hi(ripeti_dati)        # M8-A8: nel load delay slot, al posto del nop
     or    $t3, $t3, $t6                # nessun cambio di schermata in corso, né del motore né del menu
     bne   $t3, $zero, ripeti_fine
-    lui   $t4, %hi(ripeti_dati)
 # Riscrive la configurazione memorizzata, se c'è. Qui t0 vale ancora 0x8005a644.
     addiu $t4, $t4, %lo(ripeti_dati)
     lw    $t5, 0($t4)
-    nop
+    addiu $t4, $t4, 4                  # M8-A8: nel load delay slot, al posto del nop
     beq   $t5, $zero, ripeti_fine
     addiu $t5, $t0, 64
-    addiu $t4, $t4, 4
 ripeti_ripr:
     lw    $t6, 0($t4)
     addiu $t0, $t0, 4
@@ -99,6 +100,8 @@ ripeti_copia:
     sb    $t3, 8($t6)
     lui   $t1, %hi(sfida_bit)          # M8-A7 (D5): la mezza parola sfida_bit/alta_bit della conferma, a ripeti_dati+78
     lhu   $t1, %lo(sfida_bit)($t1)
+    addiu $t8, $zero, 0x28             # M8-A8: la copia porta _levelID 0x28 anche se la partita parte dal rientro
+    sh    $t8, 8($t4)                  # (0x29), così SELECT riparte da SELECT GAME TYPE come prima
     addiu $t8, $zero, 1
     sh    $t1, 10($t6)
     j     ripeti_fine

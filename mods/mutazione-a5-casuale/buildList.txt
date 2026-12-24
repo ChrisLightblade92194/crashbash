@@ -1,5 +1,5 @@
 // MUTAZIONE di controllo: M8-A5 fase 2, casuale/casuale.s azzera solo sfida_bit e alta_bit (sh). Sonda V5d1, atteso spareggio_bit 1 dopo la partita casuale.
-// Generata da r1-fixed (evidence/m8/a5f2/genera_mutazioni.py): stesse righe, percorsi ../r1-fixed/, salvo i file mutati.
+// Generata da r1-fixed (evidence/m8/a8/genera_mutazioni.py): stesse righe, percorsi ../r1-fixed/, salvo i file mutati.
 ntsc_u, exe, 0x8002ec70, 0x0, ../r1-fixed/base/marcatore.c
 ntsc_u, ball, 0x800bc518, 0x0, ../r1-fixed/b001/sequenza.s
 ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
@@ -79,6 +79,7 @@ ntsc_u, exe, 0x80036e7c, 0x0, ../r1-fixed/alta/alta.s
 ntsc_u, exe, 0x800346bc, 0x0, ../r1-fixed/alta/tabella.s
 ntsc_u, exe, 0x8001e018, 0x0, ../r1-fixed/alta/hookRegistra.s
 ntsc_u, exe, 0x8003f250, 0x0, ../r1-fixed/alta/tabellaDrain.s
+ntsc_u, exe, 0x800379b8, 0x0, ../r1-fixed/alta/tabellaSnow.s
 ntsc_u, exe, 0x80041f6c, 0x0, ../r1-fixed/spareggio/scelta.s
 ntsc_u, exe, 0x8003f25c, 0x0, ../r1-fixed/spareggio/riga.s
 ntsc_u, exe, 0x8004f6ec, 0x0, ../r1-fixed/spareggio/indice699.s
