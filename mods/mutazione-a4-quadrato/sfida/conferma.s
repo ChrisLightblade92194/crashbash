@@ -1,5 +1,6 @@
-# MUTAZIONE di controllo: M8-A4, sfida/conferma.s col quadrato sempre tenuto. Voci a4-senza-quadrato-mutazione e a4-ripensamento-mutazione, atteso 1.
-# M8-A4: conferma dell'arena in CHOOSE LEVEL col quadrato tenuto (scheda docs/superpowers/plans/2026-12-10-m8-a4-scheda.md).
+# MUTAZIONE di controllo: M8-A4 (mappa di A9): sfida/conferma.s con R1, il tasto del cristallo, sempre tenuto. Voci a4-senza-quadrato-mutazione e a4-ripensamento-mutazione, atteso 1.
+# M8-A4: conferma dell'arena in CHOOSE LEVEL col quadrato tenuto (da M8-A9 R1 per il cristallo, L1 per la gemma, R2 per
+# la variante alta, L2 per lo spareggio: sfida/sfidaSuono.s) (scheda docs/superpowers/plans/2026-12-10-m8-a4-scheda.md).
 # M8-A6: anche R1 tenuto a Jungle Bash (scheda docs/superpowers/plans/2026-12-13-m8-a6-scheda.md); i controlli dei tasti
 # e dell'arena passano a sfida_suono (sfida/sfidaSuono.s), che riceve la parola intera.
 # Aggancio: modulo 722, 0x800b7098 (sfida/hookConferma.s), la chiamata jal 0x800b5410 (schermata seguente) del ramo della
@@ -18,8 +19,8 @@ sfida_conferma:
     lui   $t0, 0x8005
     lw    $t1, 0x137c($t0)             # tasti tenuti, giocatore 1
     lui   $t0, 0x800a
+    ori   $t1, $t1, 0x0800             # MUTAZIONE: R1 sempre tenuto
     lhu   $t2, -0x1a24($t0)            # arena evidenziata (0x8009e5dc)
-    ori   $t1, $t1, 0x8000             # MUTAZIONE: quadrato sempre tenuto
     addu  $a1, $zero, $zero            # argomenti del suono
     addiu $a3, $zero, 0x1000
     j     sfida_suono
