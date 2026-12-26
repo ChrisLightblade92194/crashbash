@@ -10,7 +10,7 @@
 # partita casuale cambiano solo spareggio_bit, e la riga lo segue al frame dopo, anche nel menu dopo la partita
 # (livello 41), dove l'uscita dal front-end non passa.
 # Arriva da sfida_accendi (sfida/sfida.s) con t1 = _minigameMode (al più coi bit 0x80 e 0x40 cambiati) e prosegue
-# in ripeti_hook (ripeti/ripeti.s), che riscrive t5 e t6 prima di leggerli.
+# in regola_applica (regola/regolaApplica.s), che riscrive t5 e t6 prima di leggerli, e poi in ripeti_hook (ripeti/ripeti.s).
 # Sede: EXE, coda del blocco CD_initintr dopo alta/tabellaDrain.s (0x8003f25c-0x8003f29c, 64 byte, usati 52), provato
 # pieno di break nello studio D3 di M8-A7; equivalente PAL in pal-break-sedi. Usa solo t5 e t6.
 .set noreorder
@@ -29,5 +29,5 @@ spareggio_riga:
     and   $t6, $t6, $t5                # e con spareggio_bit acceso
     sll   $t6, $t6, 3                  # 8 oppure 0
     lui   $t5, 0x8005
-    j     ripeti_hook
+    j     regola_applica               # varianti di regolamento (regola/regolaApplica.s), poi ripeti_hook
     nop                                # MUTAZIONE: riga non scritta; delay slot, a ogni frame: _levelTable riga 0, partita normale (0x8004ddd2)

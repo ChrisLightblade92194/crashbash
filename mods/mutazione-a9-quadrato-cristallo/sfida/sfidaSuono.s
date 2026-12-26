@@ -8,7 +8,7 @@
 #             altrimenti 0. La maschera non ha il livello 15, quindi i due bit non si accendono insieme.
 #   alta_bit  = 1 con R2 (0x0200) a Jungle (0), Snow (2) o Drain Bash (3) di A6-A8 (prima R1), altrimenti 0.
 #   Nessuna scelta con un'arena dal 32 in su (srlv usa solo 5 bit).
-# Il quadrato non fa più niente in CHOOSE LEVEL: resta libero per varianti future.
+# Il quadrato sceglie le varianti di regolamento in regola/regolaScelta.s (bit 0 di sfida_bit).
 # Scrive i due byte con una sola mezza parola in sfida_suono_fine (sfida/sfida.s), poi sfida_spareggio
 # (spareggio/scelta.s, spareggio_bit con L2 su Jungle Bash) e sfida_suono2 (sfida/sfidaSuono2.s), che suona 0x396 se
 # almeno uno dei tre byte è acceso, con gli stessi argomenti dello sblocco col cerchio (sblocco/sblocco.s).

@@ -23,5 +23,5 @@ sfida_spareggio:
     and   $t3, $t3, $t4                # spareggio_bit: 1 o 0
     lui   $t0, %hi(spareggio_bit)
     sb    $t3, %lo(spareggio_bit)($t0)
-    j     sfida_suono2
+    j     regola_scelta                # varianti di regolamento (regola/regolaScelta.s), poi sfida_suono2
     or    $t1, $t1, $t3

@@ -21,7 +21,7 @@ sfida_spareggio:
     xori  $t3, $t3, 0x0100
     sltiu $t3, $t3, 1                  # 1 solo con L2 senza R2
     and   $t3, $t3, $t4                # spareggio_bit: 1 o 0
-    beq   $t3, $zero, sfida_suono2     # MUTAZIONE: con 0 spareggio_bit resta com'era
+    beq   $t3, $zero, regola_scelta    # MUTAZIONE: con 0 spareggio_bit resta com'era
     lui   $t0, %hi(spareggio_bit)
-    j     sfida_suono2
+    j     regola_scelta
     sb    $t3, %lo(spareggio_bit)($t0)

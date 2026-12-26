@@ -1,4 +1,4 @@
-# M8, varianti di regolamento, lotto 1: applica la variante scelta col quadrato (regola/regolaScelta.s).
+# M8, varianti di regolamento, lotti 1 e 2: applica la variante scelta col quadrato (regola/regolaScelta.s).
 # Nota docs/notes/m8-varianti-regolamento.md §2.3 e §3.
 # Gira a ogni frame della schermata di gioco: arriva da spareggio_riga (spareggio/riga.s) con t1 = _minigameMode e prosegue
 # in ripeti_hook (ripeti/ripeti.s), che riscrive t4-t7 prima di leggerli. Non aggiunge nulla al caricamento.
@@ -51,7 +51,19 @@ regola_tab:
     .byte 0                                    # 0 Jungle Bash
     .byte (regola_tnt - regola_voci) / 4       # 1 Space Bash: TNT letale
     .byte (regola_calci - regola_voci) / 4     # 2 Snow Bash: Solo calci
-    .fill 39, 1, 0                             # 3-41
+    .fill 8, 1, 0                              # 3-10
+    .byte (regola_colpo - regola_voci) / 4     # 11 Pogo-a-Gogo: Il colpo migliore
+    .fill 6, 1, 0                              # 12-17
+    .rept 4
+    .byte (regola_appigli - regola_voci) / 4     # 18-21 Polar Push: Niente appigli
+    .endr
+    .byte 0                                    # 22
+    .rept 4
+    .byte (regola_sprint - regola_voci) / 4     # 23-26 Crash Dash: Sprint
+    .endr
+    .fill 2, 1, 0                              # 27-28
+    .byte (regola_terremoto - regola_voci) / 4 # 29 Mallet Mash: Terremoto
+    .fill 12, 1, 0                             # 30-41
     .balign 4
 
 .global regola_voci
@@ -66,4 +78,16 @@ regola_tnt:                            # la TNT usa la riga 7 dei danni, che in 
 regola_calci:                          # la richiesta di raccogliere risponde no; la CPU calcia invece di raccogliere
     .word 0x8009d738, 0x8008671c       # puntatore scritto dal setup della voce 728, rimesso da 0x80083550
     .word 0x800b5bdc, 0x34428000       # modulo 728
+    .word 0
+regola_sprint:                         # 5 giri invece di 10
+    .word 0x800c0488, 0x24030005
+    .word 0
+regola_appigli:                        # chi scivola oltre il bordo non si riaggrappa
+    .word 0x800d02c0, 0x28427fff
+    .word 0
+regola_terremoto:                      # ogni martellata stordisce i vicini
+    .word 0x800b79d0, 0x10000013
+    .word 0
+regola_colpo:                          # vale solo l'incasso più grande
+    .word 0x800b79e4, 0x24020001
     .word 0
