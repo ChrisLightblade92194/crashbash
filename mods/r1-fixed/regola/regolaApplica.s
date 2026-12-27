@@ -6,7 +6,7 @@
 # col bit 0 di sfida_bit acceso, sui livelli che hanno un indice in regola_tab. In ogni altro caso si applica l'elenco 0,
 # che rimette le parole originali del motore: il modulo del minigioco si ricarica dal disco, il motore no.
 # Scrive una parola solo se è diversa, per non riscrivere istruzioni a ogni frame.
-# Sede: EXE, FUN_80012bc8 (0x80012bc8-0x80012cd4, 268 byte), riserva generale; prova dei break in prova-sedi-regole.
+# Sede: EXE, FUN_80012bc8 (0x80012bc8-0x80012cd4, 268 byte, usati 244), riserva generale; prova dei break in prova-sedi-regole.
 .set noreorder
 .set noat
 
@@ -51,13 +51,7 @@ regola_tab:
     .byte 0                                    # 0 Jungle Bash
     .byte (regola_tnt - regola_voci) / 4       # 1 Space Bash: TNT letale
     .byte (regola_calci - regola_voci) / 4     # 2 Snow Bash: Solo calci
-    .fill 8, 1, 0                              # 3-10
-    .byte (regola_colpo - regola_voci) / 4     # 11 Pogo-a-Gogo: Il colpo migliore
-    .fill 6, 1, 0                              # 12-17
-    .rept 4
-    .byte (regola_appigli - regola_voci) / 4     # 18-21 Polar Push: Niente appigli
-    .endr
-    .byte 0                                    # 22
+    .fill 20, 1, 0                             # 3-22 (Pogo-a-Gogo 11 e Polar Push 18-21: tolte il 2026-12-27)
     .rept 4
     .byte (regola_sprint - regola_voci) / 4     # 23-26 Crash Dash: Sprint
     .endr
@@ -82,12 +76,6 @@ regola_calci:                          # la richiesta di raccogliere risponde no
 regola_sprint:                         # 5 giri invece di 10
     .word 0x800c0488, 0x24030005
     .word 0
-regola_appigli:                        # chi scivola oltre il bordo non si riaggrappa
-    .word 0x800d02c0, 0x28427fff
-    .word 0
 regola_terremoto:                      # ogni martellata stordisce i vicini
     .word 0x800b79d0, 0x10000013
-    .word 0
-regola_colpo:                          # vale solo l'incasso più grande
-    .word 0x800b79e4, 0x24020001
     .word 0
