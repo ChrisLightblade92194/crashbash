@@ -1,5 +1,5 @@
 // MUTAZIONE di controllo: M8-A6, alta/alta.s senza il controllo di Battle. Voci a6-torneo e a7-altro-modo, atteso 1.
-// Generata da r1-fixed (evidence/m8/regole/genera_mutazioni.py): stesse righe, percorsi ../r1-fixed/, salvo i file mutati.
+// Generata da r1-fixed (evidence/m8/a10/f2/genera_mutazioni.py): stesse righe, percorsi ../r1-fixed/, salvo i file mutati.
 ntsc_u, exe, 0x8002ec70, 0x0, ../r1-fixed/base/marcatore.c
 ntsc_u, ball, 0x800bc518, 0x0, ../r1-fixed/b001/sequenza.s
 ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
@@ -87,3 +87,11 @@ ntsc_u, exe, 0x8002fb74, 0x0, ../r1-fixed/regola/regolaScelta.s
 ntsc_u, exe, 0x80012bc8, 0x0, ../r1-fixed/regola/regolaApplica.s
 ntsc_u, exe, 0x8004f6ec, 0x0, ../r1-fixed/spareggio/indice699.s
 ntsc_u noreload, tex130, 0x80000000, 0x28ff000, ../r1-fixed/output/mdl699.bin
+ntsc_u, exe, 0x80040150, 0x0, ../r1-fixed/sfida/ammissione.s
+ntsc_u, engine, 0x80082b38, 0x0, ../r1-fixed/coppe/nullo.s
+ntsc_u, ovl728, 0x800b9280, 0x0, ../r1-fixed/cristallo/crate0.s
+ntsc_u, ovl728, 0x800bb314, 0x0, ../r1-fixed/cristallo/crate2.s
+ntsc_u, ovl728, 0x800bcdf0, 0x0, ../r1-fixed/cristallo/crate3.s
+ntsc_u, ovl728, 0x800bdde0, 0x0, ../r1-fixed/cristallo/crate1.s
+ntsc_u, ball, 0x800bc3c4, 0x0, ../r1-fixed/cristallo/beach.s
+ntsc_u, ovl723, 0x800c40e0, 0x0, ../r1-fixed/cristallo/dash.s

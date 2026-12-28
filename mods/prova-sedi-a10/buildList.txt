@@ -1,0 +1,3 @@
+// Prova dinamica della sede della tabella di ammissione di M8-A10: 0x80040150-0x80040184 (52 B), piena di break (0x0000000d).
+// Se il gioco esegue o riscrive il blocco, la suite di base non dà 0.
+ntsc_u, exe, 0x80040150, 0x0, break_80040150.s
