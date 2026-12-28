@@ -9,7 +9,8 @@ l'SHA-256 degli otto file contro RIFERIMENTI di `../set-ctr-4/genera_set.py`. Ne
 controllo fallisce. Le voci 130, 131 e 731 (podio 3D, miniature e ritratti HUD dai PNG approvati in PNG_CTR) non hanno un
 riferimento: i tetti di settore (130 ≤ 62, 131 ≤ 136, 731 ≤ 23) si controllano in `genera_p4`. Le coppie di P4-3
 (S2-3) vengono da `binari_p43(..., "ctr")`: tetti di settore e, per Fake Crash, SHA in `SHA_D5_CTR`. Le coppie
-dei mezzi (S2-4 parti (a), (b) e (b2), solo le celle di `CELLE_P44_CTR`) vengono da `binari_p44(..., "ctr")`,
+dei mezzi (S2-4, celle di `CELLE_P44_CTR` e, per Fake Crash, `CELLE_D5_CTR` con gli SHA in `SHA_D5_MEZZI_CTR`; tre voci
+dell'orso crescono dentro i loro settori, `CRESCITE_CTR` e indice/) vengono da `binari_p44(..., "ctr")`,
 quelle con attrezzo (S2-5, `CELLE_P45_CTR` e, per Fake Crash, `CELLE_D5_P45_CTR` con gli SHA in
 `SHA_D5_ATTREZZI_CTR`) da `binari_p45(..., "ctr")`.
 p4/ è ignorata da Git.
