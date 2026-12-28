@@ -52,13 +52,14 @@ stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_
   --senza-2d scrive solo il podio 3D (nessuna 731, nessuna miniatura). I PNG di ctr si cercano in
   2026-12-09-m8-ritratti-stretti/uscita sotto la cartella di lavoro, se non si passa --png.
 - --mutazione-insieme FAMIGLIE: le coppie di crate2, warp, tank e ball in mutazione-s2-3/, quelle dei
-  mezzi race, splash, dino, polar e polar2 (solo i posti di CELLE_P44_CTR) in mutazione-s2-4/, oppure quelle
+  mezzi race, splash, dino, polar e polar2 (posti di CELLE_P44_CTR e CELLE_D5_CTR) in mutazione-s2-4/, oppure quelle
   degli attrezzi pogo, kegs e mallet (posti di CELLE_P45_CTR e CELLE_D5_P45_CTR) in mutazione-s2-5/, con le righe di
   prova-s2/buildList.txt.
 In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR); quello dei mezzi
-di CELLE_D5_CTR pure (S2-4 parte (c), SHA in SHA_D5_MEZZI_CTR). Gli altri posti 2 dei mezzi (polar e polar2) sono
-rinviati a un lotto a parte. Gli attrezzi hanno i posti 4, 6 e 8 dal montatore (CELLE_P45_CTR) e il posto 2 da
-tools/fake_crash_d5.py (CELLE_D5_P45_CTR, SHA in SHA_D5_ATTREZZI_CTR).
+di CELLE_D5_CTR pure (S2-4 parte (c), SHA in SHA_D5_MEZZI_CTR), polar e polar2 compresi: lì tre file superano in
+byte la voce del disco, ma non i suoi settori (CRESCITE_CTR), e la mod ne scrive la dimensione nell'indice. Gli
+attrezzi hanno i posti 4, 6 e 8 dal montatore (CELLE_P45_CTR) e il posto 2 da tools/fake_crash_d5.py
+(CELLE_D5_P45_CTR, SHA in SHA_D5_ATTREZZI_CTR).
 """
 
 import argparse
@@ -319,11 +320,14 @@ SHA_D5_CTR = {
     "ball": ("62d07c19e81d176719cf87d3c1c6d6573eeaccd99d6192495daf41d999a19997", "9789c0ae014223aade8afcad67b8e16a1aa2a8a2ed3f206069fccc843cd547d5"),
 }
 # M8-S2-4 parte (c): Fake Crash al posto 2 dei mezzi di ctr col metodo D5 (`fake_crash_d5.coppia_mezzo`), scelte
-# del cancello del compito 9 (2026-12-22). SHA-256 dei contenuti prima del completamento: (tex, mdl).
+# del cancello del compito 9 (2026-12-22), e di polar e polar2 (`coppia_orso`, 2026-12-27). SHA-256 dei contenuti
+# prima del completamento: (tex, mdl).
 SHA_D5_MEZZI_CTR = {
     "race": ("b662e76ffd066810a46eadeb239ff839551cd8a71457ef4aeca140a0fd249a43", "81861eaa9fe92552a81f0e44bc1ab5ccafc0a73922085265e97ab389f7b36522"),
     "splash": ("c3c7123dc01054b8ffbb2bf8fa9f75e8948f27fcaa272664c95afa223de270c5", "b20709ea726a055491b96494c85d7f2d02e207a7cfcec5e1e99b57abb5450a50"),
     "dino": ("52b981e2b9be2bbd661bf2773a05171b015dfea6143b1b44089e88d862c43e29", "20f5358152faccd20196446556d419cc1dd9dda6e6065c1f6501ef2460d46c48"),
+    "polar": ("7003e4ebe85a0157b9a59939e5d07f2993b6ef55f06a19f8d9f121799d40a120", "5f9a0d02ae8a671951800b93347982fa74a74056f325b1196f3e20b36f2906ed"),
+    "polar2": ("2cae08b8b5c14db038890139341e6538d1e9b58281a2fad541de247f228397c9", "434e4193cd5384a413e186b5ee417ae7bbd85de3d4ca782a533f34d1678c1955"),
 }
 # M8-S2-5: Fake Crash al posto 2 degli attrezzi di ctr col metodo D5 (`fake_crash_d5.coppia_attrezzo`), chiesto dal
 # proprietario il 2026-12-23. SHA-256 dei contenuti prima del completamento: (tex, mdl).
@@ -360,7 +364,11 @@ CELLE_P44_CTR = (
     ("race", 6),
 )
 # M8-S2-4 parte (c): le celle del posto 2 (Fake Crash) che ctr scrive con fake_crash_d5, non col montatore.
-CELLE_D5_CTR = (("race", 2), ("splash", 2), ("dino", 2))
+CELLE_D5_CTR = (("race", 2), ("splash", 2), ("dino", 2), ("polar", 2), ("polar2", 2))
+# M8-S2-4, coda: voci del DAT che in ctr crescono in byte dentro i loro settori -> lunghezza nuova. La mod deve scriverla
+# nell'indice del DAT con indice/indice<voce>.s (tools/build.py rifiuta la build se manca o se è diversa).
+CRESCITE_CTR = {923: 5112, 924: 113860, 956: 113728}
+MARGINE_HEAP = 0x18  # intestazione del blocco dell'heap: l'ultimo settore non si riempie del tutto
 # M8-S2-5: gli attrezzi di ctr che il montatore monta (posti 4, 6 e 8) e quelli del posto 2 (Fake Crash), che ctr
 # scrive con fake_crash_d5.
 CELLE_P45_CTR = tuple((famiglia, posto) for famiglia in FAMIGLIE_P45 for posto in (4, 6, 8))
@@ -446,6 +454,15 @@ def completa(dati: bytes, dimensione: int, nome: str) -> bytes:
     if len(dati) > dimensione:
         raise SystemExit(f"{nome}: {len(dati)} byte, la voce ne ha {dimensione}")
     return dati + bytes(dimensione - len(dati))
+
+
+def cresci(dati: bytes, voce: int, tetto: int, nome: str) -> bytes:
+    """I dati di una voce di CRESCITE_CTR: scritti interi, senza riempimento, entro i `tetto` settori della voce."""
+    if len(dati) != CRESCITE_CTR[voce]:
+        raise SystemExit(f"{nome}: {len(dati)} byte, attesi {CRESCITE_CTR[voce]} da CRESCITE_CTR")
+    if len(dati) > tetto * SETTORE - MARGINE_HEAP:
+        raise SystemExit(f"{nome}: {len(dati)} byte, tetto {tetto * SETTORE - MARGINE_HEAP}")
+    return dati
 
 
 def completa_a_settore(dati: bytes, dimensione: int, nome: str) -> bytes:
@@ -783,14 +800,17 @@ def binari_p44(
                 )
             except Exception as exc:
                 raise SystemExit(f"{famiglia} personaggio {personaggio}: {type(exc).__name__}: {exc}") from exc
-        for nome, dati, tetto, dimensione in (
-            (f"tex{slot.voce_tex}.bin", uscita_tex, slot.settori_tex, voce_tex.dimensione),
-            (f"mdl{slot.voce_mdl}.bin", uscita_mdl, slot.settori_mdl, voce_mdl.dimensione),
+        for nome, dati, tetto, dimensione, indice in (
+            (f"tex{slot.voce_tex}.bin", uscita_tex, slot.settori_tex, voce_tex.dimensione, slot.voce_tex),
+            (f"mdl{slot.voce_mdl}.bin", uscita_mdl, slot.settori_mdl, voce_mdl.dimensione, slot.voce_mdl),
         ):
             if settori(len(dati)) > tetto:
                 raise SystemExit(f"{nome}: {settori(len(dati))} settori, tetto {tetto} ({len(dati)} byte)")
             # In partita queste famiglie leggono il .mdl intero, coda compresa.
-            scritto = completa(dati, dimensione, nome)
+            if insieme == "ctr" and indice in CRESCITE_CTR:
+                scritto = cresci(dati, indice, tetto, nome)
+            else:
+                scritto = completa(dati, dimensione, nome)
             if settori(len(scritto)) > tetto:
                 raise SystemExit(f"{nome}: il file completato ha {settori(len(scritto))} settori, tetto {tetto}")
             file[nome] = scritto
@@ -928,6 +948,25 @@ def righe_insieme(testo: str, famiglie: tuple[str, ...], insieme: str = "boss") 
         if riga.rsplit(",", 1)[-1].strip() in tenute:
             righe.append(riga)
     return righe
+
+
+def righe_indice(testo: str, famiglie: tuple[str, ...], insieme: str = "boss") -> list[str]:
+    """Righe di prova-s2 che scrivono nell'indice del DAT le dimensioni delle voci cresciute delle famiglie, con il
+    percorso visto dalla mod di mutazione."""
+    if insieme == "boss":
+        return []
+    nomi = set().union(*(nomi_famiglia(famiglia, insieme) for famiglia in famiglie))
+    attese = {f"indice/indice{v}.s" for v in CRESCITE_CTR if nomi & {f"p4/tex{v}.bin", f"p4/mdl{v}.bin"}}
+    righe = {}
+    for riga in testo.splitlines():
+        if riga.startswith("//") or not riga.strip():
+            continue
+        testa, sorgente = (parte.strip() for parte in riga.rsplit(",", 1))
+        if sorgente in attese:
+            righe[sorgente] = f"{testa}, ../prova-s2/{sorgente}"
+    if set(righe) != attese:
+        raise SystemExit(f"mutazione a insieme: righe dell'indice assenti per {sorted(attese - set(righe))}")
+    return list(righe.values())
 
 
 def _lotto_insieme(famiglie: tuple[str, ...]) -> tuple[str, str]:
@@ -1121,8 +1160,10 @@ def main(argv: list[str]) -> int:
             for famiglia in famiglie_insieme:
                 tenuti |= {nome.removeprefix("p4/") for nome in nomi_famiglia(famiglia, opzioni.insieme)}
             file = {nome: dati for nome, dati in file.items() if nome in tenuti}
-            righe = righe_insieme(lista.read_text(encoding="utf-8"), famiglie_insieme, opzioni.insieme)
+            testo_lista = lista.read_text(encoding="utf-8")
+            righe = righe_insieme(testo_lista, famiglie_insieme, opzioni.insieme)
             controlla_uscita_insieme(righe, file, famiglie_insieme, opzioni.insieme)
+            righe += righe_indice(testo_lista, famiglie_insieme, opzioni.insieme)
             mod = CARTELLA.parent / cartella_mod
             pubblica(mod / "p4", file)
             scrivi_build_insieme(famiglie_insieme, righe, mod / "buildList.txt", opzioni.insieme)
