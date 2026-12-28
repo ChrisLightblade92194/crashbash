@@ -5,3 +5,5 @@ Mutazioni di controllo di M8-S2-4 (set `ctr`, mezzi). Ogni mutazione contiene so
 `p4/` e `buildList.txt` si generano con `python -I ../prova-p4/genera_p4.py --set ctr --mutazione-insieme <famiglie>` e sono ignorati da Git. Ogni lancio sovrascrive il precedente. Insiemi complementari: `race dino` e `splash` (parte (a)), `polar` e `polar2` (parte (b): le voci di Polar Push pescano da `polar` o da `polar2` secondo il numero di giocatori, quindi ciascuna famiglia si prova da sola).
 
 Con `polar` e `polar2` le righe comprendono quelle dell'indice del DAT delle voci cresciute, prese da `../prova-s2/indice/`.
+
+Con una sola famiglia dell'orso la suite del repository esce con 2 invece di dare 0: gli intervalli dichiarati arrivano alla dimensione cresciuta, ma le voci della famiglia assente sono quelle originali, più corte. Per avere il verdetto serve una copia di lavoro della suite con quegli estremi portati alla dimensione originale (923 `0x12e8`, 924 e 956 `0x1b8a0`).
