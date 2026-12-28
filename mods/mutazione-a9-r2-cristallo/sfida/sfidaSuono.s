@@ -22,14 +22,14 @@
 sfida_suono:
     srl   $t0, $t1, 2                  # MUTAZIONE: R2 (0x0200) a 0x80
     srl   $t4, $t0, 1
-    and   $t4, $t4, $t0                # bit 0x40 acceso solo con L1 e R1 insieme
+    and   $t4, $t4, $t0
+    andi  $t4, $t4, 0x0040             # bit 0x40 acceso solo con L1 e R1 insieme (senza andi, anche R1 col triangolo)
     xor   $t0, $t0, $t4                # che spengono L1: vale il cristallo
     lui   $t4, %hi(ammissione)
     addu  $t4, $t4, $t2
-    lbu   $t4, %lo(ammissione)($t4)
     lui   $t3, 0x8006
     lbu   $t3, -0x598e($t3)            # flag CPU del posto 3 (0x8005a672)
-    nop
+    lbu   $t4, %lo(ammissione)($t4)    # riempie il ritardo di t3
     bne   $t3, $zero, sfida_suono_bit  # uno o due umani: 0x80 e 0x40 della tabella
     ori   $t3, $zero, 0x0d00           # delay slot, alta: Jungle (0), Snow (2) e Drain (3), già al bit 8
     sll   $t4, $t4, 2                  # tre o quattro umani: 0x20 e 0x10 al posto di 0x80 e 0x40

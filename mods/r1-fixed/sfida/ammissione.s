@@ -1,10 +1,10 @@
-# M8-A10: livelli e giocatori ammessi alla sfida (cristallo e gemma) in Battle, un byte per livello (0-41).
+# M8-A10: livelli e giocatori ammessi alla sfida (cristallo e gemma) in Battle, un byte per livello (0-44).
 # Decisioni del proprietario del 2026-12-27: docs/superpowers/plans/2026-12-26-m8-a10-scheda.md §0 e docs/tasti-nascosti.md.
 #   0x80 cristallo, 0x40 gemma: ammessi col giocatore 1 da solo contro le CPU o con la coppia 1 e 2 in squadra contro due CPU.
 #   0x20 cristallo, 0x10 gemma: ammessi con qualsiasi numero di umani, ognuno per sé.
 # Lettori: sfida/livello.s (a ogni frame, decide) e sfida/sfidaSuono.s (alla conferma, quando le squadre non sono ancora scelte).
-# I boss (4, 9, 22, 31, 32) e i livelli non giocabili valgono 0. Oltre il 41 nessun livello esiste.
-# Sede: EXE, blocco _spu_FgetRXXa della riserva generale (0x80040150-0x80040184, 52 byte, usati 42), provato pieno di break
+# I boss (4, 9, 22, 31, 32) e i livelli non giocabili valgono 0. Il 44 è l'ultimo livello del gioco.
+# Sede: EXE, blocco _spu_FgetRXXa della riserva generale (0x80040150-0x80040184, 52 byte, usati 45), provato pieno di break
 # (prova-sedi-a10, suite di base).
 .global ammissione
 ammissione:
@@ -18,4 +18,4 @@ ammissione:
     .byte 0xf0                              # 28 Dragon Drop
     .byte 0xd0                              # 29 Mallet Mash
     .byte 0xd0                              # 30 Keg Kaboom
-    .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0   # 31-41
+    .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0   # 31-44
