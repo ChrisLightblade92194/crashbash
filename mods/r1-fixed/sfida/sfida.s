@@ -9,7 +9,7 @@
 # Aggancio: ingresso di FrontEnd_CheckLeave (0x8008efd4, voce 991), sfida/hookCheckLeave.s; finisce in spareggio_riga
 # (spareggio/riga.s) e poi in ripeti_hook (ripeti/ripeti.s), che riesegue la seconda istruzione sostituita.
 # Fuori da Battle riscrive il valore letto. In Battle spegne 0x80 e 0x40 e accende i bit di sfida_bit validi per il
-# livello scelto (0x8009e5dc): 0x80 solo a Beach Ball, 0x40 solo sui 23 livelli. Il controllo per bit sta in
+# livello scelto (0x8009e5dc) e per i giocatori (M8-A10, tabella in sfida/ammissione.s). Il controllo sta in
 # sfida_livello (sfida/livello.s), perché qui non c'è più spazio.
 # Usa t0-t3 e, in sfida_livello, t5 e t6, che spareggio_riga e ripeti_hook riscrivono prima di leggerli.
 .set noreorder
@@ -29,6 +29,7 @@ sfida_accendi:
 .global sfida_or
 sfida_or:
     or    $t1, $t1, $t2                # t1 senza 0x80 e 0x40, t2 col solo bit valido
+.global sfida_fine
 sfida_fine:
     j     spareggio_riga               # M8-A5: riga 0 della _levelTable (spareggio/riga.s), poi ripeti_hook
     sh    $t1, -0x59ba($t0)            # fuori da Battle riscrive il valore letto
@@ -38,7 +39,7 @@ sfida_fine:
                                        # M8-A5, riscrive la parola intera; la partita casuale la azzera
 .global sfida_bit
 sfida_bit:
-    .byte 0x00                         # M8-A4: 0 all'accensione; 0x80 con R1 a Beach Ball, da M8-A9 0x40 con L1 sui 23 livelli
+    .byte 0x00                         # M8-A4: 0 all'accensione; 0x80 cristallo con R1, 0x40 gemma con L1 (sfida/sfidaSuono.s)
 .global alta_bit
 alta_bit:
     .byte 0x00                         # M8-A6/A7/A8: 1 con R2 (da M8-A9; prima R1) alla conferma di Jungle, Snow o Drain Bash

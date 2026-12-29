@@ -1,13 +1,14 @@
 # MUTAZIONE di controllo: M8-A8 (codice di A9), sfida/sfidaSuono.s con la guardia di A7 (livello 0 o 3, maschera 0x0900): su Snow niente alta_bit né suono. Voce V3b (sonda a8-livello-snow), atteso alta_bit 0 e nessun 0x396.
 # M8-A4: suono della scelta di una regola o variante, seguito della conferma (sfida/conferma.s), poi la schermata seguente.
-# Con t1 = tasti tenuti del giocatore 1 e t2 = arena evidenziata, a ogni conferma riscrive sfida_bit e alta_bit
-# (sfida/sfida.s). Mappa dei tasti di M8-A9 (decisione del proprietario del 2026-12-24, scheda
-# docs/superpowers/plans/2026-12-24-m8-a9-scheda.md):
-#   sfida_bit = 0x80 con R1 (0x0800) a Beach Ball (15), cristallo di A2/A4 (prima col quadrato);
-#             = 0x40 con L1 (0x0400) sui 23 livelli simmetrici (maschera 0x77BC3DEF), gemma di A9;
-#             altrimenti 0. La maschera non ha il livello 15, quindi i due bit non si accendono insieme.
-#   alta_bit  = 1 con R2 (0x0200) a Jungle (0), Snow (2) o Drain Bash (3) di A6-A8 (prima R1), altrimenti 0.
-#   Nessuna scelta con un'arena dal 32 in su (srlv usa solo 5 bit).
+# Con t1 = tasti tenuti del giocatore 1 (0 con un'arena dal 32 in su) e t2 = arena evidenziata, a ogni conferma riscrive sfida_bit
+# e alta_bit (sfida/sfida.s). Mappa dei tasti di M8-A9 e M8-A10 (docs/tasti-nascosti.md):
+#   sfida_bit = 0x80 con R1 (0x0800), cristallo; 0x40 con L1 (0x0400), gemma; con L1 e R1 insieme il cristallo (D4 di A10).
+#             Vale solo se la tabella ammissione (sfida/ammissione.s) lo ammette. Col posto 3 umano (tre o quattro umani) la
+#             coppia 1 e 2 contro due CPU è impossibile: valgono solo i bit «ognuno per sé» (0x20 e 0x10).
+#             Le squadre si scelgono dopo CHOOSE LEVEL: il controllo completo è in sfida/livello.s, a ogni frame. Per questo il
+#             suono può partire per una sfida che poi non vale (due umani ognuno per sé dove è ammessa solo la coppia, oppure
+#             uno, tre o quattro umani che poi scelgono le squadre).
+#   alta_bit  = 1 con R2 (0x0200) a Jungle (0), Snow (2) o Drain Bash (3) di A6-A8, altrimenti 0.
 # Il quadrato sceglie le varianti di regolamento in regola/regolaScelta.s (bit 0 di sfida_bit).
 # Scrive i due byte con una sola mezza parola in sfida_suono_fine (sfida/sfida.s), poi sfida_spareggio
 # (spareggio/scelta.s, spareggio_bit con L2 su Jungle Bash) e sfida_suono2 (sfida/sfidaSuono2.s), che suona 0x396 se
@@ -19,21 +20,22 @@
 .set noat
 .global sfida_suono
 sfida_suono:
-    sltiu $t0, $t2, 32
-    subu  $t0, $zero, $t0              # -1 sotto 32, altrimenti 0
-    and   $t1, $t1, $t0                # tasti validi solo con arene < 32
     srl   $t0, $t1, 4                  # L1 a 0x40, R1 a 0x80
-    xori  $t4, $t2, 15
-    sltiu $t4, $t4, 1
-    sll   $t4, $t4, 7                  # 0x80 a Beach Ball
-    lui   $t3, 0x77bc
-    ori   $t3, $t3, 0x3def             # D1: i 23 livelli della gemma
-    srlv  $t3, $t3, $t2
-    andi  $t3, $t3, 1
-    sll   $t3, $t3, 6                  # 0x40 sui 23 livelli
-    or    $t4, $t4, $t3
-    and   $t4, $t4, $t0                # sfida_bit: 0x80, 0x40 o 0
+    srl   $t4, $t0, 1
+    and   $t4, $t4, $t0
+    andi  $t4, $t4, 0x0040             # bit 0x40 acceso solo con L1 e R1 insieme (senza andi, anche R1 col triangolo)
+    xor   $t0, $t0, $t4                # che spengono L1: vale il cristallo
+    lui   $t4, %hi(ammissione)
+    addu  $t4, $t4, $t2
+    lui   $t3, 0x8006
+    lbu   $t3, -0x598e($t3)            # flag CPU del posto 3 (0x8005a672)
+    lbu   $t4, %lo(ammissione)($t4)    # riempie il ritardo di t3
+    bne   $t3, $zero, sfida_suono_bit  # uno o due umani: 0x80 e 0x40 della tabella
     ori   $t3, $zero, 0x0900           # MUTAZIONE: guardia di A7, Jungle (0) e Drain (3)
+    sll   $t4, $t4, 2                  # tre o quattro umani: 0x20 e 0x10 al posto di 0x80 e 0x40
+sfida_suono_bit:
+    and   $t4, $t4, $t0
+    andi  $t4, $t4, 0x00c0             # sfida_bit: 0x80, 0x40 o 0
     srlv  $t3, $t3, $t2
     srl   $t0, $t1, 1                  # R2 (0x0200) al bit 8
     j     sfida_suono_fine             # sfida/sfida.s: scrive sfida_bit e alta_bit
