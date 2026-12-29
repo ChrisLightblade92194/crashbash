@@ -1,5 +1,5 @@
 // M8 B3-1: Komodo Moe al posto di Rilla Roo (personaggio 8) in Crate Crush, con braccia che si piegano al gomito.
-// Record 0 (mesh 0) della voce 780 e texture della voce 779, decimati, con le pose di Rilla.
+// Record 58 (mesh 0) della voce 780 e texture della voce 779, decimati, con le pose di Rilla.
 // Sostituzione a soli dati: voce 977 (.tex, 2440 byte) e voce 978 (.mdl, 227114 byte con gli zeri in coda), intere.
 // disc.json ha le sezioni tex977 e mdl978: delta 0. moe/ si genera con genera_moe.py.
 ntsc_u noreload, tex977, 0x80000000, 0x0, moe/tex977.bin
