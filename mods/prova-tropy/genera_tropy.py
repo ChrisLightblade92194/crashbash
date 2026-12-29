@@ -19,7 +19,7 @@ from pathlib import Path
 CARTELLA = Path(__file__).resolve().parent
 
 TEX_SHA256 = "250d4bce6036a9983e8ea60858e0e83cc09950a83f400ab16f732ded67c57edc"
-MDL_SHA256 = "e75ac2f9ba8e551bda4b52db9d1ee70f094f4407b71020fa8c1ffa04e905d41b"
+MDL_SHA256 = "10a74a141445b92d877ea309f8e680f7f804bb69ac7b8ccd93dfbbdfeaf4d785"
 DIMENSIONE_983 = 2080
 DIMENSIONE_984 = 206126
 
