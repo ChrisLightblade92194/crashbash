@@ -117,7 +117,7 @@ ntsc_u, exe, 0x80012bc8, 0x0, regola/regolaApplica.s
 // Voce 699 (arena dello spareggio, anche nell'Adventure, D2) a croce a gradoni chiusi: output/mdl699.bin generato da tools/build.py (scrivi_spareggio) con tools/spareggio_a5.py dal DAT originale; la dimensione nuova nell'indice del DAT nell'EXE. Voce 699 a DAT 0x03551800: sezione tex130 (indirizzo 0x80000000 = DAT 0x00c52800) con delta +0x28ff000.
 ntsc_u, exe, 0x8004f6ec, 0x0, spareggio/indice699.s
 ntsc_u noreload, tex130, 0x80000000, 0x28ff000, output/mdl699.bin
-// M8-A10: cristallo (R1) sui 28 livelli non boss e gemma (L1) anche a Ballistix e Ring Ding, con l'ammissione per umani e squadre (scheda docs/superpowers/plans/2026-12-26-m8-a10-scheda.md §0, nota docs/notes/m8-a10-cristallo-in-battle.md «Fase 2»). Tabella in _spu_FgetRXXa (0x80040150, 42/52), provato pieno di break (prova-sedi-a10); la leggono sfida/sfidaSuono.s e sfida/livello.s, riscritti nelle stesse sedi.
+// M8-A10: cristallo (R1) sui 28 livelli non boss e gemma (L1) anche a Ballistix e Ring Ding, con l'ammissione per umani e squadre (scheda docs/superpowers/plans/2026-12-26-m8-a10-scheda.md §0, nota docs/notes/m8-a10-cristallo-in-battle.md «Fase 2»). Tabella in _spu_FgetRXXa (0x80040150, 45/52), provato pieno di break (prova-sedi-a10); la leggono sfida/sfidaSuono.s e sfida/livello.s, riscritti nelle stesse sedi.
 ntsc_u, exe, 0x80040150, 0x0, sfida/ammissione.s
 // M8-A10 (D8): il round nullo con gemma o cristallo in Battle non azzera più le coppe; sul posto nel motore (voce 991).
 ntsc_u, engine, 0x80082b38, 0x0, coppe/nullo.s
