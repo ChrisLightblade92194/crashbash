@@ -1,5 +1,5 @@
 // MUTAZIONE di controllo: M8-A5 fase 2 (mappa di A9), spareggio/scelta.s con L2 sempre tenuto e R2 mai (tasti letti = 0x0100). Voci a5f2-jungle-freddo (V5a) e a5f2-ritorno-freddo (V5c), atteso 1.
-// Generata da r1-fixed (evidence/m8/a10/f2/genera_mutazioni.py): stesse righe, percorsi ../r1-fixed/, salvo i file mutati.
+// Generata da r1-fixed (evidence/m8/regole-l3/genera_mutazioni.py): stesse righe, percorsi ../r1-fixed/, salvo i file mutati.
 ntsc_u, exe, 0x8002ec70, 0x0, ../r1-fixed/base/marcatore.c
 ntsc_u, ball, 0x800bc518, 0x0, ../r1-fixed/b001/sequenza.s
 ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
@@ -85,6 +85,7 @@ ntsc_u, exe, 0x80041f6c, 0x0, spareggio/scelta.s
 ntsc_u, exe, 0x8003f25c, 0x0, ../r1-fixed/spareggio/riga.s
 ntsc_u, exe, 0x8002fb74, 0x0, ../r1-fixed/regola/regolaScelta.s
 ntsc_u, exe, 0x80012bc8, 0x0, ../r1-fixed/regola/regolaApplica.s
+ntsc_u, exe, 0x800102f8, 0x0, ../r1-fixed/regola/regolaTab.s
 ntsc_u, exe, 0x8004f6ec, 0x0, ../r1-fixed/spareggio/indice699.s
 ntsc_u noreload, tex130, 0x80000000, 0x28ff000, ../r1-fixed/output/mdl699.bin
 ntsc_u, exe, 0x80040150, 0x0, ../r1-fixed/sfida/ammissione.s

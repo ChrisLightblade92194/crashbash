@@ -2,7 +2,7 @@
 # Nota docs/notes/m8-varianti-regolamento.md §2.2; decisioni del proprietario del 2026-12-26.
 # Arriva da sfida_spareggio (spareggio/scelta.s) con t1 non zero se c'è già una scelta e t2 = arena evidenziata (0-32).
 # Con il quadrato (0x8000) senza L1 e senza R1 (M8-A10: con la gemma o il cristallo la variante resta spenta, anche se la sfida
-# non è ammessa), su un'arena che ha una variante in regola_tab (regola/regolaApplica.s), accende il bit 0 di sfida_bit
+# non è ammessa), su un'arena che ha una variante in regola_tab (regola/regolaTab.s), accende il bit 0 di sfida_bit
 # (0x8003d9c8). sfida_suono_fine (sfida/sfida.s) riscrive quel byte a ogni conferma, prima di qui: senza quadrato il bit
 # resta spento. sfida_livello scarta il bit 0; ripeti.s lo salva e lo rimette con la mezza parola, quindi SELECT ripete la
 # variante; la partita casuale azzera la parola.
