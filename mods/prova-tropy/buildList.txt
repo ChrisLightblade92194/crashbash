@@ -1,6 +1,7 @@
 // M8 B3-3: N. Tropy (Crash 3) col diapason al posto di N. Brio (personaggio 4) in Crate Crush, coi movimenti e lo sparo di Brio.
 // Sostituzione a soli dati: voce 983 (.tex, 2080 byte) e voce 984 (.mdl, 206126 byte con gli zeri in coda), intere.
-// Nel .mdl il punto d'aggancio 0x40 (89 record delle clip di presa, trasporto, lancio e attacco) segue la punta del diapason.
+// Nel .mdl il punto d'aggancio 0x40 (89 record delle clip di presa, trasporto, lancio e attacco) segue la punta del diapason;
+// 0x10 e 0x20 (60 record di presa, trasporto e lancio) traslano la cassa sui rebbi. Dal rilascio in poi sono quelli di Brio.
 // disc.json non ha sezioni per 983 e 984: si usa la sezione tex977 (0x80000000 = DAT 0x043e5000) con un delta positivo.
 // Voce 983 a DAT 0x04497800 (+0xb2800), voce 984 a DAT 0x04498800 (+0xb3800). tropy/ si genera con genera_tropy.py.
 ntsc_u noreload, tex977, 0x80000000, 0xb2800, tropy/tex983.bin
