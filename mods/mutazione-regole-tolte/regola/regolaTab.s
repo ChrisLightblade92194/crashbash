@@ -1,6 +1,6 @@
 # MUTAZIONE di controllo: M8 varianti di regolamento, regola/regolaTab.s e regolaApplica.s con le due varianti tolte il 2026-12-27 (Il colpo migliore, livello 11; Niente appigli, livelli 18-21). Voci regole-colpo-mutazione e regole-appigli-mutazione, atteso 1.
-# M8, varianti di regolamento, lotto 3: tabella dei livelli e fiamma di Keg Kaboom.
-# Nota docs/notes/m8-varianti-regolamento.md §9.
+# M8, varianti di regolamento, lotti 3 e 4: tabella dei livelli e fiamma di Keg Kaboom.
+# Nota docs/notes/m8-varianti-regolamento.md §9 e §10.
 # Sede: EXE, FUN_800102f8 (0x800102f8-0x80010354, 92 byte, usati 76), riserva generale; prova dei break in prova-sedi-regole.
 .set noreorder
 .set noat
@@ -16,7 +16,7 @@ regola_tab:
     .byte 33                           # MUTAZIONE: 11
     .fill 2, 1, 0                      # 12-13
     .fill 4, 1, 24                     # 14-17 Ballistix: Raffica
-    .fill 4, 1, 30                     # MUTAZIONE: 18-21
+    .fill 4, 1, 30                     # MUTAZIONE: 18-21 Niente appigli
     .byte 0                            # 22
     .fill 4, 1, 15                     # 23-26 Crash Dash: Sprint
     .byte 0                            # 27 Ring Ding

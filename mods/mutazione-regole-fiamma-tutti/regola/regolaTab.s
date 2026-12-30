@@ -1,6 +1,6 @@
 # MUTAZIONE di controllo: M8 varianti di regolamento, regola/regolaTab.s con la fiamma che colpisce anche il proprietario della miccia. Voce regole-fiamma-propria-freddo, atteso 1.
-# M8, varianti di regolamento, lotto 3: tabella dei livelli e fiamma di Keg Kaboom.
-# Nota docs/notes/m8-varianti-regolamento.md §9.
+# M8, varianti di regolamento, lotti 3 e 4: tabella dei livelli e fiamma di Keg Kaboom.
+# Nota docs/notes/m8-varianti-regolamento.md §9 e §10.
 # Sede: EXE, FUN_800102f8 (0x800102f8-0x80010354, 92 byte, usati 76), riserva generale; prova dei break in prova-sedi-regole.
 .set noreorder
 .set noat
@@ -14,7 +14,8 @@ regola_tab:
     .byte 10                           # 2 Snow Bash: Solo calci
     .fill 11, 1, 0                     # 3-13 (Pogo-a-Gogo 11: tolta il 2026-12-27)
     .fill 4, 1, 24                     # 14-17 Ballistix: Raffica
-    .fill 5, 1, 0                      # 18-22 (Polar Push 18-21: tolta il 2026-12-27)
+    .fill 4, 1, 30                     # 18-21 Polar Push: Cariche a raffica
+    .byte 0                            # 22
     .fill 4, 1, 15                     # 23-26 Crash Dash: Sprint
     .byte 0                            # 27 Ring Ding
     .byte 21                           # 28 Dragon Drop: La gemma pesa

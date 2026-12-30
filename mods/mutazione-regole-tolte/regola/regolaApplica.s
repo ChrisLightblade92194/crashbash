@@ -1,13 +1,13 @@
 # MUTAZIONE di controllo: M8 varianti di regolamento, regola/regolaTab.s e regolaApplica.s con le due varianti tolte il 2026-12-27 (Il colpo migliore, livello 11; Niente appigli, livelli 18-21). Voci regole-colpo-mutazione e regole-appigli-mutazione, atteso 1.
-# M8, varianti di regolamento, lotti 1-3: applica la variante scelta col quadrato (regola/regolaScelta.s).
-# Nota docs/notes/m8-varianti-regolamento.md §2.3, §3 e §9.
+# M8, varianti di regolamento, lotti 1-4: applica la variante scelta col quadrato (regola/regolaScelta.s).
+# Nota docs/notes/m8-varianti-regolamento.md §2.3, §3, §9 e §10.
 # Gira a ogni frame della schermata di gioco: arriva da spareggio_riga (spareggio/riga.s) con t1 = _minigameMode e prosegue
 # in ripeti_hook (ripeti/ripeti.s), che riscrive t4-t7 prima di leggerli. Non aggiunge nulla al caricamento.
 # Una variante è un elenco di coppie (indirizzo, parola) chiuso da uno zero. Vale solo in Battle senza gemma né cristallo,
 # col bit 0 di sfida_bit acceso, sui livelli 0-41 che hanno un indice in regola_tab (regola/regolaTab.s). In ogni altro caso si applica l'elenco 0,
 # che rimette le parole originali del motore: il modulo del minigioco si ricarica dal disco, il motore no.
 # Scrive una parola solo se è diversa, per non riscrivere istruzioni a ogni frame.
-# Sede: EXE, FUN_80012bc8 (0x80012bc8-0x80012cd4, 268 byte, usati 244: routine 124, elenchi 120), riserva generale; prova dei break in prova-sedi-regole.
+# Sede: EXE, FUN_80012bc8 (0x80012bc8-0x80012cd4, 268 byte, usati 268: routine 124, elenchi 144), riserva generale; prova dei break in prova-sedi-regole.
 .set noreorder
 .set noat
 
@@ -83,7 +83,7 @@ regola_raffica:                        # Ballistix: ogni tiro aggiunge 5 di rica
     .org  regola_voci + 27 * 4
 regola_fiamme:                         # Keg Kaboom: la fiamma passa da regola_fiamma (regola/regolaTab.s)
     .word 0x800b834c
-    j     regola_fiamma
+    j     regola_fiamma                # parola scritta nel modulo 716, non eseguita qui
     .word 0
     .org  regola_voci + 30 * 4
 regola_appigli:                        # MUTAZIONE
