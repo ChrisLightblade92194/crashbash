@@ -56,7 +56,7 @@ stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_
   mezzi race, splash, dino, polar e polar2 (posti di CELLE_P44_CTR e CELLE_D5_CTR) in mutazione-s2-4/, oppure quelle
   degli attrezzi pogo, kegs e mallet (posti di CELLE_P45_CTR e CELLE_D5_P45_CTR) in mutazione-s2-5/, con le righe di
   prova-s2/buildList.txt.
---set build3 (M8-B3-5) scrive le coppie crate (--solo-crate, --mutazione) e, con --uscita, anche le voci 130 e 131:
+--set build3 (M8-B3-5) scrive le coppie crate (--solo-crate, --mutazione) e, con --uscita, anche le voci 130, 131 e 731:
 niente famiglie. Sul podio Tropy usa la coppia a mani vuote (percorsi_crate con famiglie=True), nella coppia crate resta
 quella col diapason; SHA in SHA_BUILD3 e SHA_FAMIGLIE_BUILD3. Con --uscita scrive anche la 731: i PNG approvati
 (PNG_BUILD3) si cercano in 2026-12-30-m8-b3-5-disegni/uscita sotto la cartella di lavoro, se non si passa --png.

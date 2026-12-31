@@ -1,4 +1,4 @@
-// M8-B3-5, parte 3D: le quattro coppie crate di build3 (Aku Aku, N. Tropy, Uka Uka, Komodo Moe) e il podio 3D
+// M8-B3-5: le quattro coppie crate di build3 (Aku Aku, N. Tropy, Uka Uka, Komodo Moe) e il podio 3D
 // (voci 130 e 131), più i ritratti (731 e le sue 21 copie, 22 righe sullo stesso file). Righe prese da prova-s2/buildList.txt.
 ntsc_u noreload, tex987, 0x80000000, 0x0, p4/tex987.bin
 ntsc_u noreload, mdl988, 0x80000000, 0x0, p4/mdl988.bin
