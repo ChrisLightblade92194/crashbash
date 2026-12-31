@@ -13,7 +13,7 @@
 # Fuori da Battle riscrive il valore letto. In Battle spegne 0x80, 0x40 e 0x20 e accende i bit di sfida_bit validi per il
 # livello scelto (0x8009e5dc) e per i giocatori (M8-A10, tabella in sfida/ammissione.s). Il controllo sta in
 # sfida_livello (sfida/livello.s), perché qui non c'è più spazio.
-# Usa t0-t3 e, in sfida_livello, t5 e t6, che spareggio_riga e ripeti_hook riscrivono prima di leggerli.
+# Usa t0-t3 e, in sfida_livello e reliquia/coppia.s, t4-t7, che spareggio_riga e ripeti_hook riscrivono prima di leggerli.
 .set noreorder
 .set noat
 .global sfida_accendi
@@ -52,7 +52,7 @@ alta_bit:
 .global spareggio_bit
 spareggio_bit:
     .byte 0x00                         # M8-A5: 1 con START senza SELECT (prima L2 e L1) alla conferma di Jungle Bash
-                                       # (spareggio/scelta.s), letto da spareggio/riga.s; 0x8003d9ca, nella parola di
+                                       # (spareggio/sceltaStart.s), letto da spareggio/riga.s; 0x8003d9ca, nella parola di
                                        # sfida_bit: SELECT (ripeti) e la partita casuale lo azzerano (D1b di A5)
     .balign 4
 # M8-A9: coda di sfida_suono (sfida/sfidaSuono.s), nei 20 byte fra i dati e boss/avvio.s (0x8003d9cc-0x8003d9e0).
