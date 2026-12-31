@@ -1,4 +1,4 @@
-// MUTAZIONE di controllo: M8-A5 fase 2, spareggio/scelta.s scrive spareggio_bit solo quando vale 1 (una conferma senza START non lo spegne). Stesso numero di istruzioni. Voce a5f2-ritorno-freddo (V5c), atteso 1.
+// MUTAZIONE di controllo: M8-A5 fase 2, spareggio/sceltaStart.s scrive spareggio_bit solo quando vale 1 (una conferma senza START non lo spegne). Due istruzioni in più. Voce a5f2-ritorno-freddo (V5c), atteso 1.
 // Generata da r1-fixed (evidence/m8/regole-l3/genera_mutazioni.py): stesse righe, percorsi ../r1-fixed/, salvo i file mutati.
 ntsc_u, exe, 0x8002ec70, 0x0, ../r1-fixed/base/marcatore.c
 ntsc_u, ball, 0x800bc518, 0x0, ../r1-fixed/b001/sequenza.s
