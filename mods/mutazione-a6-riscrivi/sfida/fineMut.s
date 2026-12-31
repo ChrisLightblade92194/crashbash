@@ -1,4 +1,4 @@
-# MUTAZIONE di controllo: M8-A6 (codice di A9): la conferma senza R2 non spegne alta_bit. sfida/sfidaSuono.s salta a una coda mutata in putchar (0x80048924, blocco libero di A7) che unisce alta_bit vecchio e nuovo. Voci a6-ripensamento, a7-ripensamento e a8-ripensamento, atteso 1.
+# MUTAZIONE di controllo: M8-A6 (codice di A9): la conferma senza SELECT non spegne alta_bit. sfida/sfidaSuono.s salta a una coda mutata in putchar (0x80048924, blocco libero di A7) che unisce alta_bit vecchio e nuovo. Voci a6-ripensamento, a7-ripensamento e a8-ripensamento, atteso 1.
 .set noreorder
 .set noat
 .global sfida_suono_fine_mut

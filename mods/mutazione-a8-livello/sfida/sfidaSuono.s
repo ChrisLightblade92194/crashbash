@@ -8,10 +8,11 @@
 #             Le squadre si scelgono dopo CHOOSE LEVEL: il controllo completo è in sfida/livello.s, a ogni frame. Per questo il
 #             suono può partire per una sfida che poi non vale (due umani ognuno per sé dove è ammessa solo la coppia, oppure
 #             uno, tre o quattro umani che poi scelgono le squadre).
-#   alta_bit  = 1 con R2 (0x0200) a Jungle (0), Snow (2) o Drain Bash (3) di A6-A8, altrimenti 0.
+#   alta_bit  = 1 con SELECT (0x0001; R2 fino al 2026-12-31) a Jungle (0), Snow (2) o Drain Bash (3) di A6-A8, altrimenti 0.
+#             L2 e R2 non hanno effetto.
 # Il quadrato sceglie le varianti di regolamento in regola/regolaScelta.s (bit 0 di sfida_bit).
 # Scrive i due byte con una sola mezza parola in sfida_suono_fine (sfida/sfida.s), poi sfida_spareggio
-# (spareggio/scelta.s, spareggio_bit con L2 su Jungle Bash) e sfida_suono2 (sfida/sfidaSuono2.s), che suona 0x396 se
+# (spareggio/scelta.s, spareggio_bit con START su Jungle Bash) e sfida_suono2 (sfida/sfidaSuono2.s), che suona 0x396 se
 # almeno uno dei tre byte è acceso, con gli stessi argomenti dello sblocco col cerchio (sblocco/sblocco.s).
 # Uscita: ra = 0x800b70a0 (ritorno originale dopo la chiamata a 0x800b7098), poi la funzione originale 0x800b5410.
 # Sede (M8-A7): blocco della riserva generale _spu_FsetPCR (0x8004018c-0x800401d8, 76 byte, pieno), provato pieno di
@@ -37,6 +38,6 @@ sfida_suono_bit:
     and   $t4, $t4, $t0
     andi  $t4, $t4, 0x00c0             # sfida_bit: 0x80, 0x40 o 0
     srlv  $t3, $t3, $t2
-    srl   $t0, $t1, 1                  # R2 (0x0200) al bit 8
+    sll   $t0, $t1, 8                  # SELECT (0x0001) al bit 8
     j     sfida_suono_fine             # sfida/sfida.s: scrive sfida_bit e alta_bit
     and   $t3, $t3, $t0

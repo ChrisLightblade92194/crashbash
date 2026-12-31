@@ -1,4 +1,4 @@
-// MUTAZIONE di controllo: M8-A5 fase 2 (mappa di A9), spareggio/scelta.s: L2 vince su R2 (maschera 0x0100). Voce a5f2-r1-l1-freddo, atteso 1.
+// MUTAZIONE di controllo: M8-A5 fase 2 (mappa di A9), spareggio/scelta.s: START vince su SELECT (maschera 0x0008). Voce a5f2-r1-l1-freddo, atteso 1.
 // Generata da r1-fixed (evidence/m8/regole-l3/genera_mutazioni.py): stesse righe, percorsi ../r1-fixed/, salvo i file mutati.
 ntsc_u, exe, 0x8002ec70, 0x0, ../r1-fixed/base/marcatore.c
 ntsc_u, ball, 0x800bc518, 0x0, ../r1-fixed/b001/sequenza.s
