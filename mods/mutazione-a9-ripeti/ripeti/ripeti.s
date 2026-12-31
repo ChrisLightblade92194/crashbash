@@ -1,4 +1,5 @@
 # MUTAZIONE di controllo: M8-A9, ripeti/ripeti.s ripete la partita senza gemma: dopo ripeti_ripr azzera la parola di sfida_bit al posto di riscriverla dalla configurazione, quindi sfida_accendi spegne 0x40. Controllo della sonda uscitaC-gemma (nessuna voce: nell'originale SELECT non ripete): partita ripetuta con _minigameMode 0x0001, con r1-fixed 0x0041.
+# M8, reliquia d'oro in Battle (0x21, docs/notes/m8-reliquie-fattibilita.md): maschera 0x1f, che spegne anche la reliquia (0x20).
 # M3-L9 (R9) SELECT su SELECT GAME TYPE ripete l'ultima partita Battle.
 # Sede: EXE, blocco LoadImage2 + StoreImage2 (0x80031484-0x8003165c, mai chiamate).
 # Hook: ingresso di FrontEnd_CheckLeave (0x8008efd4, voce 991), chiamata a ogni frame della schermata di gioco.
@@ -77,7 +78,7 @@ ripeti_cattura:
     andi  $t1, $t2, 0x8008
     xori  $t1, $t1, 0x8008
     bne   $t1, $zero, ripeti_fine
-    andi  $t3, $t3, 0x3f               # M8-A4: ignora cristallo (0x80) e gemma (0x40)
+    andi  $t3, $t3, 0x1f               # M8-A4: ignora cristallo (0x80), gemma (0x40) e reliquia (0x20)
     addiu $t3, $t3, -1                 # solo Battle (1)
     bne   $t3, $zero, ripeti_fine
     lui   $t4, %hi(ripeti_dati)

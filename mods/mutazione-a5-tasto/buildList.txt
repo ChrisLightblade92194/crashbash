@@ -81,7 +81,8 @@ ntsc_u, exe, 0x8001e018, 0x0, ../r1-fixed/alta/hookRegistra.s
 ntsc_u, exe, 0x8003f250, 0x0, ../r1-fixed/alta/tabellaDrain.s
 ntsc_u, exe, 0x800379b8, 0x0, ../r1-fixed/alta/tabellaSnow.s
 ntsc_u, exe, 0x8003797c, 0x0, ../r1-fixed/sfida/livello.s
-ntsc_u, exe, 0x80041f6c, 0x0, spareggio/scelta.s
+ntsc_u, exe, 0x80041f6c, 0x0, ../r1-fixed/spareggio/scelta.s
+ntsc_u, exe, 0x8003918c, 0x0, spareggio/sceltaStart.s
 ntsc_u, exe, 0x8003f25c, 0x0, ../r1-fixed/spareggio/riga.s
 ntsc_u, exe, 0x8002fb74, 0x0, ../r1-fixed/regola/regolaScelta.s
 ntsc_u, exe, 0x80012bc8, 0x0, ../r1-fixed/regola/regolaApplica.s
@@ -96,3 +97,8 @@ ntsc_u, ovl728, 0x800bcdf0, 0x0, ../r1-fixed/cristallo/crate3.s
 ntsc_u, ovl728, 0x800bdde0, 0x0, ../r1-fixed/cristallo/crate1.s
 ntsc_u, ball, 0x800bc3c4, 0x0, ../r1-fixed/cristallo/beach.s
 ntsc_u, ovl723, 0x800c40e0, 0x0, ../r1-fixed/cristallo/dash.s
+// M8: reliquia d'oro in Battle, come r1-fixed.
+ntsc_u, engine, 0x80086958, 0x0, ../r1-fixed/reliquia/forza.s
+ntsc_u, engine, 0x80084f58, 0x0, ../r1-fixed/reliquia/danni.s
+ntsc_u, exe, 0x80010344, 0x0, ../r1-fixed/reliquia/coppia.s
+ntsc_u, ovl725, 0x800b41a4, 0x0, ../r1-fixed/reliquia/pogo.s

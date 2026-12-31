@@ -1,4 +1,6 @@
 # MUTAZIONE di controllo: M8-A10, sfida/ammissione.s con cinque valori sbagliati: 5 cristallo non libero, 10 senza cristallo, 14 e 15 senza gemma, 27 gemma libera. Voci a10-solo, a10-gemma-ballistix e a10-liberi (atteso 0), a10-gemma-ringding-due (atteso 1), a9-gemma-beach-mutazione (atteso 0).
+# M8, reliquia d'oro in Battle (0x21, docs/notes/m8-reliquie-fattibilita.md): bit 0x08 = reliquia d'oro ammessa, solo col giocatore 1 da solo
+# contro tre CPU (sfida/livello.s e reliquia/coppia.s). Il bit 0x20 vuol dire solo «cristallo ammesso con qualsiasi numero di umani».
 # M8-A10: livelli e giocatori ammessi alla sfida (cristallo e gemma) in Battle, un byte per livello (0-44).
 # Decisioni del proprietario del 2026-12-27: docs/superpowers/plans/2026-12-26-m8-a10-scheda.md §0 e docs/tasti-nascosti.md.
 #   0x80 cristallo, 0x40 gemma: ammessi col giocatore 1 da solo contro le CPU o con la coppia 1 e 2 in squadra contro due CPU.
@@ -9,14 +11,14 @@
 # (prova-sedi-a10, suite di base).
 .global ammissione
 ammissione:
-    .byte 0xf0, 0xf0, 0xf0, 0xf0, 0x00      # 0-3 Crate Crush, 4 boss
-    .byte 0xd0, 0xf0, 0xf0, 0xf0, 0x00      # MUTAZIONE 5-8 Tank Wars, 9 boss
-    .byte 0x50, 0xf0, 0xd0, 0xd0            # MUTAZIONE 10-13 Pogo Painter: cristallo libero solo all'11
-    .byte 0x80, 0xa0, 0xc0, 0xc0            # 14-17 Ballistix: cristallo libero al 15, gemma mai libera
-    .byte 0xf0, 0xd0, 0xf0, 0xf0, 0x00      # 18-21 Polar Push: cristallo non libero al 19; 22 boss
-    .byte 0xd0, 0xf0, 0xf0, 0xf0            # 23-26 Crash Dash: cristallo non libero al 23
-    .byte 0xd0                              # MUTAZIONE 27 Ring Ding
-    .byte 0xf0                              # 28 Dragon Drop
-    .byte 0xd0                              # 29 Mallet Mash
-    .byte 0xd0                              # 30 Keg Kaboom
+    .byte 0xf8, 0xf8, 0xf8, 0xf8, 0x00      # 0-3 Crate Crush, 4 boss
+    .byte 0xd8, 0xf8, 0xf8, 0xf8, 0x00      # MUTAZIONE 5-8 Tank Wars, 9 boss
+    .byte 0x58, 0xf8, 0xd8, 0xd8            # MUTAZIONE 10-13 Pogo Painter: cristallo libero solo all'11
+    .byte 0x88, 0xa8, 0xc8, 0xc8            # 14-17 Ballistix: cristallo libero al 15, gemma mai libera
+    .byte 0xf8, 0xd8, 0xf8, 0xf8, 0x00      # 18-21 Polar Push: cristallo non libero al 19; 22 boss
+    .byte 0xd8, 0xf8, 0xf8, 0xf8            # 23-26 Crash Dash: cristallo non libero al 23
+    .byte 0xd8                              # MUTAZIONE 27 Ring Ding
+    .byte 0xf8                              # 28 Dragon Drop
+    .byte 0xd8                              # 29 Mallet Mash
+    .byte 0xd8                              # 30 Keg Kaboom
     .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0   # 31-44
