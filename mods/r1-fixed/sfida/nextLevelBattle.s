@@ -1,3 +1,4 @@
+# M8, reliquia d'oro in Battle (0x21, docs/notes/m8-reliquie-fattibilita.md): maschera 0x1f, che spegne anche la reliquia (0x20).
 # M8-A2: GameScreen_NextLevel, ramo dei minigiochi (0x8008ef00-0x8008ef14, voce 991).
 # L'originale legge il byte basso di _minigameMode (+50 da 0x8005a614) e lo confronta con 1 (Battle,
 # livello 41 CHOOSE LEVEL) e 2 (Tournament); ogni altro valore va alla warp room dell'Adventure.
@@ -10,7 +11,7 @@
 .set noat
 lbu   $v1, 50($s0)
 li    $v0, 1
-andi  $v1, $v1, 0x3f
+andi  $v1, $v1, 0x1f
 beq   $v1, $v0, . + 0x30            # 0x8008ef3c (Battle, livello 41)
 li    $v0, 2
 bne   $v1, $v0, . + 0x30            # 0x8008ef44 (Adventure, warp room)

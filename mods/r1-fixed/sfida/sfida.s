@@ -1,3 +1,5 @@
+# M8, reliquia d'oro in Battle (0x21, docs/notes/m8-reliquie-fattibilita.md): sfida_or accende anche la reliquia (t6 da reliquia/coppia.s) nelle
+# due parole che erano nop; sfida_bit vale 0x08 con la reliquia scelta. Gli indirizzi dei dati non cambiano.
 # M8-A2: regola Crystal (bit 0x80 di _minigameMode, 0x8005a646) in Battle, solo a Beach Ball (livello 15).
 # M8-A4: portata in r1-fixed; sfida_bit parte da 0 e lo scrive sfida/conferma.s alla conferma di CHOOSE LEVEL; la partita
 # casuale lo azzera.
@@ -8,7 +10,7 @@
 # indirizzi fissi, scritti anche dagli scenari di tools/equiv_scenari: il codice prima dei dati occupa sempre 60 byte.
 # Aggancio: ingresso di FrontEnd_CheckLeave (0x8008efd4, voce 991), sfida/hookCheckLeave.s; finisce in spareggio_riga
 # (spareggio/riga.s) e poi in ripeti_hook (ripeti/ripeti.s), che riesegue la seconda istruzione sostituita.
-# Fuori da Battle riscrive il valore letto. In Battle spegne 0x80 e 0x40 e accende i bit di sfida_bit validi per il
+# Fuori da Battle riscrive il valore letto. In Battle spegne 0x80, 0x40 e 0x20 e accende i bit di sfida_bit validi per il
 # livello scelto (0x8009e5dc) e per i giocatori (M8-A10, tabella in sfida/ammissione.s). Il controllo sta in
 # sfida_livello (sfida/livello.s), perché qui non c'è più spazio.
 # Usa t0-t3 e, in sfida_livello, t5 e t6, che spareggio_riga e ripeti_hook riscrivono prima di leggerli.
@@ -28,18 +30,18 @@ sfida_accendi:
     lbu   $t2, %lo(sfida_bit)($t2)     # 0x80 cristallo, 0x40 gemma, 0 nessuna sfida
 .global sfida_or
 sfida_or:
-    or    $t1, $t1, $t2                # t1 senza 0x80 e 0x40, t2 col solo bit valido
+    or    $t1, $t1, $t6                # reliquia: 0x20 o 0
+    andi  $t2, $t2, 0xc0               # il bit 0x08 di sfida_bit non arriva al modo
+    or    $t1, $t1, $t2                # t1 senza 0x80, 0x40 e 0x20, t2 col solo bit valido
 .global sfida_fine
 sfida_fine:
     j     spareggio_riga               # M8-A5: riga 0 della _levelTable (spareggio/riga.s), poi ripeti_hook
     sh    $t1, -0x59ba($t0)            # fuori da Battle riscrive il valore letto
-    nop
-    nop
 .balign 4                              # ripeti/ripeti.s legge sfida_bit e alta_bit come mezza parola (D5 di A7) e, da
                                        # M8-A5, riscrive la parola intera; la partita casuale la azzera
 .global sfida_bit
 sfida_bit:
-    .byte 0x00                         # M8-A4: 0 all'accensione; 0x80 cristallo con R1, 0x40 gemma con L1 (sfida/sfidaSuono.s)
+    .byte 0x00                         # M8-A4: 0 all'accensione; 0x80 cristallo con R1, 0x40 gemma con L1 (sfida/sfidaSuono.s), 0x08 reliquia con L2 (spareggio/scelta.s)
 .global alta_bit
 alta_bit:
     .byte 0x00                         # M8-A6/A7/A8: 1 con SELECT (prima R2 e R1) alla conferma di Jungle, Snow o Drain Bash

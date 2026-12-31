@@ -110,6 +110,8 @@ ntsc_u, exe, 0x800379b8, 0x0, alta/tabellaSnow.s
 ntsc_u, exe, 0x8003797c, 0x0, sfida/livello.s
 // M8-A5, fase 2: spareggio a croce in Battle con L1 tenuto alla conferma di Jungle Bash in CHOOSE LEVEL (scheda docs/superpowers/plans/2026-12-11-m8-a5-scheda.md, D6-D9 e addendum «Fase 2 dopo A6 e A7»). spareggio_bit accanto a sfida_bit e alta_bit in sfida/sfida.s; sfida_suono continua in spareggio/scelta.s (SpuIsInAllocateArea, 0x80041f6c, 44/44); variante 8 dai dati: spareggio/riga.s (coda di CD_initintr, 0x8003f25c, 52/64), chiamato da sfida_accendi a ogni frame della schermata di gioco, scrive la riga 0 della _levelTable (8 o 0); nessun aggancio nel caricamento (quello in Level_SetMetrics, 0x8002376c, tolto il 2026-12-17). Blocchi provati pieni di break nello studio D3 di M8-A7.
 ntsc_u, exe, 0x80041f6c, 0x0, spareggio/scelta.s
+// Dal 2026-12-31 scelta.s sceglie la reliquia (L2) e lo spareggio (START) sta nel seguito, sceltaStart.s, in SsSepClose (0x8003918c, 28/36), provato pieno di break nello studio D3 di M8-A7.
+ntsc_u, exe, 0x8003918c, 0x0, spareggio/sceltaStart.s
 ntsc_u, exe, 0x8003f25c, 0x0, spareggio/riga.s
 // Varianti di regolamento in Battle, lotti 1-3 (nota docs/notes/m8-varianti-regolamento.md, catalogo docs/superpowers/plans/2026-12-26-m8-varianti-regolamento-catalogo.md): quadrato tenuto alla conferma di CHOOSE LEVEL. Space Bash: TNT letale; Snow Bash: Solo calci; Crash Dash: Sprint; Mallet Mash: Terremoto; Ballistix: Raffica; Dragon Drop: La gemma pesa; Keg Kaboom: Fiamme che bruciano. Pogo-a-Gogo e Polar Push senza variante (tolte dal proprietario il 2026-12-27). regola/regolaScelta.s in SetDrawOffset (60/64), chiamato da spareggio/scelta.s; regola/regolaApplica.s con gli elenchi in FUN_80012bc8 (244/268), chiamato da spareggio/riga.s a ogni frame; regola/regolaTab.s con la tabella dei livelli e la routine della fiamma in FUN_800102f8 (76/92), provata piena di break (prova-sedi-regole). Nessun aggancio fisso nuovo nel gioco.
 ntsc_u, exe, 0x8002fb74, 0x0, regola/regolaScelta.s
@@ -129,3 +131,8 @@ ntsc_u, ovl728, 0x800bcdf0, 0x0, cristallo/crate3.s
 ntsc_u, ovl728, 0x800bdde0, 0x0, cristallo/crate1.s
 ntsc_u, ball, 0x800bc3c4, 0x0, cristallo/beach.s
 ntsc_u, ovl723, 0x800c40e0, 0x0, cristallo/dash.s
+// M8: reliquia d'oro in Battle (nota docs/notes/m8-reliquie-fattibilita.md): L2 tenuto alla conferma di CHOOSE LEVEL sulle 28 arene normali, il giocatore 1 da solo contro tre CPU. _minigameMode 0x21; bit 0x08 di sfida_bit e di sfida/ammissione.s. coppia.s nella coda di FUN_800102f8 dopo regola/regolaTab.s (16 byte, blocco pieno); forza.s e danni.s nel motore (voce 991) e pogo.s in Pogo Painter (voce 725) sul posto.
+ntsc_u, engine, 0x80086958, 0x0, reliquia/forza.s
+ntsc_u, engine, 0x80084f58, 0x0, reliquia/danni.s
+ntsc_u, exe, 0x80010344, 0x0, reliquia/coppia.s
+ntsc_u, ovl725, 0x800b41a4, 0x0, reliquia/pogo.s

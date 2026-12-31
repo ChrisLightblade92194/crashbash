@@ -1,3 +1,4 @@
+# M8, reliquia d'oro in Battle (0x21, docs/notes/m8-reliquie-fattibilita.md): con la reliquia un round perso azzera le coppe, come nell'Adventure.
 # M8-A10 (D8): un round nullo con la gemma o il cristallo in Battle non cancella più le coppe già vinte.
 # Il gioco, a fine round senza vincitore (_gameMode 0x8000... col bit 0x40, 0x20 o 0x80 di _minigameMode acceso), azzera i quattro
 # byte 0x8005a6e0-0x8005a6e3 con un ciclo: è la regola dell'Adventure, dove gemma e cristallo si giocano a coppe singole.
@@ -8,9 +9,9 @@
 .set noat
     andi  $v1, $v0, 0x1e0              # nessuna sfida: ramo originale
     beqz  $v1, . + 0xe8                # 0x80082c24
-    andi  $v0, $v0, 1
-    bnez  $v0, . + 0x14                # Battle: coppe salve, 0x80082b58
+    andi  $v0, $v0, 0x21
+    xori  $v0, $v0, 1
+    beqz  $v0, . + 0x10                # Battle senza reliquia: coppe salve, 0x80082b58
     nop
-    sw    $zero, 0xcc($a0)             # Adventure: 0x8005a6e0-0x8005a6e3
-    nop
+    sw    $zero, 0xcc($a0)             # Adventure, o reliquia in Battle: 0x8005a6e0-0x8005a6e3
     nop

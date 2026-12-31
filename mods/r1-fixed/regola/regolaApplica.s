@@ -1,3 +1,4 @@
+# M8, reliquia d'oro in Battle (0x21, docs/notes/m8-reliquie-fattibilita.md): maschera 0xe7, niente variante di regolamento con la reliquia.
 # M8, varianti di regolamento, lotti 1-4: applica la variante scelta col quadrato (regola/regolaScelta.s).
 # Nota docs/notes/m8-varianti-regolamento.md §2.3, §3, §9 e §10.
 # Gira a ogni frame della schermata di gioco: arriva da spareggio_riga (spareggio/riga.s) con t1 = _minigameMode e prosegue
@@ -14,7 +15,7 @@
 regola_applica:
     lui   $t5, %hi(sfida_bit)
     lbu   $t5, %lo(sfida_bit)($t5)
-    andi  $t6, $t1, 0xc7               # modo coi bit di cristallo (0x80) e gemma (0x40)
+    andi  $t6, $t1, 0xe7               # modo coi bit di cristallo (0x80), gemma (0x40) e reliquia (0x20)
     xori  $t6, $t6, 1
     bne   $t6, $zero, regola_elenco    # solo Battle normale
     addu  $t7, $zero, $zero            # elenco 0: ripristino
