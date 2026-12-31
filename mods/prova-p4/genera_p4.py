@@ -9,6 +9,7 @@ Uso:
     python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --mutazione-insieme FAMIGLIA [FAMIGLIA ...]
     python -I genera_p4.py [<cartella lavoro>] --set ctr --solo-crate <cartella della mod>
     python -I genera_p4.py [<cartella lavoro>] [--png <cartella png>] --set ctr --uscita <cartella della mod> [--senza-2d]
+    python -I genera_p4.py [<cartella lavoro>] --set build3 --uscita <cartella della mod> --senza-2d
 
 Senza argomenti la cartella di lavoro è CRASHBASH_LAVORO, se è impostata, altrimenti
 C:\\dev\\crashbash-online-tools\\lavoro. I PNG stanno in 2026-12-09-m8-ritratti-stretti\\uscita
@@ -55,6 +56,10 @@ stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_
   mezzi race, splash, dino, polar e polar2 (posti di CELLE_P44_CTR e CELLE_D5_CTR) in mutazione-s2-4/, oppure quelle
   degli attrezzi pogo, kegs e mallet (posti di CELLE_P45_CTR e CELLE_D5_P45_CTR) in mutazione-s2-5/, con le righe di
   prova-s2/buildList.txt.
+--set build3 (M8-B3-5) scrive le coppie crate (--solo-crate, --mutazione) e, con --uscita, anche le voci 130 e 131:
+niente famiglie. Sul podio Tropy usa la coppia a mani vuote (percorsi_crate con famiglie=True), nella coppia crate resta
+quella col diapason; SHA in SHA_BUILD3 e SHA_FAMIGLIE_BUILD3. Il 2D si ferma finché i profili non hanno nome_png.
+
 In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR); quello dei mezzi
 di CELLE_D5_CTR pure (S2-4 parte (c), SHA in SHA_D5_MEZZI_CTR), polar e polar2 compresi: lì tre file superano in
 byte la voce del disco, ma non i suoi settori (CRESCITE_CTR), e la mod ne scrive la dimensione nell'indice. Gli
@@ -311,6 +316,18 @@ SHA_CTR = {
     8: ("a891753ee2f2700e4079decea993cc70188f9167a17500f61aa4f4e95152bb5b", "fb57eb41c47d7a530557f02ee4db19bb4c097ad32d700ac89f7102f7c83d26c6", 2440, 227114),
 }
 
+# M8-B3-5: coppie crate di build3, (tex_sha, mdl_sha, tex_dim, mdl_dim), e coppie per podio e famiglie quando sono
+# diverse (Tropy a mani vuote). Le coppie sono quelle approvate dal proprietario in B3-1, B3-2, B3-3 e Aku Aku.
+SHA_BUILD3 = {
+    2: ("eaccb46e5cf31afbb217f10b3cc1508d124a2897ca95d837582faa499aeb2ad0", "c0ddb33590a2eee6ec7871c4c067cbbb855a6a12d51e6de3ead170a96a608401", 4112, 204102),
+    4: ("250d4bce6036a9983e8ea60858e0e83cc09950a83f400ab16f732ded67c57edc", "f3d0fc170928a3c1abfeb625366b9ee0d225b043b716e3db558334b3583cd061", 2080, 201984),
+    6: ("b0bd888ee0cf014fea07f03b531d3eb1b61936505fd05f3ca210d14c11395754", "7c1655227aa078c21b1660faefcfd607d598bf6d4fdad20851ed616dd35ce524", 3432, 201604),
+    8: ("d738b5d77d5064034ee15750481ed88abd17242a2dfaad63390e4bf972cc89c0", "c46470a71692c4875d55f86945bd0c8749a823e3f2b1ac5efa72ee05668783ee", 2440, 216456),
+}
+SHA_FAMIGLIE_BUILD3 = {
+    4: ("250d4bce6036a9983e8ea60858e0e83cc09950a83f400ab16f732ded67c57edc", "608eb4a8e9f8f612909f484f451c92deb3bd2b9199e51a8893675137ee315080", 2080, 186224),
+}
+
 # M8-S2-3: Fake Crash (posto 2 di ctr) nelle famiglie di P4-3 col metodo D5 (tools/fake_crash_d5.py), scelto
 # dal proprietario il 2026-12-11. SHA-256 dei contenuti prima del completamento: (tex, mdl).
 SHA_D5_CTR = {
@@ -407,19 +424,29 @@ PNG_CTR: dict[int, tuple[str, str, str, str]] = {
 }
 
 
-def personaggi_set(insieme: str) -> tuple[Personaggio, ...]:
-    """Le righe di PERSONAGGI per l'`insieme`: coppie crate e PNG del set (None se non approvati)."""
+def personaggi_set(insieme: str, famiglie: bool = False) -> tuple[Personaggio, ...]:
+    """Le righe di PERSONAGGI per l'`insieme`: coppie crate e PNG del set (None se non approvati).
+
+    Con `famiglie` (solo build3) i posti con una coppia propria per podio e famiglie usano quella."""
     if insieme == "boss":
         return PERSONAGGI
     if insieme not in set_p4.SET:
         raise SystemExit(f"insieme sconosciuto: {insieme!r} (ammessi: {sorted(set_p4.SET)})")
-    if insieme != "ctr":
+    if insieme == "build3":
+        sha, png = SHA_BUILD3, {}
+    elif insieme == "ctr":
+        sha, png = SHA_CTR, PNG_CTR
+    else:
         raise SystemExit(f"insieme {insieme}: SHA-256 delle coppie crate non registrati in SHA_CTR")
     righe = []
     for riga in PERSONAGGI:
-        sorgente = set_p4.profilo(riga.posto, insieme).sorgente
-        tex_sha, mdl_sha, tex_dim, mdl_dim = SHA_CTR[riga.posto]
-        mini, mini_sha, hud, hud_sha = PNG_CTR.get(riga.posto, (None, None, None, None))
+        profilo = set_p4.profilo(riga.posto, insieme)
+        sorgente = profilo.sorgente
+        tex_sha, mdl_sha, tex_dim, mdl_dim = sha[riga.posto]
+        if famiglie and insieme == "build3" and profilo.sorgente_famiglie is not None:
+            sorgente = profilo.sorgente_famiglie
+            tex_sha, mdl_sha, tex_dim, mdl_dim = SHA_FAMIGLIE_BUILD3[riga.posto]
+        mini, mini_sha, hud, hud_sha = png.get(riga.posto, (None, None, None, None))
         righe.append(
             dataclasses.replace(
                 riga,
@@ -1084,6 +1111,12 @@ def main(argv: list[str]) -> int:
                 file=sys.stderr,
             )
             return 2
+    if opzioni.insieme == "build3" and (
+        famiglie_insieme or opzioni.mutazione_p4_3 or opzioni.mutazione_p4_4 or opzioni.mutazione_p4_5
+    ):
+        print("con --set build3 le famiglie non sono ancora supportate (solo coppie crate e voci 130, 131, 731)",
+              file=sys.stderr)
+        return 2
     if opzioni.insieme != "boss" and not (
         opzioni.solo_crate or opzioni.mutazione or opzioni.uscita or famiglie_insieme
     ):
@@ -1096,7 +1129,7 @@ def main(argv: list[str]) -> int:
         )
         return 2
     if opzioni.uscita and opzioni.insieme == "boss":
-        print("--uscita vale solo con --set ctr (boss scrive prova-p4/p4 senza opzioni)", file=sys.stderr)
+        print("--uscita vale solo con --set ctr o build3 (boss scrive prova-p4/p4 senza opzioni)", file=sys.stderr)
         return 2
     if opzioni.senza_2d and not opzioni.uscita:
         print("--senza-2d vale solo con --uscita", file=sys.stderr)
@@ -1113,6 +1146,13 @@ def main(argv: list[str]) -> int:
     ):
         print("--solo-crate è esclusiva con le opzioni di mutazione", file=sys.stderr)
         return 2
+    if opzioni.insieme == "build3" and opzioni.uscita and not opzioni.senza_2d:
+        try:
+            for posto in POSTI_SUPPORTATI:
+                set_p4.campo(set_p4.profilo(posto, opzioni.insieme), "nome_png")
+        except set_p4.ErroreProfilo as exc:
+            print(f"2D di build3 non costruibile (usa --senza-2d): {exc}", file=sys.stderr)
+            return 1
     personaggi = personaggi_set(opzioni.insieme)
     controlla_tabella(personaggi)
     lavoro = cartella_lavoro(opzioni.lavoro)
@@ -1132,6 +1172,13 @@ def main(argv: list[str]) -> int:
         if not DISCO.is_file():
             raise SystemExit(f"disco originale assente: {DISCO}")
         dat, voci = build._dat_originale(DISCO)
+        if opzioni.uscita and opzioni.insieme == "build3":
+            sul_podio = personaggi_set(opzioni.insieme, famiglie=True)
+            file.update(prepara_podio(png, carica_grezzi(lavoro, sul_podio), opzioni.insieme, sul_podio,
+                                      con_2d=not opzioni.senza_2d))
+            pubblica(opzioni.uscita / "p4", file)
+            stampa(opzioni.uscita, file)
+            return 0
         if opzioni.uscita:
             file.update(prepara_podio(png, grezzi, opzioni.insieme, personaggi, con_2d=not opzioni.senza_2d))
             file.update(binari_p43(dat, voci, grezzi, opzioni.insieme))
