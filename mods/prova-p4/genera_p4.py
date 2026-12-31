@@ -1178,6 +1178,10 @@ def main(argv: list[str]) -> int:
     if opzioni.insieme != "boss" and not (
         opzioni.solo_crate or opzioni.mutazione or opzioni.uscita or famiglie_insieme
     ):
+        if opzioni.insieme == "build3":
+            print("con --set build3 si scrivono le quattro coppie crate (--solo-crate o --mutazione) e con --uscita "
+                  "anche il podio, il 2D (voci 130, 131, 731), crate2, warp, tank e ball", file=sys.stderr)
+            return 2
         print(
             f"con --set {opzioni.insieme} si scrivono le quattro coppie crate (--solo-crate o --mutazione), "
             "con --uscita anche il podio, il 2D (voci 130, 131, 731), crate2, warp, tank e ball, i mezzi e gli "
