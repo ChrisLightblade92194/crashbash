@@ -1,4 +1,5 @@
-# M8, prova della reliquia d'oro: copia di r1-fixed/sfida/livello.s. Differenza: maschera 0xff1f (anche il bit 0x20) e passaggio da reliquia_coppia.
+# M8, prova della reliquia d'oro: copia di r1-fixed/sfida/livello.s. Differenze: maschera 0xff1f (spegne anche 0x20) e passaggio da reliquia_coppia.
+# La reliquia è il bit 0x08 di sfida_bit e della tabella. Nel ramo «altri giocatori» il bit 0x08 si confronta col bit 0x02 della tabella, sempre 0.
 # M8-A9, M8-A10: bit di sfida validi per il livello e per i giocatori, seguito di sfida_accendi (sfida/sfida.s), a ogni frame
 # in Battle. Arriva con t0 = 0x80060000, t1 = _minigameMode, t2 = sfida_bit, t3 = livello scelto (0x8009e5dc, 0-41).
 # Tiene di sfida_bit solo ciò che la tabella ammissione (sfida/ammissione.s) ammette per il livello e per i giocatori:
@@ -30,5 +31,5 @@ sfida_livello:
     bne   $t6, $zero, sfida_fine       # altre squadre: nessuna sfida
     sll   $t5, $t5, 2                  # delay slot: 0x20 e 0x10 al posto di 0x80 e 0x40
 sfida_livello_or:
-    j     reliquia_coppia              # la reliquia vale solo per il giocatore 1 da solo (reliquia/coppia.s), poi sfida_or
+    j     reliquia_coppia              # reliquia/coppia.s (usa t4: bit 8 acceso senza squadre), poi sfida_or
     and   $t2, $t2, $t5                # solo i bit ammessi
