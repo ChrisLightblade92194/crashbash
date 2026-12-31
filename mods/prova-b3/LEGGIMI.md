@@ -1,8 +1,8 @@
 # prova-b3
 
-Mod di prova di M8-B3-5: i quattro personaggi della Build 3 (Aku Aku, N. Tropy, Uka Uka, Komodo Moe) ai posti 2, 4, 6 e 8, con le coppie delle casse e il podio 3D della selezione (voci 130 e 131). Sul podio N. Tropy è a mani vuote.
+Mod di prova di M8-B3-5: i quattro personaggi della Build 3 (Aku Aku, N. Tropy, Uka Uka, Komodo Moe) ai posti 2, 4, 6 e 8, con le coppie delle casse, il podio 3D della selezione (voci 130 e 131), le miniature e i ritratti (731 e le 21 copie). Sul podio N. Tropy è a mani vuote.
 
-Stato: manca il 2D (miniature e ritratti, voce 731), in attesa dei disegni approvati. Le altre dodici famiglie non sono comprese.
+Le altre dodici famiglie non sono comprese.
 
 ```powershell
 python -I game/mods/prova-b3/genera_b3.py

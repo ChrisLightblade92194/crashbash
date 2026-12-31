@@ -58,7 +58,8 @@ stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_
   prova-s2/buildList.txt.
 --set build3 (M8-B3-5) scrive le coppie crate (--solo-crate, --mutazione) e, con --uscita, anche le voci 130 e 131:
 niente famiglie. Sul podio Tropy usa la coppia a mani vuote (percorsi_crate con famiglie=True), nella coppia crate resta
-quella col diapason; SHA in SHA_BUILD3 e SHA_FAMIGLIE_BUILD3. Il 2D si ferma finché i profili non hanno nome_png.
+quella col diapason; SHA in SHA_BUILD3 e SHA_FAMIGLIE_BUILD3. Con --uscita scrive anche la 731: i PNG approvati
+(PNG_BUILD3) si cercano in 2026-12-30-m8-b3-5-disegni/uscita sotto la cartella di lavoro, se non si passa --png.
 
 In ctr il posto 2 (Fake Crash) di P4-3 viene da tools/fake_crash_d5.py (SHA in SHA_D5_CTR); quello dei mezzi
 di CELLE_D5_CTR pure (S2-4 parte (c), SHA in SHA_D5_MEZZI_CTR), polar e polar2 compresi: lì tre file superano in
@@ -93,6 +94,7 @@ import set_p4  # noqa: E402
 LAVORO = Path(r"C:\dev\crashbash-online-tools\lavoro")
 SOTTOCARTELLA_PNG = Path("2026-12-09-m8-ritratti-stretti") / "uscita"
 SOTTOCARTELLA_PNG_CTR = SOTTOCARTELLA_PNG
+SOTTOCARTELLA_PNG_BUILD3 = Path("2026-12-30-m8-b3-5-disegni") / "uscita"
 # Delta da tex130 delle tabelle «Misure» delle schede P4-3, P4-4 e P4-5. Si controllano sul disco.
 DELTA_TEX130 = {
     939: 0x354E800,
@@ -424,6 +426,36 @@ PNG_CTR: dict[int, tuple[str, str, str, str]] = {
 }
 
 
+# PNG di miniatura e ritratto HUD di build3, per posto: (miniatura, SHA, ritratto, SHA). Disegni e anteprima
+# approvati dal proprietario il 2026-12-30 (lavoro/2026-12-30-m8-b3-5-disegni/sha.txt).
+PNG_BUILD3: dict[int, tuple[str, str, str, str]] = {
+    2: (
+        "aku-aku.png",
+        "3dc0a0b033ecfe23809be78867478b072c144b1959b99896c347de77caa3054b",
+        "aku-aku-hud.png",
+        "efef7dc625cea11196b748ef174279e23992e3334a94a65508e078b9bc465e95",
+    ),
+    4: (
+        "n-tropy.png",
+        "c6f40bcbd1bbdbb7008fc59cbfdfee010773b29c1b866ebdf86deb6d925fe987",
+        "n-tropy-hud.png",
+        "1f7874f3f15d678cade710bd05d77e4ea1df766fe21920bced722de0e2bf9ab9",
+    ),
+    6: (
+        "uka-uka.png",
+        "fa5b781e7c35769e9c03602f9e646b76d29fdcd89a4b3f429443e98918dcf10a",
+        "uka-uka-hud.png",
+        "76a0ce70460df377e1893f8563d8128ce22f80e9312e50eff631fb79dde1a70e",
+    ),
+    8: (
+        "komodo-moe.png",
+        "0c06c451c176fd651ce0e941ad49fafabb98329a8f598549ef2b43c33fc12921",
+        "komodo-moe-hud.png",
+        "060b003980f507fee029216a2b600a75f5fcf4ad93f27542a46c75a0ba1f90b5",
+    ),
+}
+
+
 def personaggi_set(insieme: str, famiglie: bool = False) -> tuple[Personaggio, ...]:
     """Le righe di PERSONAGGI per l'`insieme`: coppie crate e PNG del set (None se non approvati).
 
@@ -433,7 +465,7 @@ def personaggi_set(insieme: str, famiglie: bool = False) -> tuple[Personaggio, .
     if insieme not in set_p4.SET:
         raise SystemExit(f"insieme sconosciuto: {insieme!r} (ammessi: {sorted(set_p4.SET)})")
     if insieme == "build3":
-        sha, png = SHA_BUILD3, {}
+        sha, png = SHA_BUILD3, PNG_BUILD3
     elif insieme == "ctr":
         sha, png = SHA_CTR, PNG_CTR
     else:
@@ -1146,17 +1178,12 @@ def main(argv: list[str]) -> int:
     ):
         print("--solo-crate è esclusiva con le opzioni di mutazione", file=sys.stderr)
         return 2
-    if opzioni.insieme == "build3" and opzioni.uscita and not opzioni.senza_2d:
-        try:
-            for posto in POSTI_SUPPORTATI:
-                set_p4.campo(set_p4.profilo(posto, opzioni.insieme), "nome_png")
-        except set_p4.ErroreProfilo as exc:
-            print(f"2D di build3 non costruibile (usa --senza-2d): {exc}", file=sys.stderr)
-            return 1
     personaggi = personaggi_set(opzioni.insieme)
     controlla_tabella(personaggi)
     lavoro = cartella_lavoro(opzioni.lavoro)
-    sottocartella_png = SOTTOCARTELLA_PNG if opzioni.insieme == "boss" else SOTTOCARTELLA_PNG_CTR
+    sottocartella_png = {"boss": SOTTOCARTELLA_PNG, "build3": SOTTOCARTELLA_PNG_BUILD3}.get(
+        opzioni.insieme, SOTTOCARTELLA_PNG_CTR
+    )
     png = opzioni.png if opzioni.png is not None else lavoro / sottocartella_png
     try:
         grezzi = carica_grezzi(lavoro, personaggi)

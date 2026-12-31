@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-r"""M8-B3-5, parte 3D: scrive i .bin della mod prova-b3 (coppie crate di build3 e podio 3D, voci 130 e 131).
+r"""M8-B3-5: scrive i .bin della mod prova-b3 (coppie crate di build3, podio, miniature e ritratti: voci 130, 131, 731).
 
 Uso:
     python -I genera_b3.py [<cartella lavoro>]
 
-È `genera_p4.py --set build3 --uscita <questa cartella> --senza-2d`: controlli, SHA e tetti stanno lì. Quando i
-disegni saranno approvati, si toglie --senza-2d e si aggiungono a buildList.txt le righe di tex731.bin.
+È `genera_p4.py --set build3 --uscita <questa cartella>`: controlli, SHA e tetti stanno lì.
 """
 
 import importlib.util
@@ -23,7 +22,7 @@ def main(argv: list[str]) -> int:
     gen = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = gen
     spec.loader.exec_module(gen)
-    return gen.main([*argv, "--set", "build3", "--uscita", str(CARTELLA), "--senza-2d"])
+    return gen.main([*argv, "--set", "build3", "--uscita", str(CARTELLA)])
 
 
 if __name__ == "__main__":
