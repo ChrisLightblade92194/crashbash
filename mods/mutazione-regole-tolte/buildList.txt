@@ -1,5 +1,5 @@
 // MUTAZIONE di controllo: M8 varianti di regolamento, regola/regolaTab.s e regolaApplica.s con le due varianti tolte il 2026-12-27 (Il colpo migliore, livello 11; Niente appigli, livelli 18-21). Voci regole-colpo-mutazione e regole-appigli-mutazione, atteso 1.
-// Generata da r1-fixed (evidence/m8/regole-l3/genera_mutazioni.py): stesse righe, percorsi ../r1-fixed/, salvo i file mutati.
+// Generata da r1-fixed (evidence/m8/regole-l4/genera_mutazioni.py): stesse righe, percorsi ../r1-fixed/, salvo i file mutati.
 ntsc_u, exe, 0x8002ec70, 0x0, ../r1-fixed/base/marcatore.c
 ntsc_u, ball, 0x800bc518, 0x0, ../r1-fixed/b001/sequenza.s
 ntsc_u, exe, 0x8002f48c, 0x0, ../r1-fixed/salto-intro/salta.s
