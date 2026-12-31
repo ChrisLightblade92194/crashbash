@@ -82,7 +82,8 @@ ntsc_u, exe, 0x8003f250, 0x0, ../r1-fixed/alta/tabellaDrain.s
 ntsc_u, exe, 0x800379b8, 0x0, ../r1-fixed/alta/tabellaSnow.s
 ntsc_u, exe, 0x8003797c, 0x0, sfida/livello.s
 ntsc_u, exe, 0x80041f6c, 0x0, spareggio/scelta.s
-ntsc_u, exe, 0x8003f25c, 0x0, ../r1-fixed/spareggio/riga.s
+ntsc_u, exe, 0x8003918c, 0x0, spareggio/sceltaStart.s
+ntsc_u, exe, 0x8003f25c, 0x0, spareggio/riga.s
 ntsc_u, exe, 0x8002fb74, 0x0, ../r1-fixed/regola/regolaScelta.s
 ntsc_u, exe, 0x80012bc8, 0x0, regola/regolaApplica.s
 ntsc_u, exe, 0x800102f8, 0x0, ../r1-fixed/regola/regolaTab.s

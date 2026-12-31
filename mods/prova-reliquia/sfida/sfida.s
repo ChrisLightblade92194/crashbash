@@ -44,14 +44,14 @@ sfida_bit:
     .byte 0x00                         # M8-A4: 0 all'accensione; 0x80 cristallo con R1, 0x40 gemma con L1 (sfida/sfidaSuono.s)
 .global alta_bit
 alta_bit:
-    .byte 0x00                         # M8-A6/A7/A8: 1 con R2 (da M8-A9; prima R1) alla conferma di Jungle, Snow o Drain Bash
+    .byte 0x00                         # M8-A6/A7/A8: 1 con SELECT (prima R2 e R1) alla conferma di Jungle, Snow o Drain Bash
                                        # (sfida/sfidaSuono.s), letto da alta/alta.s; indirizzo 0x8003d9c9 scritto anche da
                                        # tools/equiv_scenari/a7-suite-drain.json, a7-collisioni-drain.json, a8-suite-snow.json
                                        # e a8-collisioni-snow.json; nella stessa mezza parola di sfida_bit, che la partita
                                        # casuale azzera insieme
 .global spareggio_bit
 spareggio_bit:
-    .byte 0x00                         # M8-A5: 1 con L2 senza R2 (da M8-A9; prima L1 senza R1) alla conferma di Jungle Bash
+    .byte 0x00                         # M8-A5: 1 con START senza SELECT (prima L2 e L1) alla conferma di Jungle Bash
                                        # (spareggio/scelta.s), letto da spareggio/riga.s; 0x8003d9ca, nella parola di
                                        # sfida_bit: SELECT (ripeti) e la partita casuale lo azzerano (D1b di A5)
     .balign 4
