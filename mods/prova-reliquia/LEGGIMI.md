@@ -1,0 +1,24 @@
+# prova-reliquia: reliquia d'oro in Battle a Jungle Bash
+
+Mod di prova, separata da `r1-fixed`, da non unire. Misure ed esito: `docs/notes/m8-reliquie-fattibilita.md` nel repository principale.
+
+L2 tenuto + croce su Jungle Bash in CHOOSE LEVEL, giocatore 1 contro tre CPU, avvia la reliquia d'oro (`_minigameMode` = `0x21`). In questa prova L2 non apre più l'arena dello spareggio. Tutto il resto è `r1-fixed`: la `buildList.txt` prende da `../r1-fixed/` ogni file non elencato qui.
+
+| File | Che cosa cambia rispetto a `r1-fixed` | Byte in più |
+| --- | --- | --- |
+| `spareggio/scelta.s` | L2 da solo su Jungle Bash accende `0x20` in `sfida_bit`, non lo spareggio | 0 |
+| `sfida/livello.s` | la pulizia del modo spegne anche `0x20`; passa da `reliquia/coppia.s` | 0 |
+| `reliquia/coppia.s` | niente reliquia nella Battle a squadre | 16 |
+| `sfida/nextLevelBattle.s`, `ripeti/ripeti.s`, `boss/gesti.s` | maschera `0x1f` al posto di `0x3f` | 0 |
+| `coppe/nullo.s` | con la reliquia un round perso azzera le coppe | 0 |
+| `reliquia/forza.s` | forza e bersagli delle CPU della reliquia dell'Adventure | 0 (sul posto) |
+| `reliquia/danni.s` | danni ridotti delle CPU, come nell'Adventure | 0 (sul posto) |
+
+Build, dalla radice del repository principale:
+
+```
+python -I game/mods/prova-reliquia/prepara.py
+<venv> -I tools/build.py --mod prova-reliquia
+```
+
+`prepara.py` copia da `r1-fixed` `skin/` e `spareggio/indice699.s`, che la build cerca nella mod che compila; Git li ignora.
