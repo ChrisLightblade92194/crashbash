@@ -56,8 +56,9 @@ stanno in SHA_CTR, copiati dalle quattro mod singole; nomi e SHA dei PNG in PNG_
   mezzi race, splash, dino, polar e polar2 (posti di CELLE_P44_CTR e CELLE_D5_CTR) in mutazione-s2-4/, oppure quelle
   degli attrezzi pogo, kegs e mallet (posti di CELLE_P45_CTR e CELLE_D5_P45_CTR) in mutazione-s2-5/, con le righe di
   prova-s2/buildList.txt.
---set build3 (M8-B3-5) scrive le coppie crate (--solo-crate, --mutazione) e, con --uscita, anche le voci 130, 131 e 731:
-niente famiglie. Sul podio Tropy usa la coppia a mani vuote (percorsi_crate con famiglie=True), nella coppia crate resta
+--set build3 (M8-B3-5, M8-B3-6) scrive le coppie crate (--solo-crate, --mutazione) e, con --uscita, anche le voci 130,
+131 e 731 e le coppie di crate2, warp, tank e ball: niente mezzi, attrezzi e mutazioni di famiglia. Il posto 2 (Aku Aku)
+delle famiglie viene da tools/aku_d5.py (SHA in SHA_D5_BUILD3). Sul podio e nelle famiglie Tropy usa la coppia a mani vuote (percorsi_crate con famiglie=True), nella coppia crate resta
 quella col diapason; SHA in SHA_BUILD3 e SHA_FAMIGLIE_BUILD3. Con --uscita scrive anche la 731: i PNG approvati
 (PNG_BUILD3) si cercano in 2026-12-30-m8-b3-5-disegni/uscita sotto la cartella di lavoro, se non si passa --png.
 
@@ -328,6 +329,15 @@ SHA_BUILD3 = {
 }
 SHA_FAMIGLIE_BUILD3 = {
     4: ("250d4bce6036a9983e8ea60858e0e83cc09950a83f400ab16f732ded67c57edc", "608eb4a8e9f8f612909f484f451c92deb3bd2b9199e51a8893675137ee315080", 2080, 186224),
+}
+
+# M8-B3-6: Aku Aku (posto 2 di build3) nelle famiglie di P4-3 col metodo D5 (tools/aku_d5.py). SHA-256 dei
+# contenuti prima del completamento: (tex, mdl).
+SHA_D5_BUILD3 = {
+    "crate2": ("b11e3e9f7e0fb98628dcf59b2d24b509cb29ff0fe471792287471be4dee7e60f", "de8dd8624b1ab4d0ed1a7705f76137bd1e4cd1267ef4cd7f7eff82b45a2f1f5d"),
+    "warp": ("28cba05b780ae7760cedbcce421fe2af516596362db17c1cc92ea0ee08bb3d61", "a2bed54d6444ff4fcb130dd346e2257df496d74733c5142512a98f78a97b9e21"),
+    "tank": ("0d3c0d956eba4375cf633314bb6c50fc5156ae48371c9b82ca187d52c96a327b", "cc505b1427dad6811edd1849ae2ad192283800aa50b4688d66eda276f48b90d0"),
+    "ball": ("8d0f4319f81efab43cd6f35f1ae78b865e924cb1de99eb6380f10616c2f7afc9", "3ab4be77990426e8888349965bbc2d22245de417c5c14841b9bd43a50992693f"),
 }
 
 # M8-S2-3: Fake Crash (posto 2 di ctr) nelle famiglie di P4-3 col metodo D5 (tools/fake_crash_d5.py), scelto
@@ -734,9 +744,11 @@ def binari_p43(
 ) -> dict[str, bytes]:
     """Le 16 coppie di P4-3, già controllate e completate di zeri. Non scrive file.
 
-    Con ctr il posto 2 (Fake Crash) viene da fake_crash_d5 e non dagli adattatori."""
+    Il posto 2 di ctr (Fake Crash) viene da fake_crash_d5 e quello di build3 (Aku Aku) da aku_d5, non dagli
+    adattatori. Con build3 `grezzi` deve avere le coppie per le famiglie (Tropy a mani vuote)."""
     file = {}
     crate_d5 = None
+    aku = None
     for slot in _slot_p43():
         if slot.voce_tex not in DELTA_TEX130 or slot.voce_mdl not in DELTA_TEX130:
             raise SystemExit(f"{slot.famiglia} personaggio {slot.personaggio}: delta assente")
@@ -761,6 +773,19 @@ def binari_p43(
                 raise SystemExit(f"{slot.famiglia} posto 2: SHA-256 della coppia D5 non registrati in SHA_D5_CTR")
             controlla(uscita_tex, SHA_D5_CTR[slot.famiglia][0], f"tex{slot.voce_tex} D5")
             controlla(uscita_mdl, SHA_D5_CTR[slot.famiglia][1], f"mdl{slot.voce_mdl} D5")
+        elif insieme == "build3" and slot.personaggio == 2:
+            import aku_d5  # solo build3
+
+            def voce(indice: int) -> bytes:
+                return voce_dat(dat, voci, indice)[1]
+
+            aku = aku or aku_d5.Aku(voce)
+            try:
+                uscita_tex, uscita_mdl = aku_d5.coppia(slot.famiglia, voce, aku)
+            except aku_d5.D.ErroreD5 as exc:
+                raise SystemExit(f"{slot.famiglia} posto 2 (Aku Aku): {exc}") from exc
+            controlla(uscita_tex, SHA_D5_BUILD3[slot.famiglia][0], f"tex{slot.voce_tex} Aku Aku")
+            controlla(uscita_mdl, SHA_D5_BUILD3[slot.famiglia][1], f"mdl{slot.voce_mdl} Aku Aku")
         elif slot.famiglia in ("crate2", "warp"):
             uscita_tex, uscita_mdl = adatta_corpo_p4.adatta_coppia_corpo(
                 slot.famiglia, slot.personaggio, tex_crate, mdl_crate, tex_dest, mdl_dest,
@@ -1146,12 +1171,17 @@ def main(argv: list[str]) -> int:
     if opzioni.insieme == "build3" and (
         famiglie_insieme or opzioni.mutazione_p4_3 or opzioni.mutazione_p4_4 or opzioni.mutazione_p4_5
     ):
-        print("con --set build3 le famiglie non sono ancora supportate (solo coppie crate e voci 130, 131, 731)",
+        print("con --set build3 le mutazioni delle famiglie non sono supportate: crate2, warp, tank e ball si "
+              "scrivono con --uscita, mezzi e attrezzi non ancora",
               file=sys.stderr)
         return 2
     if opzioni.insieme != "boss" and not (
         opzioni.solo_crate or opzioni.mutazione or opzioni.uscita or famiglie_insieme
     ):
+        if opzioni.insieme == "build3":
+            print("con --set build3 si scrivono le quattro coppie crate (--solo-crate o --mutazione) e con --uscita "
+                  "anche il podio, il 2D (voci 130, 131, 731), crate2, warp, tank e ball", file=sys.stderr)
+            return 2
         print(
             f"con --set {opzioni.insieme} si scrivono le quattro coppie crate (--solo-crate o --mutazione), "
             "con --uscita anche il podio, il 2D (voci 130, 131, 731), crate2, warp, tank e ball, i mezzi e gli "
@@ -1201,8 +1231,9 @@ def main(argv: list[str]) -> int:
         dat, voci = build._dat_originale(DISCO)
         if opzioni.uscita and opzioni.insieme == "build3":
             sul_podio = personaggi_set(opzioni.insieme, famiglie=True)
-            file.update(prepara_podio(png, carica_grezzi(lavoro, sul_podio), opzioni.insieme, sul_podio,
-                                      con_2d=not opzioni.senza_2d))
+            grezzi_famiglie = carica_grezzi(lavoro, sul_podio)
+            file.update(prepara_podio(png, grezzi_famiglie, opzioni.insieme, sul_podio, con_2d=not opzioni.senza_2d))
+            file.update(binari_p43(dat, voci, grezzi_famiglie, opzioni.insieme))
             pubblica(opzioni.uscita / "p4", file)
             stampa(opzioni.uscita, file)
             return 0
