@@ -1,5 +1,5 @@
 # MUTAZIONE di controllo: M8 varianti di regolamento, regola/regolaApplica.s con l'elenco 0 vuoto: le parole del motore non tornano. Voce regole-ripristino-freddo, atteso 1.
-# M8, reliquia d'oro in Battle (0x21, docs/notes/m8-reliquie-fattibilita.md): maschera 0xe7, niente variante di regolamento con la reliquia.
+# M8, reliquie in Battle (0x21 e 0x29, docs/notes/m8-reliquie-fattibilita.md): maschera 0xe7, niente variante di regolamento con la reliquia.
 # M8, varianti di regolamento, lotti 1-4: applica la variante scelta col quadrato (regola/regolaScelta.s).
 # Nota docs/notes/m8-varianti-regolamento.md §2.3, §3, §9 e §10.
 # Gira a ogni frame della schermata di gioco: arriva da spareggio_riga (spareggio/riga.s) con t1 = _minigameMode e prosegue

@@ -91,8 +91,8 @@ ntsc_u, exe, 0x8004f6ec, 0x0, ../r1-fixed/spareggio/indice699.s
 ntsc_u noreload, tex130, 0x80000000, 0x28ff000, ../r1-fixed/output/mdl699.bin
 ntsc_u, exe, 0x80040150, 0x0, ../r1-fixed/sfida/ammissione.s
 ntsc_u, engine, 0x80082b38, 0x0, ../r1-fixed/coppe/nullo.s
-// M8: reliquia d'oro in Battle, come r1-fixed.
+// M8: reliquie d'oro e di platino in Battle, come r1-fixed.
 ntsc_u, engine, 0x80086958, 0x0, ../r1-fixed/reliquia/forza.s
 ntsc_u, engine, 0x80084f58, 0x0, ../r1-fixed/reliquia/danni.s
-ntsc_u, exe, 0x80010344, 0x0, ../r1-fixed/reliquia/coppia.s
+ntsc_u, exe, 0x8002e918, 0x0, ../r1-fixed/reliquia/coppia.s
 ntsc_u, ovl725, 0x800b41a4, 0x0, ../r1-fixed/reliquia/pogo.s

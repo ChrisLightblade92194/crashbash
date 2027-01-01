@@ -98,8 +98,8 @@ ntsc_u, ovl728, 0x800bdde0, 0x0, ../r1-fixed/cristallo/crate1.s
 ntsc_u, ball, 0x800bc3c4, 0x0, ../r1-fixed/cristallo/beach.s
 ntsc_u, ovl723, 0x800c40e0, 0x0, ../r1-fixed/cristallo/dash.s
 ntsc_u, exe, 0x80048924, 0x0, sfida/fineMut.s
-// M8: reliquia d'oro in Battle, come r1-fixed.
+// M8: reliquie d'oro e di platino in Battle, come r1-fixed.
 ntsc_u, engine, 0x80086958, 0x0, ../r1-fixed/reliquia/forza.s
 ntsc_u, engine, 0x80084f58, 0x0, ../r1-fixed/reliquia/danni.s
-ntsc_u, exe, 0x80010344, 0x0, ../r1-fixed/reliquia/coppia.s
+ntsc_u, exe, 0x8002e918, 0x0, ../r1-fixed/reliquia/coppia.s
 ntsc_u, ovl725, 0x800b41a4, 0x0, ../r1-fixed/reliquia/pogo.s

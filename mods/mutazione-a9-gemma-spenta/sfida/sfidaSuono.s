@@ -9,7 +9,7 @@
 #             suono può partire per una sfida che poi non vale (due umani ognuno per sé dove è ammessa solo la coppia, oppure
 #             uno, tre o quattro umani che poi scelgono le squadre).
 #   alta_bit  = 1 con SELECT (0x0001; R2 fino al 2026-12-31) a Jungle (0), Snow (2) o Drain Bash (3) di A6-A8, altrimenti 0.
-#             Qui L2 e R2 non hanno effetto: L2 (reliquia d'oro) lo legge spareggio/scelta.s, R2 è libero.
+#             Qui L2 e R2 non hanno effetto: li legge spareggio/scelta.s (reliquia d'oro e di platino).
 # Il quadrato sceglie le varianti di regolamento in regola/regolaScelta.s (bit 0 di sfida_bit).
 # Scrive i due byte con una sola mezza parola in sfida_suono_fine (sfida/sfida.s), poi sfida_spareggio
 # (spareggio/scelta.s, spareggio_bit con START su Jungle Bash) e sfida_suono2 (sfida/sfidaSuono2.s), che suona 0x396 se

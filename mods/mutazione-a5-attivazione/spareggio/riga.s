@@ -1,5 +1,5 @@
 # MUTAZIONE di controllo: M8-A5 fase 2, spareggio/riga.s non scrive la riga 0 della _levelTable (nop al posto della sh). Voce a5f2-spareggio-freddo (V4), atteso 0.
-# M8, reliquia d'oro in Battle (0x21, docs/notes/m8-reliquie-fattibilita.md): maschera 0x1f, così START si somma anche alla reliquia (0x20).
+# M8, reliquie in Battle (0x21 oro, 0x29 platino, docs/notes/m8-reliquie-fattibilita.md): maschera 0x17, così START si somma anche alle reliquie (0x20 e 0x28).
 # M8-A5, fase 2: variante 8 (arena dello spareggio, voce 699) sotto Jungle Bash in Battle se spareggio_bit è acceso
 # (scheda docs/superpowers/plans/2026-12-11-m8-a5-scheda.md, §1.1 e addendum «Fase 2 dopo A6 e A7»).
 # La scelta passa dai dati: a ogni frame della schermata di gioco la riga 0 della _levelTable (0x8004ddd0, Jungle Bash),
@@ -21,7 +21,7 @@
 spareggio_riga:
     lui   $t5, 0x800a
     lhu   $t5, -0x1a24($t5)            # prossimo livello (0x8009e5dc)
-    andi  $t6, $t1, 0x1f               # ignora cristallo (0x80), gemma (0x40) e reliquia (0x20)
+    andi  $t6, $t1, 0x17               # ignora cristallo (0x80), gemma (0x40) e reliquie (0x20 e 0x28)
     addiu $t6, $t6, -1                 # 0 solo in Battle
     or    $t5, $t5, $t6
     lui   $t6, %hi(spareggio_bit)

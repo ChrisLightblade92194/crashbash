@@ -1,5 +1,5 @@
 # MUTAZIONE di controllo: M8 varianti di regolamento, regola/regolaTab.s e regolaApplica.s con le due varianti tolte il 2026-12-27 (Il colpo migliore, livello 11; Niente appigli, livelli 18-21). Voci regole-colpo-mutazione e regole-appigli-mutazione, atteso 1.
-# M8, reliquia d'oro in Battle (0x21, docs/notes/m8-reliquie-fattibilita.md): maschera 0xe7, niente variante di regolamento con la reliquia.
+# M8, reliquie in Battle (0x21 e 0x29, docs/notes/m8-reliquie-fattibilita.md): maschera 0xe7, niente variante di regolamento con la reliquia.
 # M8, varianti di regolamento, lotti 1-4: applica la variante scelta col quadrato (regola/regolaScelta.s).
 # Nota docs/notes/m8-varianti-regolamento.md §2.3, §3, §9 e §10.
 # Gira a ogni frame della schermata di gioco: arriva da spareggio_riga (spareggio/riga.s) con t1 = _minigameMode e prosegue

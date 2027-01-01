@@ -1,5 +1,5 @@
 # MUTAZIONE di controllo: M8-A7, ripeti/ripeti.s senza D5: ripristina solo sfida_bit (sb), alta_bit resta quello dell'ultima conferma. Voce V5 a7-ripeti, atteso diversi.
-# M8, reliquia d'oro in Battle (0x21, docs/notes/m8-reliquie-fattibilita.md): maschera 0x1f, che spegne anche la reliquia (0x20).
+# M8, reliquie in Battle (0x21 oro, 0x29 platino, docs/notes/m8-reliquie-fattibilita.md): maschera 0x17, che spegne anche le reliquie (0x20 e 0x28).
 # M3-L9 (R9) SELECT su SELECT GAME TYPE ripete l'ultima partita Battle.
 # Sede: EXE, blocco LoadImage2 + StoreImage2 (0x80031484-0x8003165c, mai chiamate).
 # Hook: ingresso di FrontEnd_CheckLeave (0x8008efd4, voce 991), chiamata a ogni frame della schermata di gioco.
@@ -78,7 +78,7 @@ ripeti_cattura:
     andi  $t1, $t2, 0x8008
     xori  $t1, $t1, 0x8008
     bne   $t1, $zero, ripeti_fine
-    andi  $t3, $t3, 0x1f               # M8-A4: ignora cristallo (0x80), gemma (0x40) e reliquia (0x20)
+    andi  $t3, $t3, 0x17               # M8-A4: ignora cristallo (0x80), gemma (0x40) e reliquie (0x20 e 0x28)
     addiu $t3, $t3, -1                 # solo Battle (1)
     bne   $t3, $zero, ripeti_fine
     lui   $t4, %hi(ripeti_dati)
