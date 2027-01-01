@@ -2,6 +2,7 @@
 # L'originale sceglie la riga della Battle appena il bit 0 di _minigameMode (v1) è acceso. Qui la sceglie solo con
 # (modo & 0x21) = 1: con 0x21 il codice prosegue fino al ramo della reliquia d'oro (0x800869e8) e prende i valori
 # dell'Adventure. Con ogni altro modo il risultato è quello di prima (0x41 e 0x81 restano Battle).
+# Con 0x29 (platino) lo stesso ramo arriva al controllo originale del bit 0x08 (0x80086a3c) e prende la riga del platino.
 # Il posto per la xori viene dal nop dopo la lbu del ramo 0x100, ora occupato dalla lw che stava sotto.
 .set noreorder
 .set noat

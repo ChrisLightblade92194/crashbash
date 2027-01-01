@@ -1,4 +1,4 @@
-# M8, reliquia d'oro in Battle (0x21, docs/notes/m8-reliquie-fattibilita.md): maschera 0x1f, che spegne anche la reliquia (0x20).
+# M8, reliquie in Battle (0x21 oro, 0x29 platino, docs/notes/m8-reliquie-fattibilita.md): maschera 0x17, che spegne anche le reliquie (0x20 e 0x28).
 # M3-L28: gesti su SELECT NUMBER OF PLAYERS (percorso Battle), con SELECT tenuto:
 #   - START: partita casuale (M3-L24, casuale_genera), con qualsiasi numero di umani evidenziati;
 #   - croce, cerchio, quadrato, triangolo: Papu Pummel, Big Bad Fox, Bearminator, Oxide (gesti_boss, avvio.s), solo
@@ -16,7 +16,7 @@ gesti_tasti:
     lui   $t0, 0x8006
     lhu   $t1, -0x59ba($t0)            # _minigameMode (0x8005a646), byte basso 1 = Battle
     lhu   $t2, -0x59bc($t0)            # _gameMode (0x8005a644)
-    andi  $t1, $t1, 0x1f               # M8-A4: ignora cristallo (0x80), gemma (0x40) e reliquia (0x20), come ripeti.s
+    andi  $t1, $t1, 0x17               # M8-A4: ignora cristallo (0x80), gemma (0x40) e reliquie (0x20 e 0x28), come ripeti.s
     xori  $t1, $t1, 1
     bne   $t1, $zero, gesti_menu       # fuori dalla Battle: tasti originali
     andi  $t2, $t2, 0x8000
